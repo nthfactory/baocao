@@ -8,7 +8,6 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen">
-  <!-- Header -->
   <header class="sticky top-0 z-30 border-b border-slate-800 bg-slate-900/95 backdrop-blur">
     <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div>
@@ -16,71 +15,67 @@
           <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
           <h1 class="text-lg font-bold tracking-tight">NTH Executive Dashboard 2026</h1>
         </div>
-        <p id="statusText" class="text-xs text-slate-400">Đang dùng dữ liệu tham chiếu • Chưa gắn API</p>
+        <p id="statusText" class="text-xs text-slate-400">Chưa gắn API • Bấm "Cài đặt API & PIN"</p>
       </div>
       <div class="flex items-center gap-2">
-        <button id="btnRefresh" class="px-3 py-1.5 text-sm rounded-lg bg-emerald-600 hover:bg-emerald-500 font-medium">
-          Làm mới
-        </button>
-        <button id="btnSettings" class="px-3 py-1.5 text-sm rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700">
-          Cài đặt API & PIN
-        </button>
+        <button id="btnRefresh" class="px-3 py-1.5 text-sm rounded-lg bg-emerald-600 hover:bg-emerald-500 font-medium">Làm mới</button>
+        <button id="btnSettings" class="px-3 py-1.5 text-sm rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700">Cài đặt API & PIN</button>
       </div>
     </div>
   </header>
 
   <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
-    <!-- Period Tabs -->
+    <!-- 7 Period Filters -->
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div id="periodTabs" class="inline-flex flex-wrap gap-1.5 bg-slate-900 p-1.5 rounded-xl border border-slate-800">
-        <button data-period="today" class="period-btn px-3.5 py-1.5 rounded-lg text-sm font-medium bg-emerald-600 text-white">Hôm nay</button>
-        <button data-period="yesterday" class="period-btn px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800">Hôm qua</button>
-        <button data-period="week" class="period-btn px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800">Tuần này</button>
-        <button data-period="month" class="period-btn px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800">Tháng này</button>
-        <button data-period="all" class="period-btn px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800">Lũy kế 2026</button>
+        <button data-period="today" class="period-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-emerald-600 text-white">Hôm nay</button>
+        <button data-period="yesterday" class="period-btn px-3 py-1.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800">Hôm qua</button>
+        <button data-period="d3" class="period-btn px-3 py-1.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800">3 ngày</button>
+        <button data-period="week" class="period-btn px-3 py-1.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800">Tuần này</button>
+        <button data-period="month" class="period-btn px-3 py-1.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800">Tháng này</button>
+        <button data-period="quarter" class="period-btn px-3 py-1.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800">Quý này</button>
+        <button data-period="year" class="period-btn px-3 py-1.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800">Năm nay</button>
       </div>
-      <div class="text-xs text-slate-400">
-        Đơn vị tiền: <span class="text-slate-200 font-medium">VNĐ</span>
-      </div>
+      <div class="text-xs text-slate-400">Tổng cảnh báo mở: <span id="openWarnBadge" class="text-rose-400 font-semibold">0</span></div>
     </div>
 
     <!-- KPI Cards -->
     <section class="grid grid-cols-2 lg:grid-cols-5 gap-4">
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
-        <div class="text-xs text-slate-400">Số đơn hàng</div>
-        <div id="kpiOrders" class="text-2xl font-bold mt-1 text-white">0</div>
-        <div id="kpiQty" class="text-xs text-slate-400 mt-1">0 SP</div>
+        <div class="text-xs text-slate-400">Đơn hàng đặt</div>
+        <div id="kpiOrdered" class="text-2xl font-bold mt-1 text-white">0</div>
+        <div id="kpiOrderedQty" class="text-xs text-slate-400 mt-1">0 SP</div>
       </div>
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
-        <div class="text-xs text-slate-400">DT Dự kiến</div>
+        <div class="text-xs text-slate-400">Đơn trả / Xuất kho</div>
+        <div id="kpiDelivered" class="text-2xl font-bold mt-1 text-emerald-400">0</div>
+        <div id="kpiDeliveredQty" class="text-xs text-slate-400 mt-1">0 SP</div>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+        <div class="text-xs text-slate-400">Đơn tồn (chưa giao)</div>
+        <div id="kpiPending" class="text-2xl font-bold mt-1 text-amber-400">0</div>
+        <div id="kpiPendingQty" class="text-xs text-slate-400 mt-1">0 SP trong kỳ</div>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+        <div class="text-xs text-slate-400">DT Dự kiến (theo đặt)</div>
         <div id="kpiRevEst" class="text-2xl font-bold mt-1 text-sky-400">0 đ</div>
-        <div class="text-xs text-slate-400 mt-1">Sheet Bảng giá & DT</div>
-      </div>
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
-        <div class="text-xs text-slate-400">DT Thực xuất kho</div>
-        <div id="kpiRevOut" class="text-2xl font-bold mt-1 text-emerald-400">0 đ</div>
-        <div id="kpiRate" class="text-xs text-emerald-300/80 mt-1">Tỷ lệ: 0%</div>
-      </div>
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
-        <div class="text-xs text-slate-400">DT Chờ xuất / Đang SX</div>
-        <div id="kpiPendingRev" class="text-2xl font-bold mt-1 text-amber-400">0 đ</div>
-        <div class="text-xs text-slate-400 mt-1">Dự kiến - Thực xuất</div>
+        <div class="text-xs text-slate-400 mt-1">Tab 06_Đơn_hàng</div>
       </div>
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 col-span-2 lg:col-span-1">
-        <div class="text-xs text-slate-400">Đơn tồn chưa giao</div>
-        <div id="kpiPendingCount" class="text-2xl font-bold mt-1 text-rose-400">0</div>
-        <div class="text-xs text-slate-400 mt-1">Tab 02A_TỒN_ĐƠN</div>
+        <div class="text-xs text-slate-400">DT Thực xuất kho</div>
+        <div id="kpiRevOut" class="text-2xl font-bold mt-1 text-emerald-300">0 đ</div>
+        <div id="kpiRate" class="text-xs text-emerald-300/80 mt-1">Tỷ lệ: 0%</div>
       </div>
     </section>
 
     <!-- Charts -->
     <section class="grid grid-cols-1 lg:grid-cols-3 gap-4">
       <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-4">
-        <h2 class="text-sm font-semibold text-slate-200 mb-3">So sánh Doanh thu Dự kiến vs Thực xuất theo kỳ</h2>
+        <h2 class="text-sm font-semibold text-slate-200 mb-3">Doanh thu Dự kiến vs Xuất kho qua các kỳ</h2>
         <div class="h-64"><canvas id="barChart"></canvas></div>
       </div>
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
-        <h2 class="text-sm font-semibold text-slate-200 mb-3">Tỷ trọng kỳ đang chọn</h2>
+        <h2 class="text-sm font-semibold text-slate-200 mb-3">Cơ cấu đơn kỳ đang chọn</h2>
         <div class="h-64"><canvas id="doughnutChart"></canvas></div>
       </div>
     </section>
@@ -88,8 +83,8 @@
     <!-- Orders Table -->
     <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-3">
-        <h2 class="text-sm font-semibold text-slate-200">Danh sách đơn / bản ghi gần nhất</h2>
-        <input id="searchInput" type="text" placeholder="Tìm mã đơn, khách hàng, SKU..."
+        <h2 class="text-sm font-semibold text-slate-200">Đơn hàng gần nhất (từ 06_Đơn_hàng)</h2>
+        <input id="searchInput" type="text" placeholder="Tìm mã đơn, khách hàng, ngày..."
           class="w-full sm:w-72 px-3 py-1.5 text-sm rounded-lg bg-slate-950 border border-slate-700 text-slate-100 focus:outline-none focus:border-emerald-500" />
       </div>
       <div class="overflow-x-auto">
@@ -99,6 +94,7 @@
               <th class="py-2.5 pr-3">Mã đơn</th>
               <th class="py-2.5 px-3">Khách hàng</th>
               <th class="py-2.5 px-3">Ngày đặt</th>
+              <th class="py-2.5 px-3">Ngày giao TT</th>
               <th class="py-2.5 px-3 text-right">SL</th>
               <th class="py-2.5 px-3 text-right">DT Dự kiến</th>
               <th class="py-2.5 pl-3 text-right">DT Xuất kho</th>
@@ -124,13 +120,13 @@
             class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
         </div>
         <div>
-          <label class="block text-xs text-slate-400 mb-1">Mã PIN (nếu có đặt ở ô C12 sheet CẤU_HÌNH)</label>
+          <label class="block text-xs text-slate-400 mb-1">Mã PIN (nếu có đặt ở ô C12)</label>
           <input id="apiPinInput" type="password" placeholder="Để trống nếu không dùng PIN"
             class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-slate-100" />
         </div>
       </div>
       <div class="flex justify-end gap-2 pt-2">
-        <button id="btnClearConfig" class="px-3 py-1.5 text-sm rounded-lg bg-slate-800 hover:bg-slate-700">Xóa cấu hình</button>
+        <button id="btnClearConfig" class="px-3 py-1.5 text-sm rounded-lg bg-slate-800 hover:bg-slate-700">Xóa</button>
         <button id="btnSaveConfig" class="px-4 py-1.5 text-sm rounded-lg bg-emerald-600 hover:bg-emerald-500 font-medium">Lưu & Tải lại</button>
       </div>
     </div>
@@ -138,30 +134,13 @@
 
   <script>
     const STORAGE_KEY = 'nth_dashboard_config_v1';
-
-    const FALLBACK_DATA = {
-      updatedAt: 'Tham chiếu 18/12/2026',
-      pendingCount: 2585,
-      summary: {
-        today:     { orders: 140,   qty: 189,    revEst: 22018300,   revOut: 14500000 },
-        yesterday: { orders: 162,   qty: 215,    revEst: 28450000,   revOut: 21200000 },
-        week:      { orders: 1120,  qty: 1580,   revEst: 196500000,  revOut: 154200000 },
-        month:     { orders: 9563,  qty: 12450,  revEst: 1219956968, revOut: 1004390000 },
-        all:       { orders: 38063, qty: 47293,  revEst: 7593020000, revOut: 7259460000 }
-      },
-      recentOrders: [
-        { code: '#GRB47', customer: 'GEN', date: '2026-12-18', qty: 2, revEst: 360000, revOut: 360000 },
-        { code: '4261445177-1', customer: 'Ms Oanh', date: '2026-12-18', qty: 1, revEst: 280000, revOut: 0 },
-        { code: 'E237922-01', customer: 'TDA', date: '2026-12-17', qty: 2, revEst: 150000, revOut: 150000 }
-      ]
-    };
-
+    const EMPTY_BUCKET = { orderedOrders: 0, orderedQty: 0, deliveredOrders: 0, deliveredQty: 0, pendingOrders: 0, pendingQty: 0, revEst: 0, revOut: 0 };
     let currentPeriod = 'today';
-    let currentData = FALLBACK_DATA;
+    let currentData = { updatedAt: '', totalOpenWarnings: 0, summary: {}, recentOrders: [] };
     let barChart, doughnutChart;
 
-    const fmtMoney = (n) => new Intl.NumberFormat('vi-VN').format(Math.round(Number(n) || 0)) + ' đ';
-    const fmtNum = (n) => new Intl.NumberFormat('vi-VN').format(Math.round(Number(n) || 0));
+    const fmtMoney = n => new Intl.NumberFormat('vi-VN').format(Math.round(Number(n) || 0)) + ' đ';
+    const fmtNum = n => new Intl.NumberFormat('vi-VN').format(Math.round(Number(n) || 0));
 
     function getConfig() {
       try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); }
@@ -169,35 +148,36 @@
     }
 
     function renderKPIs() {
-      const s = (currentData.summary && currentData.summary[currentPeriod]) || { orders: 0, qty: 0, revEst: 0, revOut: 0 };
-      const pendingRev = Math.max(0, (s.revEst || 0) - (s.revOut || 0));
+      const s = (currentData.summary && currentData.summary[currentPeriod]) || EMPTY_BUCKET;
       const rate = s.revEst ? ((s.revOut / s.revEst) * 100).toFixed(1) : '0.0';
 
-      document.getElementById('kpiOrders').textContent = fmtNum(s.orders);
-      document.getElementById('kpiQty').textContent = `${fmtNum(s.qty)} SP`;
+      document.getElementById('openWarnBadge').textContent = fmtNum(currentData.totalOpenWarnings || 0);
+      document.getElementById('kpiOrdered').textContent = fmtNum(s.orderedOrders);
+      document.getElementById('kpiOrderedQty').textContent = `${fmtNum(s.orderedQty)} SP`;
+      document.getElementById('kpiDelivered').textContent = fmtNum(s.deliveredOrders);
+      document.getElementById('kpiDeliveredQty').textContent = `${fmtNum(s.deliveredQty)} SP`;
+      document.getElementById('kpiPending').textContent = fmtNum(s.pendingOrders);
+      document.getElementById('kpiPendingQty').textContent = `${fmtNum(s.pendingQty)} SP chưa giao`;
       document.getElementById('kpiRevEst').textContent = fmtMoney(s.revEst);
       document.getElementById('kpiRevOut').textContent = fmtMoney(s.revOut);
-      document.getElementById('kpiRate').textContent = `Tỷ lệ xuất: ${rate}%`;
-      document.getElementById('kpiPendingRev').textContent = fmtMoney(pendingRev);
-      document.getElementById('kpiPendingCount').textContent = fmtNum(currentData.pendingCount || 0);
+      document.getElementById('kpiRate').textContent = `Tỷ lệ xuất / DK: ${rate}%`;
     }
 
     function renderCharts() {
       const sum = currentData.summary || {};
-      const keys = ['today', 'yesterday', 'week', 'month'];
-      const labels = ['Hôm nay', 'Hôm qua', 'Tuần này', 'Tháng này'];
+      const keys = ['today', 'yesterday', 'd3', 'week', 'month', 'quarter'];
+      const labels = ['Hôm nay', 'Hôm qua', '3 ngày', 'Tuần', 'Tháng', 'Quý'];
       const estArr = keys.map(k => (sum[k] && sum[k].revEst) || 0);
       const outArr = keys.map(k => (sum[k] && sum[k].revOut) || 0);
 
-      const barCtx = document.getElementById('barChart');
       if (barChart) barChart.destroy();
-      barChart = new Chart(barCtx, {
+      barChart = new Chart(document.getElementById('barChart'), {
         type: 'bar',
         data: {
           labels,
           datasets: [
             { label: 'DT Dự kiến', data: estArr, backgroundColor: '#38bdf8', borderRadius: 6 },
-            { label: 'DT Thực xuất', data: outArr, backgroundColor: '#10b981', borderRadius: 6 }
+            { label: 'DT Xuất kho', data: outArr, backgroundColor: '#10b981', borderRadius: 6 }
           ]
         },
         options: {
@@ -211,16 +191,14 @@
         }
       });
 
-      const cur = sum[currentPeriod] || { revEst: 0, revOut: 0 };
-      const wait = Math.max(0, (cur.revEst || 0) - (cur.revOut || 0));
-      const dCtx = document.getElementById('doughnutChart');
+      const cur = sum[currentPeriod] || EMPTY_BUCKET;
       if (doughnutChart) doughnutChart.destroy();
-      doughnutChart = new Chart(dCtx, {
+      doughnutChart = new Chart(document.getElementById('doughnutChart'), {
         type: 'doughnut',
         data: {
-          labels: ['Đã xuất kho', 'Chờ xuất / Đang SX'],
+          labels: ['Đã trả / Xuất kho', 'Tồn chưa giao'],
           datasets: [{
-            data: [cur.revOut || 0, wait],
+            data: [cur.deliveredOrders || 0, cur.pendingOrders || 0],
             backgroundColor: ['#10b981', '#f59e0b'],
             borderWidth: 0
           }]
@@ -236,18 +214,19 @@
     function renderTable() {
       const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
       const rows = (currentData.recentOrders || []).filter(r =>
-        !q || [r.code, r.customer, r.date].some(v => String(v || '').toLowerCase().includes(q))
+        !q || [r.code, r.customer, r.orderDate, r.delivDate].some(v => String(v || '').toLowerCase().includes(q))
       );
       const tbody = document.getElementById('ordersBody');
       if (!rows.length) {
-        tbody.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-slate-500">Không có dữ liệu phù hợp</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="7" class="py-6 text-center text-slate-500">Không có dữ liệu phù hợp</td></tr>';
         return;
       }
       tbody.innerHTML = rows.map(r => `
         <tr class="hover:bg-slate-800/40">
           <td class="py-2.5 pr-3 font-medium text-emerald-300">${r.code || ''}</td>
           <td class="py-2.5 px-3">${r.customer || ''}</td>
-          <td class="py-2.5 px-3 text-slate-400">${r.date || ''}</td>
+          <td class="py-2.5 px-3 text-slate-400">${r.orderDate || ''}</td>
+          <td class="py-2.5 px-3 text-slate-400">${r.delivDate || '-'}</td>
           <td class="py-2.5 px-3 text-right">${fmtNum(r.qty)}</td>
           <td class="py-2.5 px-3 text-right text-sky-300">${fmtMoney(r.revEst)}</td>
           <td class="py-2.5 pl-3 text-right text-emerald-300">${fmtMoney(r.revOut)}</td>
@@ -259,41 +238,30 @@
       const cfg = getConfig();
       const statusEl = document.getElementById('statusText');
       if (!cfg.apiUrl) {
-        currentData = FALLBACK_DATA;
-        statusEl.textContent = `Dữ liệu tham chiếu (${FALLBACK_DATA.updatedAt}) • Bấm "Cài đặt API & PIN" để nối Sheet live`;
+        statusEl.textContent = 'Chưa gắn API • Bấm "Cài đặt API & PIN"';
         renderKPIs(); renderCharts(); renderTable();
         return;
       }
-
-      statusEl.textContent = 'Đang đồng bộ từ Google Apps Script...';
+      statusEl.textContent = 'Đang đồng bộ...';
       try {
         const url = new URL(cfg.apiUrl);
         if (cfg.pin) url.searchParams.set('pin', cfg.pin);
         const res = await fetch(url.toString(), { cache: 'no-store' });
         const json = await res.json();
         if (json.error) throw new Error(json.message || json.error);
-
-        currentData = {
-          updatedAt: json.updatedAt || new Date().toLocaleString('vi-VN'),
-          pendingCount: json.pendingCount ?? 0,
-          summary: json.summary || FALLBACK_DATA.summary,
-          recentOrders: json.recentOrders || FALLBACK_DATA.recentOrders
-        };
-        statusEl.textContent = `Live • Cập nhật lúc ${currentData.updatedAt}`;
+        currentData = json;
+        statusEl.textContent = `Live • Cập nhật lúc ${currentData.updatedAt || ''}`;
       } catch (err) {
-        console.error(err);
-        statusEl.textContent = `Lỗi tải API (${err.message}) • Đang hiển thị dữ liệu tham chiếu`;
-        currentData = FALLBACK_DATA;
+        statusEl.textContent = `Lỗi tải API: ${err.message}`;
       }
       renderKPIs(); renderCharts(); renderTable();
     }
 
-    // Events
     document.querySelectorAll('.period-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         currentPeriod = btn.dataset.period;
         document.querySelectorAll('.period-btn').forEach(b => {
-          b.className = 'period-btn px-3.5 py-1.5 rounded-lg text-sm font-medium ' +
+          b.className = 'period-btn px-3 py-1.5 rounded-lg text-sm font-medium ' +
             (b === btn ? 'bg-emerald-600 text-white' : 'text-slate-300 hover:bg-slate-800');
         });
         renderKPIs(); renderCharts();
@@ -314,9 +282,10 @@
       modal.classList.add('hidden'); modal.classList.remove('flex');
     });
     document.getElementById('btnSaveConfig').addEventListener('click', () => {
-      const apiUrl = document.getElementById('apiUrlInput').value.trim();
-      const pin = document.getElementById('apiPinInput').value.trim();
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ apiUrl, pin }));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        apiUrl: document.getElementById('apiUrlInput').value.trim(),
+        pin: document.getElementById('apiPinInput').value.trim()
+      }));
       modal.classList.add('hidden'); modal.classList.remove('flex');
       loadData();
     });
