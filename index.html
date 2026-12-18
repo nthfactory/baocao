@@ -3,184 +3,208 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NTH Báo Cáo 2026</title>
+  <title>NTH - Báo Cáo Đơn Hàng & Doanh Thu 2026</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      background: #f1f5f9;
+      color: #0f172a;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    .nth-card {
+      background: #ffffff;
+      border: 1px solid #dbe3ee;
+      border-radius: 16px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+  </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen">
-  <header class="sticky top-0 z-30 border-b border-slate-800 bg-slate-900/95 backdrop-blur">
-    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <span id="statusDot" class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400"></span>
-        <div>
-          <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight">NTH Báo Cáo 2026</h1>
-          <p id="updatedAtText" class="text-[11px] text-slate-400">Đang tải dữ liệu...</p>
+<body class="min-h-screen pb-10">
+  <div class="max-w-5xl mx-auto px-3 sm:px-4 pt-3 space-y-3.5">
+    <!-- Header phong cách NTHScan -->
+    <header class="rounded-2xl bg-[#162238] text-white px-4 py-3.5 shadow-sm flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="shrink-0 bg-[#facc15] text-[#162238] font-black px-2.5 py-1.5 rounded-lg tracking-tight text-sm leading-none">
+          NTH<span class="block text-[9px] font-bold tracking-widest mt-0.5">FACTORY</span>
+        </div>
+        <div class="min-w-0">
+          <div class="text-sm sm:text-base font-extrabold tracking-wide uppercase truncate">
+            NTH - Báo Cáo & Doanh Thu
+          </div>
+          <div class="text-[11px] text-slate-300 truncate">
+            176 Nguyễn Văn Giáp - Từ Liêm - Hà Nội • <span id="updatedAtText">Đang đồng bộ...</span>
+          </div>
         </div>
       </div>
+      <span id="statusBadge" class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-400/20 text-amber-200 border border-amber-300/30">
+        <span id="statusDot" class="w-2 h-2 rounded-full bg-amber-300"></span>
+        <span id="statusLabel">Đang tải</span>
+      </span>
+    </header>
 
-      <nav id="mainNav" class="flex items-center gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800">
-        <button data-tab="overview" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium bg-emerald-600 text-white">
-          1. Tổng quan nhanh
-        </button>
-        <button data-tab="orders" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800">
-          2. Chi tiết Đơn hàng
-        </button>
-        <button data-tab="revenue" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800">
-          3. Chi tiết Doanh thu
-        </button>
-      </nav>
-    </div>
-  </header>
+    <!-- 3 chức năng chính -->
+    <nav id="mainNav" class="nth-card p-2 grid grid-cols-3 gap-2">
+      <button data-tab="overview" class="nav-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold bg-[#1d63ed] text-white shadow-sm">
+        1. Tổng quan nhanh
+      </button>
+      <button data-tab="orders" class="nav-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">
+        2. Chi tiết Đơn hàng
+      </button>
+      <button data-tab="revenue" class="nav-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">
+        3. Chi tiết Doanh thu
+      </button>
+    </nav>
 
-  <main class="max-w-7xl mx-auto px-4 py-5 space-y-5">
-    <div class="flex flex-wrap items-center justify-between gap-2">
-      <div id="periodTabs" class="inline-flex flex-wrap gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800">
-        <button data-period="today" class="period-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-emerald-600 text-white">Hôm nay</button>
-        <button data-period="yesterday" class="period-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:bg-slate-800">Hôm qua</button>
-        <button data-period="d3" class="period-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:bg-slate-800">3 ngày</button>
-        <button data-period="week" class="period-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:bg-slate-800">Tuần</button>
-        <button data-period="month" class="period-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:bg-slate-800">Tháng</button>
-        <button data-period="quarter" class="period-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:bg-slate-800">Quý</button>
-        <button data-period="year" class="period-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:bg-slate-800">Năm</button>
+    <!-- Bộ lọc thời gian -->
+    <section class="nth-card p-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div id="periodTabs" class="flex flex-wrap gap-1.5">
+        <button data-period="today" class="period-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-[#162238] text-white">Hôm nay</button>
+        <button data-period="yesterday" class="period-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Hôm qua</button>
+        <button data-period="d3" class="period-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">3 ngày</button>
+        <button data-period="week" class="period-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Tuần</button>
+        <button data-period="month" class="period-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Tháng</button>
+        <button data-period="quarter" class="period-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Quý</button>
+        <button data-period="year" class="period-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Năm</button>
       </div>
-      <div id="periodLabel" class="text-xs text-slate-400">Kỳ: Hôm nay</div>
-    </div>
+      <div id="periodLabel" class="text-xs font-semibold text-slate-500 px-1">Kỳ: Hôm nay</div>
+    </section>
 
     <!-- TAB 1: TỔNG QUAN NHANH -->
-    <section id="tab-overview" class="tab-panel space-y-5">
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
-          <div class="text-xs text-slate-400">Đơn đặt</div>
-          <div id="ovOrdered" class="text-2xl font-bold mt-1">0</div>
-          <div id="ovOrderedQty" class="text-xs text-slate-400 mt-1">0 SP</div>
+    <section id="tab-overview" class="tab-panel space-y-3.5">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="nth-card p-4 border-l-4 border-l-[#1d63ed]">
+          <div class="text-xs font-semibold text-slate-500">Đơn hàng đặt</div>
+          <div id="ovOrdered" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
+          <div id="ovOrderedQty" class="text-xs text-slate-500 mt-0.5">0 SP</div>
         </div>
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
-          <div class="text-xs text-slate-400">Đơn trả / Xuất kho</div>
-          <div id="ovDelivered" class="text-2xl font-bold mt-1 text-emerald-400">0</div>
-          <div id="ovPending" class="text-xs text-amber-400 mt-1">Tồn: 0 đơn</div>
+        <div class="nth-card p-4 border-l-4 border-l-emerald-600">
+          <div class="text-xs font-semibold text-slate-500">Đơn trả / Xuất kho</div>
+          <div id="ovDelivered" class="text-2xl font-extrabold text-emerald-700 mt-1">0</div>
+          <div id="ovPending" class="text-xs font-semibold text-amber-700 mt-0.5">Tồn: 0 đơn</div>
         </div>
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
-          <div class="text-xs text-slate-400">DT Dự kiến</div>
-          <div id="ovRevEst" class="text-2xl font-bold mt-1 text-sky-400">0 đ</div>
-          <div class="text-xs text-slate-400 mt-1">Theo ngày đặt</div>
+        <div class="nth-card p-4 border-l-4 border-l-sky-600">
+          <div class="text-xs font-semibold text-slate-500">DT Dự kiến</div>
+          <div id="ovRevEst" class="text-xl sm:text-2xl font-extrabold text-sky-700 mt-1">0 đ</div>
+          <div class="text-xs text-slate-500 mt-0.5">Theo ngày đặt</div>
         </div>
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
-          <div class="text-xs text-slate-400">DT Thực xuất kho</div>
-          <div id="ovRevOut" class="text-2xl font-bold mt-1 text-emerald-300">0 đ</div>
-          <div id="ovRate" class="text-xs text-slate-400 mt-1">Tỷ lệ: 0%</div>
+        <div class="nth-card p-4 border-l-4 border-l-teal-600">
+          <div class="text-xs font-semibold text-slate-500">DT Thực xuất kho</div>
+          <div id="ovRevOut" class="text-xl sm:text-2xl font-extrabold text-teal-700 mt-1">0 đ</div>
+          <div id="ovRate" class="text-xs text-slate-500 mt-0.5">Tỷ lệ: 0%</div>
         </div>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-4">
-          <h2 class="text-sm font-semibold text-slate-200 mb-3">Doanh thu Dự kiến vs Xuất kho theo kỳ</h2>
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-3.5">
+        <div class="nth-card p-4 lg:col-span-2">
+          <div class="text-sm font-bold text-slate-800 mb-3">Doanh thu Dự kiến vs Xuất kho theo kỳ</div>
           <div class="h-64"><canvas id="ovBarChart"></canvas></div>
         </div>
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
-          <h2 class="text-sm font-semibold text-slate-200 mb-3">Tỷ trọng đơn kỳ đang chọn</h2>
+        <div class="nth-card p-4">
+          <div class="text-sm font-bold text-slate-800 mb-3">Tỷ trọng đơn kỳ đang chọn</div>
           <div class="h-64"><canvas id="ovDonutChart"></canvas></div>
         </div>
       </div>
     </section>
 
     <!-- TAB 2: CHI TIẾT ĐƠN HÀNG -->
-    <section id="tab-orders" class="tab-panel hidden space-y-5">
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
-          <div class="text-xs text-slate-400">Đơn đặt trong kỳ</div>
-          <div id="ordPlaced" class="text-2xl font-bold mt-1">0</div>
-          <div id="ordPlacedQty" class="text-xs text-slate-400 mt-1">0 SP</div>
+    <section id="tab-orders" class="tab-panel hidden space-y-3.5">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="nth-card p-4">
+          <div class="text-xs font-semibold text-slate-500">Đơn đặt trong kỳ</div>
+          <div id="ordPlaced" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
+          <div id="ordPlacedQty" class="text-xs text-slate-500 mt-0.5">0 SP</div>
         </div>
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
-          <div class="text-xs text-slate-400">Đơn trả / Đã giao</div>
-          <div id="ordDelivered" class="text-2xl font-bold mt-1 text-emerald-400">0</div>
-          <div id="ordDeliveredQty" class="text-xs text-slate-400 mt-1">0 SP</div>
+        <div class="nth-card p-4">
+          <div class="text-xs font-semibold text-slate-500">Đơn trả / Đã giao</div>
+          <div id="ordDelivered" class="text-2xl font-extrabold text-emerald-700 mt-1">0</div>
+          <div id="ordDeliveredQty" class="text-xs text-slate-500 mt-0.5">0 SP</div>
         </div>
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
-          <div class="text-xs text-slate-400">Đơn tồn (chưa giao)</div>
-          <div id="ordPending" class="text-2xl font-bold mt-1 text-amber-400">0</div>
-          <div id="ordPendingQty" class="text-xs text-slate-400 mt-1">0 SP</div>
+        <div class="nth-card p-4">
+          <div class="text-xs font-semibold text-slate-500">Đơn tồn (chưa giao)</div>
+          <div id="ordPending" class="text-2xl font-extrabold text-amber-700 mt-1">0</div>
+          <div id="ordPendingQty" class="text-xs text-slate-500 mt-0.5">0 SP</div>
         </div>
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
-          <div class="text-xs text-slate-400">Cảnh báo đơn mở</div>
-          <div id="ordWarnings" class="text-2xl font-bold mt-1 text-rose-400">0</div>
-          <div class="text-xs text-slate-400 mt-1">01_CẢNH_BÁO_ĐƠN_HÀNG</div>
+        <div class="nth-card p-4">
+          <div class="text-xs font-semibold text-slate-500">Cảnh báo đơn mở</div>
+          <div id="ordWarnings" class="text-2xl font-extrabold text-rose-600 mt-1">0</div>
+          <div class="text-xs text-slate-500 mt-0.5">01_CẢNH_BÁO_ĐƠN_HÀNG</div>
         </div>
       </div>
 
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <h2 class="text-sm font-semibold text-slate-200">Danh sách đơn hàng gần nhất</h2>
+      <div class="nth-card p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2.5">
+          <div class="text-sm font-bold text-slate-800">Danh sách đơn hàng gần nhất</div>
           <input id="orderSearch" type="text" placeholder="Tìm mã đơn, khách hàng, ngày..."
-            class="w-full sm:w-72 px-3 py-1.5 text-sm rounded-lg bg-slate-950 border border-slate-700 text-slate-100 focus:outline-none focus:border-emerald-500" />
+            class="w-full sm:w-72 px-3.5 py-2 text-sm rounded-xl bg-slate-50 border border-slate-300 text-slate-900 focus:outline-none focus:border-[#1d63ed]" />
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-sm text-left">
-            <thead class="text-xs uppercase text-slate-400 border-b border-slate-800">
+            <thead class="text-xs uppercase text-slate-500 bg-slate-50 border-y border-slate-200">
               <tr>
-                <th class="py-2.5 pr-3">Mã đơn</th>
+                <th class="py-2.5 px-3">Mã đơn</th>
                 <th class="py-2.5 px-3">Khách hàng</th>
                 <th class="py-2.5 px-3">Ngày đặt</th>
                 <th class="py-2.5 px-3">Ngày giao TT</th>
                 <th class="py-2.5 px-3 text-right">SL</th>
-                <th class="py-2.5 pl-3 text-right">Trạng thái</th>
+                <th class="py-2.5 px-3 text-right">Trạng thái</th>
               </tr>
             </thead>
-            <tbody id="ordersBody" class="divide-y divide-slate-800/70"></tbody>
+            <tbody id="ordersBody" class="divide-y divide-slate-100"></tbody>
           </table>
         </div>
       </div>
     </section>
 
     <!-- TAB 3: CHI TIẾT DOANH THU -->
-    <section id="tab-revenue" class="tab-panel hidden space-y-5">
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
-          <div class="text-xs text-slate-400">Doanh thu Dự kiến</div>
-          <div id="revEst" class="text-2xl font-bold mt-1 text-sky-400">0 đ</div>
-          <div class="text-xs text-slate-400 mt-1">Theo ngày đặt</div>
+    <section id="tab-revenue" class="tab-panel hidden space-y-3.5">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="nth-card p-4 border-t-4 border-t-sky-600">
+          <div class="text-xs font-semibold text-slate-500">Doanh thu Dự kiến</div>
+          <div id="revEst" class="text-2xl font-extrabold text-sky-700 mt-1">0 đ</div>
+          <div class="text-xs text-slate-500 mt-0.5">Theo ngày đặt</div>
         </div>
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
-          <div class="text-xs text-slate-400">Doanh thu Thực xuất kho</div>
-          <div id="revOut" class="text-2xl font-bold mt-1 text-emerald-400">0 đ</div>
-          <div id="revRate" class="text-xs text-slate-400 mt-1">Tỷ lệ xuất: 0%</div>
+        <div class="nth-card p-4 border-t-4 border-t-emerald-600">
+          <div class="text-xs font-semibold text-slate-500">Doanh thu Thực xuất kho</div>
+          <div id="revOut" class="text-2xl font-extrabold text-emerald-700 mt-1">0 đ</div>
+          <div id="revRate" class="text-xs text-slate-500 mt-0.5">Tỷ lệ xuất: 0%</div>
         </div>
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
-          <div class="text-xs text-slate-400">Chênh lệch / Chờ xuất</div>
-          <div id="revGap" class="text-2xl font-bold mt-1 text-amber-400">0 đ</div>
-          <div class="text-xs text-slate-400 mt-1">Dự kiến - Thực xuất</div>
+        <div class="nth-card p-4 border-t-4 border-t-amber-500">
+          <div class="text-xs font-semibold text-slate-500">Chênh lệch / Chờ xuất</div>
+          <div id="revGap" class="text-2xl font-extrabold text-amber-700 mt-1">0 đ</div>
+          <div class="text-xs text-slate-500 mt-0.5">Dự kiến - Thực xuất</div>
         </div>
       </div>
 
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
-        <h2 class="text-sm font-semibold text-slate-200 mb-3">Biến động doanh thu qua các mốc thời gian</h2>
+      <div class="nth-card p-4">
+        <div class="text-sm font-bold text-slate-800 mb-3">Biến động doanh thu qua các mốc thời gian</div>
         <div class="h-72"><canvas id="revChart"></canvas></div>
       </div>
 
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
-        <h2 class="text-sm font-semibold text-slate-200">Bảng tổng hợp doanh thu theo kỳ</h2>
+      <div class="nth-card p-4 space-y-3">
+        <div class="text-sm font-bold text-slate-800">Bảng tổng hợp doanh thu theo kỳ</div>
         <div class="overflow-x-auto">
           <table class="w-full text-sm text-left">
-            <thead class="text-xs uppercase text-slate-400 border-b border-slate-800">
+            <thead class="text-xs uppercase text-slate-500 bg-slate-50 border-y border-slate-200">
               <tr>
-                <th class="py-2.5 pr-3">Kỳ</th>
+                <th class="py-2.5 px-3">Kỳ</th>
                 <th class="py-2.5 px-3 text-right">Đơn đặt</th>
                 <th class="py-2.5 px-3 text-right">DT Dự kiến</th>
                 <th class="py-2.5 px-3 text-right">DT Xuất kho</th>
-                <th class="py-2.5 pl-3 text-right">Tỷ lệ xuất</th>
+                <th class="py-2.5 px-3 text-right">Tỷ lệ xuất</th>
               </tr>
             </thead>
-            <tbody id="revTableBody" class="divide-y divide-slate-800/70"></tbody>
+            <tbody id="revTableBody" class="divide-y divide-slate-100"></tbody>
           </table>
         </div>
       </div>
     </section>
-  </main>
+  </div>
 
   <script>
-    // DÁN LINK WEB APP (/exec) CỦA BẠN VÀO ĐÂY
-    const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbzLyy9L-PxnG7GfcaqGPluAU2ukWTDwNF_ZrkliXJED8A-1dgEntgWhFLIvClUe56Ff/exec';
-    const DEFAULT_PIN = '1234';
+    // DÁN LINK WEB APP (/exec) VÀ PIN (NẾU CÓ) TẠI ĐÂY
+    const DEFAULT_API_URL = '';
+    const DEFAULT_PIN = '';
 
     const PERIOD_LABELS = {
       today: 'Hôm nay',
@@ -207,12 +231,23 @@
     const fmtMoney = n => new Intl.NumberFormat('vi-VN').format(Math.round(Number(n) || 0)) + ' đ';
     const fmtNum = n => new Intl.NumberFormat('vi-VN').format(Math.round(Number(n) || 0));
 
-    function setStatus(type, msg) {
+    function setStatus(type, label, detail) {
+      const badge = document.getElementById('statusBadge');
       const dot = document.getElementById('statusDot');
+      const lbl = document.getElementById('statusLabel');
       const txt = document.getElementById('updatedAtText');
-      dot.className = 'inline-block w-2.5 h-2.5 rounded-full ' +
-        (type === 'ok' ? 'bg-emerald-400' : type === 'err' ? 'bg-rose-500' : 'bg-amber-400');
-      txt.textContent = msg;
+      if (type === 'ok') {
+        badge.className = 'shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-400/20 text-emerald-200 border border-emerald-300/30';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-300';
+      } else if (type === 'err') {
+        badge.className = 'shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-rose-500/25 text-rose-200 border border-rose-300/30';
+        dot.className = 'w-2 h-2 rounded-full bg-rose-300';
+      } else {
+        badge.className = 'shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-400/20 text-amber-200 border border-amber-300/30';
+        dot.className = 'w-2 h-2 rounded-full bg-amber-300';
+      }
+      lbl.textContent = label;
+      txt.textContent = detail;
     }
 
     function getBucket(key) {
@@ -226,7 +261,6 @@
 
       document.getElementById('periodLabel').textContent = `Kỳ: ${PERIOD_LABELS[currentPeriod]}`;
 
-      // Tab 1
       document.getElementById('ovOrdered').textContent = fmtNum(s.orderedOrders);
       document.getElementById('ovOrderedQty').textContent = `${fmtNum(s.orderedQty)} SP`;
       document.getElementById('ovDelivered').textContent = fmtNum(s.deliveredOrders);
@@ -235,7 +269,6 @@
       document.getElementById('ovRevOut').textContent = fmtMoney(s.revOut);
       document.getElementById('ovRate').textContent = `Tỷ lệ: ${rate}%`;
 
-      // Tab 2
       document.getElementById('ordPlaced').textContent = fmtNum(s.orderedOrders);
       document.getElementById('ordPlacedQty').textContent = `${fmtNum(s.orderedQty)} SP`;
       document.getElementById('ordDelivered').textContent = fmtNum(s.deliveredOrders);
@@ -244,7 +277,6 @@
       document.getElementById('ordPendingQty').textContent = `${fmtNum(s.pendingQty)} SP`;
       document.getElementById('ordWarnings').textContent = fmtNum(data.totalOpenWarnings || 0);
 
-      // Tab 3
       document.getElementById('revEst').textContent = fmtMoney(s.revEst);
       document.getElementById('revOut').textContent = fmtMoney(s.revOut);
       document.getElementById('revRate').textContent = `Tỷ lệ xuất: ${rate}%`;
@@ -262,20 +294,20 @@
       );
       const tbody = document.getElementById('ordersBody');
       if (!rows.length) {
-        tbody.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-slate-500">Chưa có dữ liệu đơn</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-slate-400">Chưa có dữ liệu đơn</td></tr>';
         return;
       }
       tbody.innerHTML = rows.map(r => {
         const done = !!r.delivDate || Number(r.revOut) > 0;
         return `
-          <tr class="hover:bg-slate-800/40">
-            <td class="py-2.5 pr-3 font-medium text-emerald-300">${r.code || ''}</td>
-            <td class="py-2.5 px-3">${r.customer || ''}</td>
-            <td class="py-2.5 px-3 text-slate-400">${r.orderDate || ''}</td>
-            <td class="py-2.5 px-3 text-slate-400">${r.delivDate || '-'}</td>
-            <td class="py-2.5 px-3 text-right">${fmtNum(r.qty)}</td>
-            <td class="py-2.5 pl-3 text-right">
-              <span class="px-2 py-0.5 rounded-full text-xs ${done ? 'bg-emerald-500/15 text-emerald-300' : 'bg-amber-500/15 text-amber-300'}">
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-3 font-bold text-[#1d63ed]">${r.code || ''}</td>
+            <td class="py-2.5 px-3 text-slate-800">${r.customer || ''}</td>
+            <td class="py-2.5 px-3 text-slate-500">${r.orderDate || ''}</td>
+            <td class="py-2.5 px-3 text-slate-500">${r.delivDate || '-'}</td>
+            <td class="py-2.5 px-3 text-right font-semibold text-slate-800">${fmtNum(r.qty)}</td>
+            <td class="py-2.5 px-3 text-right">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${done ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
                 ${done ? 'Đã giao' : 'Tồn'}
               </span>
             </td>
@@ -290,12 +322,12 @@
         const b = getBucket(k);
         const r = b.revEst ? ((b.revOut / b.revEst) * 100).toFixed(1) + '%' : '0.0%';
         return `
-          <tr class="hover:bg-slate-800/40 ${k === currentPeriod ? 'bg-slate-800/30' : ''}">
-            <td class="py-2.5 pr-3 font-medium">${PERIOD_LABELS[k]}</td>
-            <td class="py-2.5 px-3 text-right">${fmtNum(b.orderedOrders)}</td>
-            <td class="py-2.5 px-3 text-right text-sky-300">${fmtMoney(b.revEst)}</td>
-            <td class="py-2.5 px-3 text-right text-emerald-300">${fmtMoney(b.revOut)}</td>
-            <td class="py-2.5 pl-3 text-right">${r}</td>
+          <tr class="${k === currentPeriod ? 'bg-blue-50/70' : 'hover:bg-slate-50'}">
+            <td class="py-2.5 px-3 font-bold text-slate-800">${PERIOD_LABELS[k]}</td>
+            <td class="py-2.5 px-3 text-right text-slate-700">${fmtNum(b.orderedOrders)}</td>
+            <td class="py-2.5 px-3 text-right font-semibold text-sky-700">${fmtMoney(b.revEst)}</td>
+            <td class="py-2.5 px-3 text-right font-semibold text-emerald-700">${fmtMoney(b.revOut)}</td>
+            <td class="py-2.5 px-3 text-right font-semibold text-slate-700">${r}</td>
           </tr>
         `;
       }).join('');
@@ -310,17 +342,17 @@
         data: {
           labels: keys.map(k => PERIOD_LABELS[k]),
           datasets: [
-            { label: 'DT Dự kiến', data: keys.map(k => getBucket(k).revEst || 0), backgroundColor: '#38bdf8', borderRadius: 6 },
-            { label: 'DT Xuất kho', data: keys.map(k => getBucket(k).revOut || 0), backgroundColor: '#10b981', borderRadius: 6 }
+            { label: 'DT Dự kiến', data: keys.map(k => getBucket(k).revEst || 0), backgroundColor: '#1d63ed', borderRadius: 6 },
+            { label: 'DT Xuất kho', data: keys.map(k => getBucket(k).revOut || 0), backgroundColor: '#059669', borderRadius: 6 }
           ]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          plugins: { legend: { labels: { color: '#cbd5e1' } } },
+          plugins: { legend: { labels: { color: '#334155', font: { weight: '600' } } } },
           scales: {
-            x: { ticks: { color: '#94a3b8' }, grid: { color: '#1e293b' } },
-            y: { ticks: { color: '#94a3b8' }, grid: { color: '#1e293b' } }
+            x: { ticks: { color: '#475569' }, grid: { color: '#e2e8f0' } },
+            y: { ticks: { color: '#475569' }, grid: { color: '#e2e8f0' } }
           }
         }
       });
@@ -340,40 +372,40 @@
           labels: ['Đã giao / Trả', 'Tồn chưa giao'],
           datasets: [{
             data: [cur.deliveredOrders || 0, cur.pendingOrders || 0],
-            backgroundColor: ['#10b981', '#f59e0b'],
+            backgroundColor: ['#059669', '#f59e0b'],
             borderWidth: 0
           }]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          plugins: { legend: { position: 'bottom', labels: { color: '#cbd5e1' } } }
+          plugins: { legend: { position: 'bottom', labels: { color: '#334155', font: { weight: '600' } } } }
         }
       });
     }
 
     async function fetchLive() {
       if (!DEFAULT_API_URL) {
-        setStatus('warn', 'Thiếu DEFAULT_API_URL trong index.html');
+        setStatus('err', 'Chưa gắn API', 'Thiếu DEFAULT_API_URL trong index.html');
         renderAll();
         return;
       }
-      setStatus('warn', 'Đang đồng bộ...');
+      setStatus('warn', 'Đang tải', 'Đang đồng bộ dữ liệu...');
       try {
         const url = new URL(DEFAULT_API_URL);
         if (DEFAULT_PIN) url.searchParams.set('pin', DEFAULT_PIN);
         const res = await fetch(url.toString(), { cache: 'no-store' });
         const json = await res.json();
         if (!json.ok || json.error) {
-          setStatus('err', `Lỗi API: ${json.message || json.error}`);
+          setStatus('err', 'Lỗi API', json.message || json.error);
           renderAll();
           return;
         }
         data = json;
-        setStatus('ok', `Cập nhật ${data.updatedAt || ''}`);
+        setStatus('ok', 'Đã đồng bộ', `Cập nhật ${data.updatedAt || ''}`);
         renderAll();
       } catch (e) {
-        setStatus('err', `Không gọi được API: ${e.message}`);
+        setStatus('err', 'Lỗi kết nối', e.message);
         renderAll();
       }
     }
@@ -382,8 +414,8 @@
       btn.addEventListener('click', () => {
         currentTab = btn.dataset.tab;
         document.querySelectorAll('.nav-btn').forEach(b => {
-          b.className = 'nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium ' +
-            (b === btn ? 'bg-emerald-600 text-white' : 'text-slate-300 hover:bg-slate-800');
+          b.className = 'nav-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold ' +
+            (b === btn ? 'bg-[#1d63ed] text-white shadow-sm' : 'bg-slate-100 text-slate-700 hover:bg-slate-200');
         });
         document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
         document.getElementById(`tab-${currentTab}`).classList.remove('hidden');
@@ -395,8 +427,8 @@
       btn.addEventListener('click', () => {
         currentPeriod = btn.dataset.period;
         document.querySelectorAll('.period-btn').forEach(b => {
-          b.className = 'period-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium ' +
-            (b === btn ? 'bg-emerald-600 text-white' : 'text-slate-300 hover:bg-slate-800');
+          b.className = 'period-btn px-3 py-1.5 rounded-lg text-xs ' +
+            (b === btn ? 'font-bold bg-[#162238] text-white' : 'font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200');
         });
         renderAll();
       });
