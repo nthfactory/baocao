@@ -59,7 +59,6 @@
       </button>
     </nav>
 
-    <!-- Bộ lọc thời gian + Khách hàng + Ngày tùy chọn -->
     <section class="nth-card p-2.5 space-y-2">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div id="periodTabs" class="flex flex-wrap gap-1.5">
@@ -86,13 +85,12 @@
           <input id="dateFrom" type="date" class="px-2 py-1 text-xs rounded-lg bg-slate-50 border border-slate-300 text-slate-800" />
           <label for="dateTo" class="text-xs font-semibold text-slate-600">Đến:</label>
           <input id="dateTo" type="date" class="px-2 py-1 text-xs rounded-lg bg-slate-50 border border-slate-300 text-slate-800" />
-          <button id="btnApplyRange" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-[#1d63ed] text-white hover:bg-blue-700">Lọc ngày</button>
-          <button id="btnClearRange" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Bỏ lọc ngày</button>
+          <button id="btnApplyRange" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-[#1d63ed] text-white hover:bg-blue-700">Lọc</button>
+          <button id="btnClearRange" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Xóa lọc</button>
         </div>
       </div>
     </section>
 
-    <!-- TAB 1 -->
     <section id="tab-overview" class="tab-panel space-y-3.5">
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div class="nth-card p-4 border-l-4 border-l-[#1d63ed]">
@@ -129,7 +127,6 @@
       </div>
     </section>
 
-    <!-- TAB 2 -->
     <section id="tab-orders" class="tab-panel hidden space-y-3.5">
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div class="nth-card p-4">
@@ -154,7 +151,6 @@
         </div>
       </div>
 
-      <!-- Chi tiết đơn hàng theo khách hàng -->
       <div class="nth-card p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="text-sm font-bold text-slate-800">Chi tiết đơn hàng theo khách hàng</div>
@@ -178,7 +174,6 @@
         </div>
       </div>
 
-      <!-- Danh sách đơn hàng gần nhất -->
       <div class="nth-card p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2.5">
           <div class="text-sm font-bold text-slate-800">Danh sách đơn hàng chi tiết</div>
@@ -203,7 +198,6 @@
       </div>
     </section>
 
-    <!-- TAB 3 -->
     <section id="tab-revenue" class="tab-panel hidden space-y-3.5">
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div class="nth-card p-4 border-t-4 border-t-sky-600">
@@ -299,6 +293,7 @@
     let customFrom = '';
     let customTo = '';
     let data = structuredClone(FALLBACK_DATA);
+    let allCustomerNames = [];
     let charts = {};
 
     const fmtMoney = n => new Intl.NumberFormat('vi-VN').format(Math.round(Number(n) || 0)) + ' đ';
@@ -323,14 +318,16 @@
       txt.textContent = detail;
     }
 
-    function populateCustomerSelect() {
+    function syncCustomerOptions() {
+      const set = new Set(allCustomerNames);
+      (FALLBACK_DATA.customerSummary || []).forEach(c => c.customer && set.add(c.customer));
+      (data.customerSummary || []).forEach(c => c.customer && set.add(c.customer));
+      (data.recentOrders || []).forEach(r => r.customer && set.add(r.customer));
+      allCustomerNames = Array.from(set).sort((a, b) => a.localeCompare(b, 'vi'));
+
       const sel = document.getElementById('customerFilter');
-      const names = new Set();
-      (data.customerSummary || []).forEach(c => c.customer && names.add(c.customer));
-      (data.recentOrders || []).forEach(r => r.customer && names.add(r.customer));
-      const sorted = Array.from(names).sort((a, b) => a.localeCompare(b, 'vi'));
       sel.innerHTML = '<option value="">Tất cả khách hàng</option>' +
-        sorted.map(n => `<option value="${n.replace(/"/g, '"')}">${n}</option>`).join('');
+        allCustomerNames.map(n => `<option value="${n.replace(/"/g, '"')}">${n}</option>`).join('');
       sel.value = selectedCustomer;
     }
 
@@ -347,7 +344,8 @@
     }
 
     function getActiveBucket() {
-      if (customFrom || customTo) {
+      if (data.filtered && data.filterBucket) return data.filterBucket;
+      if (customFrom || customTo || selectedCustomer) {
         const rows = getFilteredOrders();
         const b = structuredClone(EMPTY_BUCKET);
         rows.forEach(r => {
@@ -369,21 +367,6 @@
         });
         return b;
       }
-      if (selectedCustomer) {
-        const c = (data.customerSummary || []).find(x => x.customer === selectedCustomer);
-        if (c) {
-          return {
-            orderedOrders: c.orderedOrders || c.orders || 0,
-            orderedQty: c.orderedQty || c.qty || 0,
-            deliveredOrders: c.deliveredOrders || 0,
-            deliveredQty: c.deliveredQty || 0,
-            pendingOrders: c.pendingOrders || 0,
-            pendingQty: c.pendingQty || 0,
-            revEst: c.revEst || 0,
-            revOut: c.revOut || 0
-          };
-        }
-      }
       return (data.summary && data.summary[currentPeriod]) || EMPTY_BUCKET;
     }
 
@@ -392,7 +375,7 @@
     }
 
     function renderAll() {
-      populateCustomerSelect();
+      syncCustomerOptions();
       const s = getActiveBucket();
       const rate = s.revEst ? ((s.revOut / s.revEst) * 100).toFixed(1) : '0.0';
       const gap = Math.max(0, (s.revEst || 0) - (s.revOut || 0));
@@ -556,6 +539,10 @@
         const url = new URL(DEFAULT_API_URL);
         if (DEFAULT_PIN) url.searchParams.set('pin', DEFAULT_PIN);
         if (forceRefresh) url.searchParams.set('refresh', '1');
+        if (selectedCustomer) url.searchParams.set('customer', selectedCustomer);
+        if (customFrom) url.searchParams.set('from', customFrom);
+        if (customTo) url.searchParams.set('to', customTo);
+
         const res = await fetch(url.toString(), { cache: 'no-store' });
         const json = await res.json();
         if (!json.ok || json.error) {
@@ -569,7 +556,7 @@
           customerSummary: (json.customerSummary && json.customerSummary.length) ? json.customerSummary : FALLBACK_DATA.customerSummary,
           recentOrders: (json.recentOrders && json.recentOrders.length) ? json.recentOrders : FALLBACK_DATA.recentOrders
         });
-        setStatus('ok', hasSummary ? 'Đã đồng bộ' : 'CSV dự phòng', `Cập nhật ${data.updatedAt || ''}`);
+        setStatus('ok', json.filtered ? 'Đã lọc API' : (hasSummary ? 'Đã đồng bộ' : 'CSV dự phòng'), `Cập nhật ${data.updatedAt || ''}`);
         renderAll();
       } catch (e) {
         setStatus('err', 'CSV dự phòng', e.message);
@@ -581,18 +568,23 @@
     document.getElementById('customerFilter').addEventListener('change', e => {
       selectedCustomer = e.target.value;
       renderAll();
+      fetchLive(false);
     });
     document.getElementById('btnApplyRange').addEventListener('click', () => {
       customFrom = document.getElementById('dateFrom').value;
       customTo = document.getElementById('dateTo').value;
       renderAll();
+      fetchLive(false);
     });
     document.getElementById('btnClearRange').addEventListener('click', () => {
       customFrom = '';
       customTo = '';
+      selectedCustomer = '';
       document.getElementById('dateFrom').value = '';
       document.getElementById('dateTo').value = '';
+      document.getElementById('customerFilter').value = '';
       renderAll();
+      fetchLive(false);
     });
 
     document.querySelectorAll('.nav-btn').forEach(btn => {
@@ -620,6 +612,7 @@
             (b === btn ? 'font-bold bg-[#162238] text-white' : 'font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200');
         });
         renderAll();
+        fetchLive(false);
       });
     });
 
