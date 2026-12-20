@@ -59,19 +59,40 @@
       </button>
     </nav>
 
-    <section class="nth-card p-2.5 flex flex-wrap items-center justify-between gap-2">
-      <div id="periodTabs" class="flex flex-wrap gap-1.5">
-        <button data-period="today" class="period-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-[#162238] text-white">Hôm nay</button>
-        <button data-period="yesterday" class="period-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Hôm qua</button>
-        <button data-period="d3" class="period-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">3 ngày</button>
-        <button data-period="week" class="period-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Tuần</button>
-        <button data-period="month" class="period-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Tháng</button>
-        <button data-period="quarter" class="period-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Quý</button>
-        <button data-period="year" class="period-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Năm</button>
+    <!-- Bộ lọc thời gian + Khách hàng + Ngày tùy chọn -->
+    <section class="nth-card p-2.5 space-y-2">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div id="periodTabs" class="flex flex-wrap gap-1.5">
+          <button data-period="today" class="period-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-[#162238] text-white">Hôm nay</button>
+          <button data-period="yesterday" class="period-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Hôm qua</button>
+          <button data-period="d3" class="period-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">3 ngày</button>
+          <button data-period="week" class="period-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Tuần</button>
+          <button data-period="month" class="period-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Tháng</button>
+          <button data-period="quarter" class="period-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Quý</button>
+          <button data-period="year" class="period-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Năm</button>
+        </div>
+        <div id="periodLabel" class="text-xs font-semibold text-slate-500 px-1">Kỳ: Hôm nay</div>
       </div>
-      <div id="periodLabel" class="text-xs font-semibold text-slate-500 px-1">Kỳ: Hôm nay</div>
+
+      <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-slate-100">
+        <div class="flex items-center gap-1.5">
+          <label for="customerFilter" class="text-xs font-semibold text-slate-600">Khách hàng:</label>
+          <select id="customerFilter" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-slate-50 border border-slate-300 text-slate-800 focus:outline-none focus:border-[#1d63ed]">
+            <option value="">Tất cả khách hàng</option>
+          </select>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <label for="dateFrom" class="text-xs font-semibold text-slate-600">Từ ngày:</label>
+          <input id="dateFrom" type="date" class="px-2 py-1 text-xs rounded-lg bg-slate-50 border border-slate-300 text-slate-800" />
+          <label for="dateTo" class="text-xs font-semibold text-slate-600">Đến:</label>
+          <input id="dateTo" type="date" class="px-2 py-1 text-xs rounded-lg bg-slate-50 border border-slate-300 text-slate-800" />
+          <button id="btnApplyRange" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-[#1d63ed] text-white hover:bg-blue-700">Lọc ngày</button>
+          <button id="btnClearRange" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Bỏ lọc ngày</button>
+        </div>
+      </div>
     </section>
 
+    <!-- TAB 1 -->
     <section id="tab-overview" class="tab-panel space-y-3.5">
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div class="nth-card p-4 border-l-4 border-l-[#1d63ed]">
@@ -108,6 +129,7 @@
       </div>
     </section>
 
+    <!-- TAB 2 -->
     <section id="tab-orders" class="tab-panel hidden space-y-3.5">
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div class="nth-card p-4">
@@ -132,34 +154,34 @@
         </div>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-3.5">
-        <div class="nth-card p-4 lg:col-span-2">
-          <div class="flex items-center justify-between mb-3">
-            <div class="text-sm font-bold text-slate-800">Tình hình đặt hàng vs trả/xuất (14 ngày)</div>
-            <div id="ordNetSummary" class="text-xs font-semibold text-slate-500">Chênh lệch ròng</div>
-          </div>
-          <div class="h-64"><canvas id="ordTrendChart"></canvas></div>
+      <!-- Chi tiết đơn hàng theo khách hàng -->
+      <div class="nth-card p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="text-sm font-bold text-slate-800">Chi tiết đơn hàng theo khách hàng</div>
+          <div id="custCountLabel" class="text-xs text-slate-500"></div>
         </div>
-        <div class="nth-card p-4">
-          <div class="text-sm font-bold text-slate-800 mb-3">Tồn đơn theo khách hàng</div>
-          <div class="overflow-y-auto max-h-64">
-            <table class="w-full text-xs text-left">
-              <thead class="uppercase text-slate-500 bg-slate-50 border-y border-slate-200 sticky top-0">
-                <tr>
-                  <th class="py-2 px-2">Khách</th>
-                  <th class="py-2 px-2 text-right">Đơn tồn</th>
-                  <th class="py-2 px-2 text-right">SP tồn</th>
-                </tr>
-              </thead>
-              <tbody id="pendingCustBody" class="divide-y divide-slate-100"></tbody>
-            </table>
-          </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="text-xs uppercase text-slate-500 bg-slate-50 border-y border-slate-200">
+              <tr>
+                <th class="py-2.5 px-3">Khách hàng</th>
+                <th class="py-2.5 px-3 text-right">Đơn đặt</th>
+                <th class="py-2.5 px-3 text-right">SP đặt</th>
+                <th class="py-2.5 px-3 text-right">Đã giao</th>
+                <th class="py-2.5 px-3 text-right">Tồn đơn</th>
+                <th class="py-2.5 px-3 text-right">DT Dự kiến</th>
+                <th class="py-2.5 px-3 text-right">DT Xuất kho</th>
+              </tr>
+            </thead>
+            <tbody id="custOrdersBody" class="divide-y divide-slate-100"></tbody>
+          </table>
         </div>
       </div>
 
+      <!-- Danh sách đơn hàng gần nhất -->
       <div class="nth-card p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2.5">
-          <div class="text-sm font-bold text-slate-800">Danh sách đơn hàng gần nhất</div>
+          <div class="text-sm font-bold text-slate-800">Danh sách đơn hàng chi tiết</div>
           <input id="orderSearch" type="text" placeholder="Tìm mã đơn, khách hàng, ngày..."
             class="w-full sm:w-72 px-3.5 py-2 text-sm rounded-xl bg-slate-50 border border-slate-300 text-slate-900 focus:outline-none focus:border-[#1d63ed]" />
         </div>
@@ -181,6 +203,7 @@
       </div>
     </section>
 
+    <!-- TAB 3 -->
     <section id="tab-revenue" class="tab-panel hidden space-y-3.5">
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div class="nth-card p-4 border-t-4 border-t-sky-600">
@@ -242,31 +265,22 @@
         quarter:   { orderedOrders: 28277, orderedQty: 133325, deliveredOrders: 27170, deliveredQty: 134329, pendingOrders: 1227, pendingQty: 4163, revEst: 5120312226,   revOut: 4997474299 },
         year:      { orderedOrders: 48890, orderedQty: 180060, deliveredOrders: 47429, deliveredQty: 174783, pendingOrders: 1262, pendingQty: 5070, revEst: 7671327718,   revOut: 7345375224 }
       },
-      pendingByCustomer: [
-        { customer: 'UPE', pendingOrders: 502, pendingQty: 506 },
-        { customer: 'TDA', pendingOrders: 408, pendingQty: 343 },
-        { customer: 'Ms Oanh', pendingOrders: 145, pendingQty: 149 },
-        { customer: 'GEN', pendingOrders: 137, pendingQty: 136 },
-        { customer: 'WS', pendingOrders: 27, pendingQty: 29 },
-        { customer: 'Thu Hoa FBA', pendingOrders: 24, pendingQty: 1099 },
-        { customer: 'Splus', pendingOrders: 22, pendingQty: 2140 },
-        { customer: 'VIC', pendingOrders: 9, pendingQty: 281 }
-      ],
-      dailyOrderSeries: [
-        { date: '2026-12-14', orderedOrders: 380, deliveredOrders: 410, netDiff: -30 },
-        { date: '2026-12-15', orderedOrders: 420, deliveredOrders: 450, netDiff: -30 },
-        { date: '2026-12-16', orderedOrders: 385, deliveredOrders: 624, netDiff: -239 },
-        { date: '2026-12-17', orderedOrders: 270, deliveredOrders: 476, netDiff: -206 },
-        { date: '2026-12-18', orderedOrders: 341, deliveredOrders: 405, netDiff: -64 },
-        { date: '2026-12-19', orderedOrders: 201, deliveredOrders: 254, netDiff: -53 },
-        { date: '2026-12-20', orderedOrders: 34,  deliveredOrders: 0,   netDiff: 34 }
+      customerSummary: [
+        { customer: 'TDA', orderedOrders: 244, orderedQty: 247, deliveredOrders: 275, pendingOrders: 218, revEst: 12594000, revOut: 14770758 },
+        { customer: 'UPE', orderedOrders: 113, orderedQty: 115, deliveredOrders: 98,  pendingOrders: 62,  revEst: 15780940, revOut: 12607940 },
+        { customer: 'GEN', orderedOrders: 103, orderedQty: 152, deliveredOrders: 145, pendingOrders: 45,  revEst: 12419308, revOut: 21220627 },
+        { customer: 'Ms Oanh', orderedOrders: 91, orderedQty: 91, deliveredOrders: 95, pendingOrders: 90, revEst: 11941853, revOut: 12804681 },
+        { customer: 'VIC', orderedOrders: 20, orderedQty: 272, deliveredOrders: 24, pendingOrders: 5, revEst: 39440000, revOut: 3480000 },
+        { customer: 'Splus', orderedOrders: 5, orderedQty: 310, deliveredOrders: 4, pendingOrders: 5, revEst: 9541392, revOut: 8949825 },
+        { customer: 'GREEN BEAUTY', orderedOrders: 0, orderedQty: 0, deliveredOrders: 6, pendingOrders: 0, revEst: 0, revOut: 27297540 },
+        { customer: 'Terra', orderedOrders: 0, orderedQty: 0, deliveredOrders: 7, pendingOrders: 0, revEst: 0, revOut: 363958 }
       ],
       recentOrders: [
-        { code: '4289796784', customer: 'Ms Oanh', orderDate: '2026-12-20', delivDate: '', qty: 1, revOut: 0 },
-        { code: '4264532188-2/2ll', customer: 'Ms Oanh', orderDate: '2026-12-20', delivDate: '', qty: 1, revOut: 0 },
-        { code: '4264532188-1/2ll', customer: 'Ms Oanh', orderDate: '2026-12-20', delivDate: '', qty: 1, revOut: 0 },
-        { code: '4282343171-2/2', customer: 'Ms Oanh', orderDate: '2026-12-15', delivDate: '', qty: 1, revOut: 0 },
-        { code: '4282343171-1/2', customer: 'Ms Oanh', orderDate: '2026-12-15', delivDate: '', qty: 1, revOut: 0 }
+        { code: '4289796784', customer: 'Ms Oanh', orderDate: '2026-12-20', delivDate: '', qty: 1, revEst: 120000, revOut: 0 },
+        { code: '4264532188-2/2ll', customer: 'Ms Oanh', orderDate: '2026-12-20', delivDate: '', qty: 1, revEst: 120000, revOut: 0 },
+        { code: '4264532188-1/2ll', customer: 'Ms Oanh', orderDate: '2026-12-20', delivDate: '', qty: 1, revEst: 120000, revOut: 0 },
+        { code: '4282343171-2/2', customer: 'Ms Oanh', orderDate: '2026-12-15', delivDate: '', qty: 1, revEst: 120000, revOut: 0 },
+        { code: '4282343171-1/2', customer: 'Ms Oanh', orderDate: '2026-12-15', delivDate: '', qty: 1, revEst: 120000, revOut: 0 }
       ]
     };
 
@@ -274,7 +288,6 @@
       today: 'Hôm nay', yesterday: 'Hôm qua', d3: '3 ngày',
       week: 'Tuần này', month: 'Tháng này', quarter: 'Quý này', year: 'Năm nay'
     };
-
     const EMPTY_BUCKET = {
       orderedOrders: 0, orderedQty: 0, deliveredOrders: 0, deliveredQty: 0,
       pendingOrders: 0, pendingQty: 0, revEst: 0, revOut: 0
@@ -282,6 +295,9 @@
 
     let currentTab = 'overview';
     let currentPeriod = 'today';
+    let selectedCustomer = '';
+    let customFrom = '';
+    let customTo = '';
     let data = structuredClone(FALLBACK_DATA);
     let charts = {};
 
@@ -307,16 +323,85 @@
       txt.textContent = detail;
     }
 
+    function populateCustomerSelect() {
+      const sel = document.getElementById('customerFilter');
+      const names = new Set();
+      (data.customerSummary || []).forEach(c => c.customer && names.add(c.customer));
+      (data.recentOrders || []).forEach(r => r.customer && names.add(r.customer));
+      const sorted = Array.from(names).sort((a, b) => a.localeCompare(b, 'vi'));
+      sel.innerHTML = '<option value="">Tất cả khách hàng</option>' +
+        sorted.map(n => `<option value="${n.replace(/"/g, '"')}">${n}</option>`).join('');
+      sel.value = selectedCustomer;
+    }
+
+    function getFilteredOrders() {
+      const q = (document.getElementById('orderSearch').value || '').trim().toLowerCase();
+      return (data.recentOrders || []).filter(r => {
+        if (selectedCustomer && String(r.customer || '') !== selectedCustomer) return false;
+        const d = String(r.orderDate || '').slice(0, 10);
+        if (customFrom && d < customFrom) return false;
+        if (customTo && d > customTo) return false;
+        if (q && ![r.code, r.customer, r.orderDate, r.delivDate].some(v => String(v || '').toLowerCase().includes(q))) return false;
+        return true;
+      });
+    }
+
+    function getActiveBucket() {
+      if (customFrom || customTo) {
+        const rows = getFilteredOrders();
+        const b = structuredClone(EMPTY_BUCKET);
+        rows.forEach(r => {
+          const qty = Number(r.qty) || 0;
+          const est = Number(r.revEst) || 0;
+          const out = Number(r.revOut) || 0;
+          const done = !!r.delivDate || out > 0;
+          b.orderedOrders++;
+          b.orderedQty += qty;
+          b.revEst += est;
+          if (done) {
+            b.deliveredOrders++;
+            b.deliveredQty += qty;
+            b.revOut += out || est;
+          } else {
+            b.pendingOrders++;
+            b.pendingQty += qty;
+          }
+        });
+        return b;
+      }
+      if (selectedCustomer) {
+        const c = (data.customerSummary || []).find(x => x.customer === selectedCustomer);
+        if (c) {
+          return {
+            orderedOrders: c.orderedOrders || c.orders || 0,
+            orderedQty: c.orderedQty || c.qty || 0,
+            deliveredOrders: c.deliveredOrders || 0,
+            deliveredQty: c.deliveredQty || 0,
+            pendingOrders: c.pendingOrders || 0,
+            pendingQty: c.pendingQty || 0,
+            revEst: c.revEst || 0,
+            revOut: c.revOut || 0
+          };
+        }
+      }
+      return (data.summary && data.summary[currentPeriod]) || EMPTY_BUCKET;
+    }
+
     function getBucket(key) {
       return (data.summary && data.summary[key]) || EMPTY_BUCKET;
     }
 
     function renderAll() {
-      const s = getBucket(currentPeriod);
+      populateCustomerSelect();
+      const s = getActiveBucket();
       const rate = s.revEst ? ((s.revOut / s.revEst) * 100).toFixed(1) : '0.0';
       const gap = Math.max(0, (s.revEst || 0) - (s.revOut || 0));
 
-      document.getElementById('periodLabel').textContent = `Kỳ: ${PERIOD_LABELS[currentPeriod]}`;
+      const rangeText = (customFrom || customTo)
+        ? `Từ ${customFrom || '...'} đến ${customTo || '...'}`
+        : PERIOD_LABELS[currentPeriod];
+      document.getElementById('periodLabel').textContent =
+        `Kỳ: ${rangeText}${selectedCustomer ? ' • ' + selectedCustomer : ''}`;
 
       document.getElementById('ovOrdered').textContent = fmtNum(s.orderedOrders);
       document.getElementById('ovOrderedQty').textContent = `${fmtNum(s.orderedQty)} SP`;
@@ -339,37 +424,38 @@
       document.getElementById('revRate').textContent = `Tỷ lệ xuất: ${rate}%`;
       document.getElementById('revGap').textContent = fmtMoney(gap);
 
-      renderPendingCustomers();
+      renderCustomerOrdersTable();
       renderOrdersTable();
       renderRevenueTable();
       renderCharts();
     }
 
-    function renderPendingCustomers() {
-      const list = (data.pendingByCustomer && data.pendingByCustomer.length)
-        ? data.pendingByCustomer
-        : FALLBACK_DATA.pendingByCustomer;
-      const tbody = document.getElementById('pendingCustBody');
-      tbody.innerHTML = list.map(item => `
+    function renderCustomerOrdersTable() {
+      const list = (data.customerSummary || []).filter(c => !selectedCustomer || c.customer === selectedCustomer);
+      document.getElementById('custCountLabel').textContent = `${list.length} khách hàng`;
+      const tbody = document.getElementById('custOrdersBody');
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="py-6 text-center text-slate-400">Chưa có dữ liệu khách hàng</td></tr>';
+        return;
+      }
+      tbody.innerHTML = list.map(c => `
         <tr class="hover:bg-slate-50">
-          <td class="py-2 px-2 font-bold text-slate-800">${item.customer}</td>
-          <td class="py-2 px-2 text-right font-semibold text-amber-700">${fmtNum(item.pendingOrders)}</td>
-          <td class="py-2 px-2 text-right text-slate-600">${fmtNum(item.pendingQty)}</td>
+          <td class="py-2.5 px-3 font-bold text-slate-800">${c.customer}</td>
+          <td class="py-2.5 px-3 text-right font-semibold text-[#1d63ed]">${fmtNum(c.orderedOrders ?? c.orders ?? 0)}</td>
+          <td class="py-2.5 px-3 text-right text-slate-700">${fmtNum(c.orderedQty ?? c.qty ?? 0)}</td>
+          <td class="py-2.5 px-3 text-right font-semibold text-emerald-700">${fmtNum(c.deliveredOrders ?? 0)}</td>
+          <td class="py-2.5 px-3 text-right font-semibold text-amber-700">${fmtNum(c.pendingOrders ?? 0)}</td>
+          <td class="py-2.5 px-3 text-right text-sky-700">${fmtMoney(c.revEst ?? 0)}</td>
+          <td class="py-2.5 px-3 text-right text-teal-700">${fmtMoney(c.revOut ?? 0)}</td>
         </tr>
       `).join('');
     }
 
     function renderOrdersTable() {
-      const sourceOrders = (data.recentOrders && data.recentOrders.length)
-        ? data.recentOrders
-        : FALLBACK_DATA.recentOrders;
-      const q = (document.getElementById('orderSearch').value || '').trim().toLowerCase();
-      const rows = sourceOrders.filter(r =>
-        !q || [r.code, r.customer, r.orderDate, r.delivDate].some(v => String(v || '').toLowerCase().includes(q))
-      );
+      const rows = getFilteredOrders();
       const tbody = document.getElementById('ordersBody');
       if (!rows.length) {
-        tbody.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-slate-400">Không có đơn khớp từ khóa</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-slate-400">Không có đơn khớp bộ lọc</td></tr>';
         return;
       }
       tbody.innerHTML = rows.map(r => {
@@ -437,57 +523,26 @@
       buildBar('ovBarChart', ['today', 'yesterday', 'd3', 'week', 'month', 'quarter']);
       buildBar('revChart', ['today', 'yesterday', 'd3', 'week', 'month', 'quarter', 'year']);
 
-      const cur = getBucket(currentPeriod);
+      const cur = getActiveBucket();
       const ctx = document.getElementById('ovDonutChart');
-      if (ctx) {
-        if (charts.donut) charts.donut.destroy();
-        charts.donut = new Chart(ctx, {
-          type: 'doughnut',
-          data: {
-            labels: ['Đã giao / Trả', 'Tồn chưa giao'],
-            datasets: [{
-              data: [cur.deliveredOrders || 0, cur.pendingOrders || 0],
-              backgroundColor: ['#059669', '#f59e0b'],
-              borderWidth: 0
-            }]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: { legend: { position: 'bottom', labels: { color: '#334155', font: { weight: '600' } } } }
-          }
-        });
-      }
-
-      const series = (data.dailyOrderSeries && data.dailyOrderSeries.length)
-        ? data.dailyOrderSeries
-        : FALLBACK_DATA.dailyOrderSeries;
-      const trendCtx = document.getElementById('ordTrendChart');
-      if (trendCtx) {
-        if (charts.ordTrend) charts.ordTrend.destroy();
-        const totalDiff = series.reduce((a, b) => a + (Number(b.netDiff) || 0), 0);
-        document.getElementById('ordNetSummary').textContent =
-          `Lũy kế ${series.length} ngày: ${totalDiff >= 0 ? '+' : ''}${fmtNum(totalDiff)} đơn`;
-        charts.ordTrend = new Chart(trendCtx, {
-          type: 'line',
-          data: {
-            labels: series.map(x => String(x.date || '').slice(5)),
-            datasets: [
-              { label: 'Đơn đặt', data: series.map(x => x.orderedOrders || 0), borderColor: '#1d63ed', backgroundColor: '#1d63ed', tension: 0.25 },
-              { label: 'Đơn trả/xuất', data: series.map(x => x.deliveredOrders || 0), borderColor: '#059669', backgroundColor: '#059669', tension: 0.25 }
-            ]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: { legend: { labels: { color: '#334155', font: { weight: '600' } } } },
-            scales: {
-              x: { ticks: { color: '#475569' }, grid: { color: '#e2e8f0' } },
-              y: { ticks: { color: '#475569' }, grid: { color: '#e2e8f0' } }
-            }
-          }
-        });
-      }
+      if (!ctx) return;
+      if (charts.donut) charts.donut.destroy();
+      charts.donut = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: ['Đã giao / Trả', 'Tồn chưa giao'],
+          datasets: [{
+            data: [cur.deliveredOrders || 0, cur.pendingOrders || 0],
+            backgroundColor: ['#059669', '#f59e0b'],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { color: '#334155', font: { weight: '600' } } } }
+        }
+      });
     }
 
     async function fetchLive(forceRefresh = false) {
@@ -509,13 +564,11 @@
           return;
         }
         const hasSummary = json.summary && CLIENT_PERIOD_KEYS.some(k => json.summary[k] && (json.summary[k].orderedOrders > 0 || json.summary[k].revEst > 0));
-        data = hasSummary
-          ? Object.assign({}, FALLBACK_DATA, json)
-          : Object.assign({}, FALLBACK_DATA, {
-              recentOrders: (json.recentOrders && json.recentOrders.length) ? json.recentOrders : FALLBACK_DATA.recentOrders,
-              dailyOrderSeries: (json.dailyOrderSeries && json.dailyOrderSeries.length) ? json.dailyOrderSeries : FALLBACK_DATA.dailyOrderSeries,
-              pendingByCustomer: (json.pendingByCustomer && json.pendingByCustomer.length) ? json.pendingByCustomer : FALLBACK_DATA.pendingByCustomer
-            });
+        data = Object.assign({}, FALLBACK_DATA, json, {
+          summary: hasSummary ? json.summary : FALLBACK_DATA.summary,
+          customerSummary: (json.customerSummary && json.customerSummary.length) ? json.customerSummary : FALLBACK_DATA.customerSummary,
+          recentOrders: (json.recentOrders && json.recentOrders.length) ? json.recentOrders : FALLBACK_DATA.recentOrders
+        });
         setStatus('ok', hasSummary ? 'Đã đồng bộ' : 'CSV dự phòng', `Cập nhật ${data.updatedAt || ''}`);
         renderAll();
       } catch (e) {
@@ -525,6 +578,22 @@
     }
 
     document.getElementById('btnRefresh').addEventListener('click', () => fetchLive(true));
+    document.getElementById('customerFilter').addEventListener('change', e => {
+      selectedCustomer = e.target.value;
+      renderAll();
+    });
+    document.getElementById('btnApplyRange').addEventListener('click', () => {
+      customFrom = document.getElementById('dateFrom').value;
+      customTo = document.getElementById('dateTo').value;
+      renderAll();
+    });
+    document.getElementById('btnClearRange').addEventListener('click', () => {
+      customFrom = '';
+      customTo = '';
+      document.getElementById('dateFrom').value = '';
+      document.getElementById('dateTo').value = '';
+      renderAll();
+    });
 
     document.querySelectorAll('.nav-btn').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -541,6 +610,10 @@
 
     document.querySelectorAll('.period-btn').forEach(btn => {
       btn.addEventListener('click', () => {
+        customFrom = '';
+        customTo = '';
+        document.getElementById('dateFrom').value = '';
+        document.getElementById('dateTo').value = '';
         currentPeriod = btn.dataset.period;
         document.querySelectorAll('.period-btn').forEach(b => {
           b.className = 'period-btn px-3 py-1.5 rounded-lg text-xs ' +
