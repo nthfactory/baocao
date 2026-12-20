@@ -22,7 +22,6 @@
 </head>
 <body class="min-h-screen pb-10">
   <div class="max-w-5xl mx-auto px-3 sm:px-4 pt-3 space-y-3.5">
-    <!-- Header phong cách NTHScan -->
     <header class="rounded-2xl bg-[#162238] text-white px-4 py-3.5 shadow-sm flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
         <div class="shrink-0 bg-[#facc15] text-[#162238] font-black px-2.5 py-1.5 rounded-lg tracking-tight text-sm leading-none">
@@ -37,13 +36,17 @@
           </div>
         </div>
       </div>
-      <span id="statusBadge" class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-400/20 text-amber-200 border border-amber-300/30">
-        <span id="statusDot" class="w-2 h-2 rounded-full bg-amber-300"></span>
-        <span id="statusLabel">Đang tải</span>
-      </span>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btnRefresh" type="button" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/15 hover:bg-white/25 text-white border border-white/20">
+          Làm mới
+        </button>
+        <span id="statusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-400/20 text-amber-200 border border-amber-300/30">
+          <span id="statusDot" class="w-2 h-2 rounded-full bg-amber-300"></span>
+          <span id="statusLabel">Đang tải</span>
+        </span>
+      </div>
     </header>
 
-    <!-- 3 chức năng chính -->
     <nav id="mainNav" class="nth-card p-2 grid grid-cols-3 gap-2">
       <button data-tab="overview" class="nav-btn py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold bg-[#1d63ed] text-white shadow-sm">
         1. Tổng quan nhanh
@@ -56,7 +59,6 @@
       </button>
     </nav>
 
-    <!-- Bộ lọc thời gian -->
     <section class="nth-card p-2.5 flex flex-wrap items-center justify-between gap-2">
       <div id="periodTabs" class="flex flex-wrap gap-1.5">
         <button data-period="today" class="period-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-[#162238] text-white">Hôm nay</button>
@@ -70,7 +72,6 @@
       <div id="periodLabel" class="text-xs font-semibold text-slate-500 px-1">Kỳ: Hôm nay</div>
     </section>
 
-    <!-- TAB 1: TỔNG QUAN NHANH -->
     <section id="tab-overview" class="tab-panel space-y-3.5">
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div class="nth-card p-4 border-l-4 border-l-[#1d63ed]">
@@ -107,7 +108,6 @@
       </div>
     </section>
 
-    <!-- TAB 2: CHI TIẾT ĐƠN HÀNG -->
     <section id="tab-orders" class="tab-panel hidden space-y-3.5">
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div class="nth-card p-4">
@@ -156,7 +156,6 @@
       </div>
     </section>
 
-    <!-- TAB 3: CHI TIẾT DOANH THU -->
     <section id="tab-revenue" class="tab-panel hidden space-y-3.5">
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div class="nth-card p-4 border-t-4 border-t-sky-600">
@@ -202,30 +201,37 @@
   </div>
 
   <script>
-    // DÁN LINK WEB APP (/exec) VÀ PIN (NẾU CÓ) TẠI ĐÂY
     const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbzLyy9L-PxnG7GfcaqGPluAU2ukWTDwNF_ZrkliXJED8A-1dgEntgWhFLIvClUe56Ff/exec';
     const DEFAULT_PIN = '';
 
+    const FALLBACK_DATA = {
+      updatedAt: 'CSV 20/12/2026',
+      totalOpenWarnings: 2241,
+      summary: {
+        today:     { orderedOrders: 34,    orderedQty: 134,    deliveredOrders: 0,     deliveredQty: 0,      pendingOrders: 34,   pendingQty: 134,  revEst: 8467524,      revOut: 0 },
+        yesterday: { orderedOrders: 201,   orderedQty: 204,    deliveredOrders: 254,   deliveredQty: 689,    pendingOrders: 201,  pendingQty: 204,  revEst: 17948844,     revOut: 50903011 },
+        d3:        { orderedOrders: 576,   orderedQty: 1187,   deliveredOrders: 659,   deliveredQty: 1743,   pendingOrders: 425,  pendingQty: 987,  revEst: 101717493,    revOut: 101976329 },
+        week:      { orderedOrders: 2361,  orderedQty: 5704,   deliveredOrders: 2775,  deliveredQty: 5199,   pendingOrders: 602,  pendingQty: 1888, revEst: 356665931,    revOut: 341325910 },
+        month:     { orderedOrders: 10001, orderedQty: 20260,  deliveredOrders: 10576, deliveredQty: 20130,  pendingOrders: 1013, pendingQty: 3606, revEst: 1302834477,   revOut: 1375527130 },
+        quarter:   { orderedOrders: 28277, orderedQty: 133325, deliveredOrders: 27170, deliveredQty: 134329, pendingOrders: 1227, pendingQty: 4163, revEst: 5120312226,   revOut: 4997474299 },
+        year:      { orderedOrders: 48890, orderedQty: 180060, deliveredOrders: 47429, deliveredQty: 174783, pendingOrders: 1262, pendingQty: 5070, revEst: 7671327718,   revOut: 7345375224 }
+      },
+      recentOrders: []
+    };
+
     const PERIOD_LABELS = {
-      today: 'Hôm nay',
-      yesterday: 'Hôm qua',
-      d3: '3 ngày',
-      week: 'Tuần này',
-      month: 'Tháng này',
-      quarter: 'Quý này',
-      year: 'Năm nay'
+      today: 'Hôm nay', yesterday: 'Hôm qua', d3: '3 ngày',
+      week: 'Tuần này', month: 'Tháng này', quarter: 'Quý này', year: 'Năm nay'
     };
 
     const EMPTY_BUCKET = {
-      orderedOrders: 0, orderedQty: 0,
-      deliveredOrders: 0, deliveredQty: 0,
-      pendingOrders: 0, pendingQty: 0,
-      revEst: 0, revOut: 0
+      orderedOrders: 0, orderedQty: 0, deliveredOrders: 0, deliveredQty: 0,
+      pendingOrders: 0, pendingQty: 0, revEst: 0, revOut: 0
     };
 
     let currentTab = 'overview';
     let currentPeriod = 'today';
-    let data = { updatedAt: '', totalOpenWarnings: 0, summary: {}, recentOrders: [] };
+    let data = structuredClone(FALLBACK_DATA);
     let charts = {};
 
     const fmtMoney = n => new Intl.NumberFormat('vi-VN').format(Math.round(Number(n) || 0)) + ' đ';
@@ -237,13 +243,13 @@
       const lbl = document.getElementById('statusLabel');
       const txt = document.getElementById('updatedAtText');
       if (type === 'ok') {
-        badge.className = 'shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-400/20 text-emerald-200 border border-emerald-300/30';
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-400/20 text-emerald-200 border border-emerald-300/30';
         dot.className = 'w-2 h-2 rounded-full bg-emerald-300';
       } else if (type === 'err') {
-        badge.className = 'shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-rose-500/25 text-rose-200 border border-rose-300/30';
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-rose-500/25 text-rose-200 border border-rose-300/30';
         dot.className = 'w-2 h-2 rounded-full bg-rose-300';
       } else {
-        badge.className = 'shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-400/20 text-amber-200 border border-amber-300/30';
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-400/20 text-amber-200 border border-amber-300/30';
         dot.className = 'w-2 h-2 rounded-full bg-amber-300';
       }
       lbl.textContent = label;
@@ -294,7 +300,7 @@
       );
       const tbody = document.getElementById('ordersBody');
       if (!rows.length) {
-        tbody.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-slate-400">Chưa có dữ liệu đơn</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-slate-400">Chưa có danh sách đơn chi tiết (bấm Làm mới để đồng bộ API)</td></tr>';
         return;
       }
       tbody.innerHTML = rows.map(r => {
@@ -384,31 +390,35 @@
       });
     }
 
-    async function fetchLive() {
+    async function fetchLive(forceRefresh = false) {
       if (!DEFAULT_API_URL) {
-        setStatus('err', 'Chưa gắn API', 'Thiếu DEFAULT_API_URL trong index.html');
+        setStatus('warn', 'Dữ liệu CSV', FALLBACK_DATA.updatedAt);
         renderAll();
         return;
       }
-      setStatus('warn', 'Đang tải', 'Đang đồng bộ dữ liệu...');
+      setStatus('warn', 'Đang tải', 'Đang đồng bộ API...');
       try {
         const url = new URL(DEFAULT_API_URL);
         if (DEFAULT_PIN) url.searchParams.set('pin', DEFAULT_PIN);
+        if (forceRefresh) url.searchParams.set('refresh', '1');
         const res = await fetch(url.toString(), { cache: 'no-store' });
         const json = await res.json();
         if (!json.ok || json.error) {
-          setStatus('err', 'Lỗi API', json.message || json.error);
+          setStatus('err', 'Dùng CSV dự phòng', json.message || json.error);
           renderAll();
           return;
         }
-        data = json;
-        setStatus('ok', 'Đã đồng bộ', `Cập nhật ${data.updatedAt || ''}`);
+        const hasSummary = json.summary && PERIOD_KEYS.some(k => json.summary[k] && (json.summary[k].orderedOrders > 0 || json.summary[k].revEst > 0));
+        data = hasSummary ? json : Object.assign({}, FALLBACK_DATA, { recentOrders: json.recentOrders || [] });
+        setStatus('ok', hasSummary ? 'Đã đồng bộ' : 'CSV dự phòng', `Cập nhật ${data.updatedAt || ''}`);
         renderAll();
       } catch (e) {
-        setStatus('err', 'Lỗi kết nối', e.message);
+        setStatus('err', 'CSV dự phòng', e.message);
         renderAll();
       }
     }
+
+    document.getElementById('btnRefresh').addEventListener('click', () => fetchLive(true));
 
     document.querySelectorAll('.nav-btn').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -437,8 +447,8 @@
     document.getElementById('orderSearch').addEventListener('input', renderOrdersTable);
 
     renderAll();
-    fetchLive();
-    setInterval(fetchLive, 5 * 60 * 1000);
+    fetchLive(false);
+    setInterval(() => fetchLive(false), 5 * 60 * 1000);
   </script>
 </body>
 </html>
