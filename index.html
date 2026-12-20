@@ -132,6 +132,31 @@
         </div>
       </div>
 
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-3.5">
+        <div class="nth-card p-4 lg:col-span-2">
+          <div class="flex items-center justify-between mb-3">
+            <div class="text-sm font-bold text-slate-800">Tình hình đặt hàng vs trả/xuất (14 ngày)</div>
+            <div id="ordNetSummary" class="text-xs font-semibold text-slate-500">Chênh lệch ròng</div>
+          </div>
+          <div class="h-64"><canvas id="ordTrendChart"></canvas></div>
+        </div>
+        <div class="nth-card p-4">
+          <div class="text-sm font-bold text-slate-800 mb-3">Tồn đơn theo khách hàng</div>
+          <div class="overflow-y-auto max-h-64">
+            <table class="w-full text-xs text-left">
+              <thead class="uppercase text-slate-500 bg-slate-50 border-y border-slate-200 sticky top-0">
+                <tr>
+                  <th class="py-2 px-2">Khách</th>
+                  <th class="py-2 px-2 text-right">Đơn tồn</th>
+                  <th class="py-2 px-2 text-right">SP tồn</th>
+                </tr>
+              </thead>
+              <tbody id="pendingCustBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
       <div class="nth-card p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2.5">
           <div class="text-sm font-bold text-slate-800">Danh sách đơn hàng gần nhất</div>
@@ -203,6 +228,7 @@
   <script>
     const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbzLyy9L-PxnG7GfcaqGPluAU2ukWTDwNF_ZrkliXJED8A-1dgEntgWhFLIvClUe56Ff/exec';
     const DEFAULT_PIN = '';
+    const CLIENT_PERIOD_KEYS = ['today', 'yesterday', 'd3', 'week', 'month', 'quarter', 'year'];
 
     const FALLBACK_DATA = {
       updatedAt: 'CSV 20/12/2026',
@@ -216,7 +242,32 @@
         quarter:   { orderedOrders: 28277, orderedQty: 133325, deliveredOrders: 27170, deliveredQty: 134329, pendingOrders: 1227, pendingQty: 4163, revEst: 5120312226,   revOut: 4997474299 },
         year:      { orderedOrders: 48890, orderedQty: 180060, deliveredOrders: 47429, deliveredQty: 174783, pendingOrders: 1262, pendingQty: 5070, revEst: 7671327718,   revOut: 7345375224 }
       },
-      recentOrders: []
+      pendingByCustomer: [
+        { customer: 'UPE', pendingOrders: 502, pendingQty: 506 },
+        { customer: 'TDA', pendingOrders: 408, pendingQty: 343 },
+        { customer: 'Ms Oanh', pendingOrders: 145, pendingQty: 149 },
+        { customer: 'GEN', pendingOrders: 137, pendingQty: 136 },
+        { customer: 'WS', pendingOrders: 27, pendingQty: 29 },
+        { customer: 'Thu Hoa FBA', pendingOrders: 24, pendingQty: 1099 },
+        { customer: 'Splus', pendingOrders: 22, pendingQty: 2140 },
+        { customer: 'VIC', pendingOrders: 9, pendingQty: 281 }
+      ],
+      dailyOrderSeries: [
+        { date: '2026-12-14', orderedOrders: 380, deliveredOrders: 410, netDiff: -30 },
+        { date: '2026-12-15', orderedOrders: 420, deliveredOrders: 450, netDiff: -30 },
+        { date: '2026-12-16', orderedOrders: 385, deliveredOrders: 624, netDiff: -239 },
+        { date: '2026-12-17', orderedOrders: 270, deliveredOrders: 476, netDiff: -206 },
+        { date: '2026-12-18', orderedOrders: 341, deliveredOrders: 405, netDiff: -64 },
+        { date: '2026-12-19', orderedOrders: 201, deliveredOrders: 254, netDiff: -53 },
+        { date: '2026-12-20', orderedOrders: 34,  deliveredOrders: 0,   netDiff: 34 }
+      ],
+      recentOrders: [
+        { code: '4289796784', customer: 'Ms Oanh', orderDate: '2026-12-20', delivDate: '', qty: 1, revOut: 0 },
+        { code: '4264532188-2/2ll', customer: 'Ms Oanh', orderDate: '2026-12-20', delivDate: '', qty: 1, revOut: 0 },
+        { code: '4264532188-1/2ll', customer: 'Ms Oanh', orderDate: '2026-12-20', delivDate: '', qty: 1, revOut: 0 },
+        { code: '4282343171-2/2', customer: 'Ms Oanh', orderDate: '2026-12-15', delivDate: '', qty: 1, revOut: 0 },
+        { code: '4282343171-1/2', customer: 'Ms Oanh', orderDate: '2026-12-15', delivDate: '', qty: 1, revOut: 0 }
+      ]
     };
 
     const PERIOD_LABELS = {
@@ -288,19 +339,37 @@
       document.getElementById('revRate').textContent = `Tỷ lệ xuất: ${rate}%`;
       document.getElementById('revGap').textContent = fmtMoney(gap);
 
+      renderPendingCustomers();
       renderOrdersTable();
       renderRevenueTable();
       renderCharts();
     }
 
+    function renderPendingCustomers() {
+      const list = (data.pendingByCustomer && data.pendingByCustomer.length)
+        ? data.pendingByCustomer
+        : FALLBACK_DATA.pendingByCustomer;
+      const tbody = document.getElementById('pendingCustBody');
+      tbody.innerHTML = list.map(item => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-2 px-2 font-bold text-slate-800">${item.customer}</td>
+          <td class="py-2 px-2 text-right font-semibold text-amber-700">${fmtNum(item.pendingOrders)}</td>
+          <td class="py-2 px-2 text-right text-slate-600">${fmtNum(item.pendingQty)}</td>
+        </tr>
+      `).join('');
+    }
+
     function renderOrdersTable() {
+      const sourceOrders = (data.recentOrders && data.recentOrders.length)
+        ? data.recentOrders
+        : FALLBACK_DATA.recentOrders;
       const q = (document.getElementById('orderSearch').value || '').trim().toLowerCase();
-      const rows = (data.recentOrders || []).filter(r =>
+      const rows = sourceOrders.filter(r =>
         !q || [r.code, r.customer, r.orderDate, r.delivDate].some(v => String(v || '').toLowerCase().includes(q))
       );
       const tbody = document.getElementById('ordersBody');
       if (!rows.length) {
-        tbody.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-slate-400">Chưa có danh sách đơn chi tiết (bấm Làm mới để đồng bộ API)</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-slate-400">Không có đơn khớp từ khóa</td></tr>';
         return;
       }
       tbody.innerHTML = rows.map(r => {
@@ -370,29 +439,60 @@
 
       const cur = getBucket(currentPeriod);
       const ctx = document.getElementById('ovDonutChart');
-      if (!ctx) return;
-      if (charts.donut) charts.donut.destroy();
-      charts.donut = new Chart(ctx, {
-        type: 'doughnut',
-        data: {
-          labels: ['Đã giao / Trả', 'Tồn chưa giao'],
-          datasets: [{
-            data: [cur.deliveredOrders || 0, cur.pendingOrders || 0],
-            backgroundColor: ['#059669', '#f59e0b'],
-            borderWidth: 0
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { position: 'bottom', labels: { color: '#334155', font: { weight: '600' } } } }
-        }
-      });
+      if (ctx) {
+        if (charts.donut) charts.donut.destroy();
+        charts.donut = new Chart(ctx, {
+          type: 'doughnut',
+          data: {
+            labels: ['Đã giao / Trả', 'Tồn chưa giao'],
+            datasets: [{
+              data: [cur.deliveredOrders || 0, cur.pendingOrders || 0],
+              backgroundColor: ['#059669', '#f59e0b'],
+              borderWidth: 0
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom', labels: { color: '#334155', font: { weight: '600' } } } }
+          }
+        });
+      }
+
+      const series = (data.dailyOrderSeries && data.dailyOrderSeries.length)
+        ? data.dailyOrderSeries
+        : FALLBACK_DATA.dailyOrderSeries;
+      const trendCtx = document.getElementById('ordTrendChart');
+      if (trendCtx) {
+        if (charts.ordTrend) charts.ordTrend.destroy();
+        const totalDiff = series.reduce((a, b) => a + (Number(b.netDiff) || 0), 0);
+        document.getElementById('ordNetSummary').textContent =
+          `Lũy kế ${series.length} ngày: ${totalDiff >= 0 ? '+' : ''}${fmtNum(totalDiff)} đơn`;
+        charts.ordTrend = new Chart(trendCtx, {
+          type: 'line',
+          data: {
+            labels: series.map(x => String(x.date || '').slice(5)),
+            datasets: [
+              { label: 'Đơn đặt', data: series.map(x => x.orderedOrders || 0), borderColor: '#1d63ed', backgroundColor: '#1d63ed', tension: 0.25 },
+              { label: 'Đơn trả/xuất', data: series.map(x => x.deliveredOrders || 0), borderColor: '#059669', backgroundColor: '#059669', tension: 0.25 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: '#334155', font: { weight: '600' } } } },
+            scales: {
+              x: { ticks: { color: '#475569' }, grid: { color: '#e2e8f0' } },
+              y: { ticks: { color: '#475569' }, grid: { color: '#e2e8f0' } }
+            }
+          }
+        });
+      }
     }
 
     async function fetchLive(forceRefresh = false) {
       if (!DEFAULT_API_URL) {
-        setStatus('warn', 'Dữ liệu CSV', FALLBACK_DATA.updatedAt);
+        setStatus('warn', 'CSV dự phòng', FALLBACK_DATA.updatedAt);
         renderAll();
         return;
       }
@@ -404,12 +504,18 @@
         const res = await fetch(url.toString(), { cache: 'no-store' });
         const json = await res.json();
         if (!json.ok || json.error) {
-          setStatus('err', 'Dùng CSV dự phòng', json.message || json.error);
+          setStatus('err', 'CSV dự phòng', json.message || json.error);
           renderAll();
           return;
         }
-        const hasSummary = json.summary && PERIOD_KEYS.some(k => json.summary[k] && (json.summary[k].orderedOrders > 0 || json.summary[k].revEst > 0));
-        data = hasSummary ? json : Object.assign({}, FALLBACK_DATA, { recentOrders: json.recentOrders || [] });
+        const hasSummary = json.summary && CLIENT_PERIOD_KEYS.some(k => json.summary[k] && (json.summary[k].orderedOrders > 0 || json.summary[k].revEst > 0));
+        data = hasSummary
+          ? Object.assign({}, FALLBACK_DATA, json)
+          : Object.assign({}, FALLBACK_DATA, {
+              recentOrders: (json.recentOrders && json.recentOrders.length) ? json.recentOrders : FALLBACK_DATA.recentOrders,
+              dailyOrderSeries: (json.dailyOrderSeries && json.dailyOrderSeries.length) ? json.dailyOrderSeries : FALLBACK_DATA.dailyOrderSeries,
+              pendingByCustomer: (json.pendingByCustomer && json.pendingByCustomer.length) ? json.pendingByCustomer : FALLBACK_DATA.pendingByCustomer
+            });
         setStatus('ok', hasSummary ? 'Đã đồng bộ' : 'CSV dự phòng', `Cập nhật ${data.updatedAt || ''}`);
         renderAll();
       } catch (e) {
