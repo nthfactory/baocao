@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Báo Cáo Điều Hành Sản Xuất & Đơn Hàng (v3.7)</title>
+  <title>Báo Cáo Điều Hành Sản Xuất & Đơn Hàng (v3.8)</title>
   <link rel="icon" type="image/png" href="nthfactory.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -30,7 +30,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-xs sm:text-base font-bold tracking-tight text-white leading-snug">BÁO CÁO ĐIỀU HÀNH SẢN XUẤT & ĐƠN HÀNG</h1>
-            <span class="px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">v3.7</span>
+            <span class="px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">v3.8</span>
           </div>
           <p id="scopeHint" class="text-[11px] text-slate-300 mt-0.5 truncate">Đang khởi tạo dữ liệu nhanh...</p>
         </div>
@@ -57,9 +57,26 @@
       <div id="todayCards" class="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3.5"></div>
 
       <div class="bg-white rounded-xl shadow-xs border border-slate-200/80 overflow-hidden">
-        <div class="px-3 sm:px-4 py-2.5 sm:py-3 bg-slate-50/70 border-b border-slate-200/80 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-1.5">
-          <h3 class="font-bold text-slate-700 text-xs uppercase tracking-wide">📋 Chi tiết đơn mới & tồn đơn hôm nay theo Khách hàng</h3>
-          <span class="text-[11px] font-medium text-slate-500 bg-white px-2.5 py-0.5 rounded-md border border-slate-200 self-start sm:self-auto">Nhấn vào số để xem chi tiết • Xếp theo quá hạn giảm dần</span>
+        <div class="px-3 sm:px-4 py-2.5 sm:py-3 bg-slate-50/70 border-b border-slate-200/80 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2">
+          <div>
+            <h3 class="font-bold text-slate-700 text-xs uppercase tracking-wide">📋 Chi tiết đơn mới & tồn đơn hôm nay theo Khách hàng</h3>
+            <span class="text-[11px] text-slate-500">Nhấn vào từng số để xem chi tiết đơn hàng</span>
+          </div>
+          <div class="flex items-center gap-1.5 self-start sm:self-auto">
+            <label for="todaySort" class="text-[11px] font-semibold text-slate-500 whitespace-nowrap">Sắp xếp:</label>
+            <select id="todaySort" class="bg-white border border-slate-200 rounded-lg px-2.5 py-1 text-[11px] sm:text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500/30">
+              <option value="overdue_desc">Quá hạn giảm dần</option>
+              <option value="overdue_qty_desc">SP quá hạn giảm dần</option>
+              <option value="pending_desc">Chờ xuất (Tồn) giảm dần</option>
+              <option value="pending_qty_desc">SP tồn cần giao giảm dần</option>
+              <option value="due_desc">Hẹn giao hôm nay giảm dần</option>
+              <option value="due_qty_desc">SP hẹn giao giảm dần</option>
+              <option value="new_desc">Đơn mới hôm nay giảm dần</option>
+              <option value="new_qty_desc">SP mới hôm nay giảm dần</option>
+              <option value="shipped_desc">Đã xuất hôm nay giảm dần</option>
+              <option value="customer_asc">Khách hàng (A → Z)</option>
+            </select>
+          </div>
         </div>
         <div class="overflow-x-auto max-h-80">
           <table class="w-full text-xs text-left whitespace-nowrap">
@@ -205,11 +222,18 @@
       </div>
     </div>
 
-    <!-- PHẦN 4: DANH SÁCH ĐƠN TỒN / QUÁ HẠN ƯU TIÊN -->
+    <!-- PHẦN 4: DANH SÁCH ĐƠN TỒN / QUÁ HẠN ƯU TIÊN (PHÂN TRANG) -->
     <div class="bg-white rounded-xl shadow-xs border border-slate-200/80 overflow-hidden">
       <div class="px-3 sm:px-4 py-2.5 sm:py-3 bg-rose-50/50 border-b border-rose-100 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-1.5">
-        <h3 class="font-bold text-rose-700 text-xs uppercase tracking-wide">🚨 Danh sách đơn hàng tồn / quá hạn cần ưu tiên (Tối đa 50 dòng)</h3>
-        <span id="orderCountLabel" class="text-[11px] sm:text-xs font-medium text-slate-600 bg-white px-2.5 py-0.5 rounded-md border border-slate-200 self-start sm:self-auto"></span>
+        <h3 class="font-bold text-rose-700 text-xs uppercase tracking-wide">🚨 Danh sách đơn hàng tồn / quá hạn cần ưu tiên</h3>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="pageSizeSelect" class="bg-white border border-slate-200 rounded-md px-2 py-0.5 text-[11px] font-medium text-slate-600 focus:outline-none">
+            <option value="50">50 dòng / trang</option>
+            <option value="100">100 dòng / trang</option>
+            <option value="200">200 dòng / trang</option>
+          </select>
+          <span id="orderCountLabel" class="text-[11px] sm:text-xs font-medium text-slate-600 bg-white px-2.5 py-0.5 rounded-md border border-slate-200"></span>
+        </div>
       </div>
       <div class="overflow-x-auto">
         <table class="w-full text-xs text-left whitespace-nowrap">
@@ -229,6 +253,15 @@
           </thead>
           <tbody id="orderRows" class="divide-y divide-slate-100"></tbody>
         </table>
+      </div>
+      <!-- Thanh phân trang -->
+      <div id="orderPagination" class="px-3 sm:px-4 py-2.5 bg-slate-50/80 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
+        <span id="pageInfo" class="text-[11px] sm:text-xs text-slate-500 font-medium"></span>
+        <div class="flex items-center gap-1.5">
+          <button id="prevPageBtn" onclick="changeOrderPage(-1)" class="px-3 py-1 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:pointer-events-none cursor-pointer transition">‹ Trước</button>
+          <span id="pageNumberBadge" class="px-2.5 py-1 text-xs font-bold text-slate-700">1 / 1</span>
+          <button id="nextPageBtn" onclick="changeOrderPage(1)" class="px-3 py-1 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:pointer-events-none cursor-pointer transition">Sau ›</button>
+        </div>
       </div>
     </div>
 
@@ -277,12 +310,17 @@
   </div>
 
   <script>
-    const APP_VERSION = "v3.7";
+    const APP_VERSION = "v3.8";
     const API_URL = "https://script.google.com/macros/s/AKfycbyF0NOK23SXv7oYp4KuePTXoNGQeZCAlZM1oUMF2b0sJTM36DcxNBqZY6jAxKgfUalm/exec";
     const LOCAL_CACHE_KEY = "NTH_EXEC_REPORT_CACHE_V3";
     let DATA = { orders: [], qc: [] };
     let LAST_FILTERED = [];
+    let SORTED_ORDERS = [];
     let currentRange = "7d";
+    let currentPage = 1;
+    let pageSize = 50;
+    let isAllLoaded = false;
+    let bgAllTimer = null;
     let MODAL_LIST = [];
     let MODAL_LIMIT = 100;
 
@@ -337,7 +375,7 @@
       };
     }
 
-    function applyPayload(raw, labelPrefix = "✅") {
+    function applyPayload(raw, labelPrefix = "✅", preservePage = false) {
       DATA = unpackPayload(raw);
       const timeStr = new Date(raw.updated_at).toLocaleTimeString("vi-VN");
       document.getElementById("syncTime").textContent = `${labelPrefix} ${timeStr}`;
@@ -349,11 +387,18 @@
       fillSelect("fCustomer", [...new Set(DATA.orders.map(o => o.customer).filter(Boolean))].sort());
 
       renderTodaySection();
-      applyQuickRange(currentRange);
+      if (preservePage) {
+        renderFiltered(true);
+      } else {
+        applyQuickRange(currentRange);
+      }
     }
 
-    // TẢI 2 NHỊP: Nhịp 0 (Cache máy) -> Nhịp 1 (7 ngày) -> Nhịp 2 (60 ngày chạy ngầm)
+    // TẢI 3 NHỊP: Cache máy -> 7 ngày -> 60 ngày -> Âm thầm nạp Cả năm nếu lướt web đủ lâu
     async function startProgressiveLoad(force = false) {
+      if (bgAllTimer) { clearTimeout(bgAllTimer); bgAllTimer = null; }
+      isAllLoaded = false;
+
       if (!force) {
         try {
           const saved = localStorage.getItem(LOCAL_CACHE_KEY);
@@ -372,19 +417,32 @@
         document.getElementById("syncTime").textContent = "🔄 Đang nạp thêm 60 ngày...";
         const res60 = await fetch(`${API_URL}?days=60`);
         const raw60 = await res60.json();
-        applyPayload(raw60, "✅ Đủ 60 ngày •");
+        applyPayload(raw60, "✅ Đủ 60 ngày •", true);
         try { localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify(raw60)); } catch (e) {}
+
+        // Nhịp 3: Sau 2.5s nếu người dùng vẫn đang xem web, tự động nạp toàn bộ cả năm ở nền
+        bgAllTimer = setTimeout(async () => {
+          if (isAllLoaded) return;
+          try {
+            const resAll = await fetch(`${API_URL}?days=all`);
+            const rawAll = await resAll.json();
+            isAllLoaded = true;
+            applyPayload(rawAll, "✅ Đủ cả năm •", true);
+          } catch (e) {}
+        }, 2500);
       } catch (err) {
         document.getElementById("syncTime").textContent = "⚠️ Lỗi kết nối API";
       }
     }
 
     async function loadSpecific(days) {
+      if (bgAllTimer) { clearTimeout(bgAllTimer); bgAllTimer = null; }
       document.getElementById("syncTime").textContent = "⏳ Đang tải cả năm...";
       try {
         const res = await fetch(`${API_URL}?days=${days}`);
         const raw = await res.json();
-        applyPayload(raw, "✅ Cả năm •");
+        if (days === "all") isAllLoaded = true;
+        applyPayload(raw, "✅ Đủ cả năm •", true);
       } catch (err) {
         document.getElementById("syncTime").textContent = "⚠️ Lỗi tải dữ liệu";
       }
@@ -400,6 +458,7 @@
 
     function applyQuickRange(type) {
       currentRange = type;
+      currentPage = 1;
       const today = getLocalDateStr(0);
       let from = today, to = today;
       if (type === "yesterday") { from = to = getLocalDateStr(-1); }
@@ -579,7 +638,20 @@
         if (isOverdue) { g.overdueCnt++; g.overdueQty += q; }
       });
 
-      const list = [...map.values()].sort((a, b) => b.overdueCnt - a.overdueCnt || b.pendingCnt - a.pendingCnt);
+      const sortMode = document.getElementById("todaySort").value;
+      const list = [...map.values()].sort((a, b) => {
+        if (sortMode === "overdue_qty_desc") return b.overdueQty - a.overdueQty || b.overdueCnt - a.overdueCnt;
+        if (sortMode === "pending_desc") return b.pendingCnt - a.pendingCnt || b.pendingQty - a.pendingQty;
+        if (sortMode === "pending_qty_desc") return b.pendingQty - a.pendingQty || b.pendingCnt - a.pendingCnt;
+        if (sortMode === "due_desc") return b.dueCnt - a.dueCnt || b.dueQty - a.dueQty;
+        if (sortMode === "due_qty_desc") return b.dueQty - a.dueQty || b.dueCnt - a.dueCnt;
+        if (sortMode === "new_desc") return b.newCnt - a.newCnt || b.newQty - a.newQty;
+        if (sortMode === "new_qty_desc") return b.newQty - a.newQty || b.newCnt - a.newCnt;
+        if (sortMode === "shipped_desc") return b.shippedCnt - a.shippedCnt || b.shippedQty - a.shippedQty;
+        if (sortMode === "customer_asc") return a.customer.localeCompare(b.customer, "vi");
+        return b.overdueCnt - a.overdueCnt || b.pendingCnt - a.pendingCnt;
+      });
+
       document.getElementById("todayCustomerRows").innerHTML = list.length ? list.map(r => {
         const cArg = esc(r.customer).replace(/'/g, "\\'");
         const sArg = esc(r.source).replace(/'/g, "\\'");
@@ -604,7 +676,47 @@
       }).join("") : `<tr><td colspan="13" class="p-6 text-center text-slate-400">Không có dữ liệu tồn đơn hôm nay.</td></tr>`;
     }
 
-    function renderFiltered() {
+    function renderOrderTablePage() {
+      const total = SORTED_ORDERS.length;
+      const totalPages = Math.max(1, Math.ceil(total / pageSize));
+      if (currentPage > totalPages) currentPage = totalPages;
+      if (currentPage < 1) currentPage = 1;
+
+      const startIdx = (currentPage - 1) * pageSize;
+      const pageRows = SORTED_ORDERS.slice(startIdx, startIdx + pageSize);
+
+      const fromRow = total ? startIdx + 1 : 0;
+      const toRow = startIdx + pageRows.length;
+      document.getElementById("orderCountLabel").textContent = `Tổng ${fmtNum(total)} đơn`;
+      document.getElementById("pageInfo").textContent = total
+        ? `Đang xem ${fmtNum(fromRow)} – ${fmtNum(toRow)} / ${fmtNum(total)} đơn`
+        : "0 đơn hàng";
+      document.getElementById("pageNumberBadge").textContent = `${currentPage} / ${totalPages}`;
+      document.getElementById("prevPageBtn").disabled = currentPage <= 1;
+      document.getElementById("nextPageBtn").disabled = currentPage >= totalPages;
+
+      document.getElementById("orderRows").innerHTML = pageRows.length ? pageRows.map(o => `
+        <tr class="hover:bg-sky-50/40 transition-colors">
+          <td class="px-2.5 sm:px-3 py-2.5"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-medium">${esc(o.source)}</span></td>
+          <td class="px-2.5 sm:px-3 py-2.5 font-medium text-slate-800">${esc(o.customer)}</td>
+          <td class="px-2.5 sm:px-3 py-2.5 font-mono text-[11px] text-slate-700">${esc(o.order_id)}</td>
+          <td class="px-2.5 sm:px-3 py-2.5 text-slate-700">${esc(o.sku)}</td>
+          <td class="px-2.5 sm:px-3 py-2.5 max-w-[180px] sm:max-w-[220px] truncate text-slate-700" title="${esc(o.product_name)}">${esc(o.product_name)}</td>
+          <td class="px-2.5 sm:px-3 py-2.5 text-right font-semibold text-slate-900">${fmtNum(o.qty)}</td>
+          <td class="px-2.5 sm:px-3 py-2.5 text-slate-600">${esc(o.order_date)}</td>
+          <td class="px-2.5 sm:px-3 py-2.5 text-slate-600">${esc(o.due_date)}</td>
+          <td class="px-2.5 sm:px-3 py-2.5">${slaBadge(o.sla_status)}</td>
+          <td class="px-2.5 sm:px-3 py-2.5">${o.bom_status === "MISSING_BOM" ? '<span class="text-rose-600 font-semibold">Thiếu BOM</span>' : '<span class="text-emerald-600 font-medium">Đủ BOM</span>'}</td>
+        </tr>`).join("") : `<tr><td colspan="10" class="p-6 text-center text-slate-400">Không có đơn hàng khớp bộ lọc.</td></tr>`;
+    }
+
+    function changeOrderPage(delta) {
+      currentPage += delta;
+      renderOrderTablePage();
+    }
+
+    function renderFiltered(preservePage = false) {
+      if (!preservePage) currentPage = 1;
       const dateField = document.getElementById("dateType").value;
       const from = document.getElementById("fromDate").value;
       const to = document.getElementById("toDate").value;
@@ -722,36 +834,25 @@
           </tr>`;
       }).join("") : `<tr><td colspan="7" class="p-6 text-center text-slate-400">Không có dữ liệu trong kỳ lọc.</td></tr>`;
 
-      const priorityOrders = [...filtered]
-        .sort((a, b) => {
-          const rank = s => s === "OVERDUE" ? 0 : s === "IN_PROGRESS" ? 1 : s === "DELIVERED_LATE" ? 2 : 3;
-          return rank(a.sla_status) - rank(b.sla_status) || (a.due_date || "9999").localeCompare(b.due_date || "9999");
-        })
-        .slice(0, 50);
-
-      document.getElementById("orderCountLabel").textContent = `Hiển thị ${priorityOrders.length} / ${fmtNum(filtered.length)} đơn`;
-
-      document.getElementById("orderRows").innerHTML = priorityOrders.length ? priorityOrders.map(o => `
-        <tr class="hover:bg-sky-50/40 transition-colors">
-          <td class="px-2.5 sm:px-3 py-2.5"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-medium">${esc(o.source)}</span></td>
-          <td class="px-2.5 sm:px-3 py-2.5 font-medium text-slate-800">${esc(o.customer)}</td>
-          <td class="px-2.5 sm:px-3 py-2.5 font-mono text-[11px] text-slate-700">${esc(o.order_id)}</td>
-          <td class="px-2.5 sm:px-3 py-2.5 text-slate-700">${esc(o.sku)}</td>
-          <td class="px-2.5 sm:px-3 py-2.5 max-w-[180px] sm:max-w-[220px] truncate text-slate-700" title="${esc(o.product_name)}">${esc(o.product_name)}</td>
-          <td class="px-2.5 sm:px-3 py-2.5 text-right font-semibold text-slate-900">${fmtNum(o.qty)}</td>
-          <td class="px-2.5 sm:px-3 py-2.5 text-slate-600">${esc(o.order_date)}</td>
-          <td class="px-2.5 sm:px-3 py-2.5 text-slate-600">${esc(o.due_date)}</td>
-          <td class="px-2.5 sm:px-3 py-2.5">${slaBadge(o.sla_status)}</td>
-          <td class="px-2.5 sm:px-3 py-2.5">${o.bom_status === "MISSING_BOM" ? '<span class="text-rose-600 font-semibold">Thiếu BOM</span>' : '<span class="text-emerald-600 font-medium">Đủ BOM</span>'}</td>
-        </tr>`).join("") : `<tr><td colspan="10" class="p-6 text-center text-slate-400">Không có đơn hàng khớp bộ lọc.</td></tr>`;
+      SORTED_ORDERS = [...filtered].sort((a, b) => {
+        const rank = s => s === "OVERDUE" ? 0 : s === "IN_PROGRESS" ? 1 : s === "DELIVERED_LATE" ? 2 : 3;
+        return rank(a.sla_status) - rank(b.sla_status) || (a.due_date || "9999").localeCompare(b.due_date || "9999");
+      });
+      renderOrderTablePage();
     }
 
     document.querySelectorAll(".qbtn").forEach(btn =>
       btn.addEventListener("click", () => applyQuickRange(btn.dataset.range))
     );
     ["dateType", "fromDate", "toDate", "fSource", "fCustomer", "fSla", "fSearch"].forEach(id =>
-      document.getElementById(id).addEventListener("input", renderFiltered)
+      document.getElementById(id).addEventListener("input", () => renderFiltered(false))
     );
+    document.getElementById("todaySort").addEventListener("change", renderTodaySection);
+    document.getElementById("pageSizeSelect").addEventListener("change", e => {
+      pageSize = Number(e.target.value) || 50;
+      currentPage = 1;
+      renderOrderTablePage();
+    });
     document.getElementById("modalSearch").addEventListener("input", () => {
       MODAL_LIMIT = 100;
       renderModalRows();
