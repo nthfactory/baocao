@@ -13,12 +13,12 @@
     <div class="bg-[#1B4965] text-white p-4 rounded-xl shadow flex flex-wrap justify-between items-center gap-3">
       <div>
         <h1 class="text-base md:text-lg font-bold">📊 BÁO CÁO ĐIỀU HÀNH: ĐƠN HÀNG • TỒN ĐƠN • TOP KHÁCH HÀNG</h1>
-        <p id="scopeHint" class="text-xs text-sky-100 mt-0.5">Chế độ tải nhanh: Toàn bộ tồn đơn + 60 ngày gần nhất</p>
+        <p id="scopeHint" class="text-xs text-sky-100 mt-0.5">Đang khởi tạo dữ liệu nhanh...</p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
-        <span id="syncTime" class="text-xs bg-white/15 px-3 py-1.5 rounded-full">Đang đồng bộ...</span>
-        <button onclick="loadData('60', true)" class="text-xs bg-sky-500 hover:bg-sky-400 text-white font-semibold px-3 py-1.5 rounded-full transition">↻ Làm mới</button>
-        <button onclick="loadData('all', true)" class="text-xs bg-white/15 hover:bg-white/25 text-white px-3 py-1.5 rounded-full transition">Tải cả năm</button>
+        <span id="syncTime" class="text-xs bg-white/15 px-3 py-1.5 rounded-full">⏳ Đang tải 7 ngày...</span>
+        <button onclick="startProgressiveLoad(true)" class="text-xs bg-sky-500 hover:bg-sky-400 text-white font-semibold px-3 py-1.5 rounded-full transition">↻ Làm mới</button>
+        <button onclick="loadSpecific('all')" class="text-xs bg-white/15 hover:bg-white/25 text-white px-3 py-1.5 rounded-full transition">Tải cả năm</button>
       </div>
     </div>
 
@@ -161,8 +161,8 @@
   </div>
 
   <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycbyF0NOK23SXv7oYp4KuePTXoNGQeZCAlZM1oUMF2b0sJTM36DcxNBqZY6jAxKgfUalm/exec";
-    const LOCAL_CACHE_KEY = "NTH_EXEC_REPORT_CACHE_V2";
+    const API_URL = "YOUR_APPS_SCRIPT_WEB_APP_URL";
+    const LOCAL_CACHE_KEY = "NTH_EXEC_REPORT_CACHE_V3";
     let DATA = { orders: [], qc: [] };
     let currentRange = "7d";
 
@@ -175,39 +175,39 @@
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     }
 
-    // Giải nén JSON rút gọn thành object chuẩn
     function unpackPayload(raw) {
 
       if (!raw || !raw.dict) return { orders: raw?.orders || [], qc: raw?.qc || [] };
       const { src, cust, prod, sla, bom } = raw.dict;
-      const orders = raw.orders.map(r => ({
-        source: src[r[0]] || "",
-        customer: cust[r[1]] || "",
-        order_id: r[2] || "",
-        sku: r[3] || "",
-        product_name: prod[r[4]] || "",
-        qty: r[5] || 0,
-        order_date: r[6] || "",
-        due_date: r[7] || "",
-        delivery_date: r[8] || "",
-        sla_status: sla[r[9]] || "",
-        bom_status: bom[r[10]] || ""
-      }));
-      const qc = raw.qc.map(r => ({
-        qc_date: r[0] || "",
-        customer: cust[r[1]] || "",
-        defect_qty: r[2] || 0
-      }));
-      return { orders, qc };
+      return {
+        orders: raw.orders.map(r => ({
+          source: src[r[0]] || "",
+          customer: cust[r[1]] || "",
+          order_id: r[2] || "",
+          sku: r[3] || "",
+          product_name: prod[r[4]] || "",
+          qty: r[5] || 0,
+          order_date: r[6] || "",
+          due_date: r[7] || "",
+          delivery_date: r[8] || "",
+          sla_status: sla[r[9]] || "",
+          bom_status: bom[r[10]] || ""
+        })),
+        qc: raw.qc.map(r => ({
+          qc_date: r[0] || "",
+          customer: cust[r[1]] || "",
+          defect_qty: r[2] || 0
+        }))
+      };
     }
 
-    function applyPayload(raw, fromLocal = false) {
+    function applyPayload(raw, labelPrefix = "✅") {
       DATA = unpackPayload(raw);
-      const timeStr = new Date(raw.updated_at).toLocaleString("vi-VN");
-      document.getElementById("syncTime").textContent = (fromLocal ? "⚡ Cache: " : "✅ Cập nhật: ") + timeStr;
+      const timeStr = new Date(raw.updated_at).toLocaleTimeString("vi-VN");
+      document.getElementById("syncTime").textContent = `${labelPrefix} ${timeStr}`;
       document.getElementById("scopeHint").textContent = raw.cutoff === "ALL"
-        ? `Đang hiển thị toàn bộ ${fmtNum(DATA.orders.length)} đơn trong năm`
-        : `Tải nhanh: Toàn bộ tồn đơn + dữ liệu từ ${raw.cutoff} (${fmtNum(DATA.orders.length)} đơn)`;
+        ? `Đang có toàn bộ ${fmtNum(DATA.orders.length)} đơn trong năm`
+        : `Dữ liệu từ ${raw.cutoff} + Toàn bộ tồn đơn (${fmtNum(DATA.orders.length)} đơn)`;
 
       fillSelect("fSource", [...new Set(DATA.orders.map(o => o.source).filter(Boolean))]);
       fillSelect("fCustomer", [...new Set(DATA.orders.map(o => o.customer).filter(Boolean))].sort());
@@ -216,25 +216,41 @@
       applyQuickRange(currentRange);
     }
 
-    async function loadData(days = "60", force = false) {
-      // 1. Hiển thị tức thì từ localStorage nếu có
+    // TẢI 2 NHỊP: Nhịp 0 (Cache máy) -> Nhịp 1 (7 ngày) -> Nhịp 2 (60 ngày chạy ngầm)
+    async function startProgressiveLoad(force = false) {
       if (!force) {
         try {
           const saved = localStorage.getItem(LOCAL_CACHE_KEY);
-          if (saved) applyPayload(JSON.parse(saved), true);
+          if (saved) applyPayload(JSON.parse(saved), "⚡ Cache");
         } catch (e) {}
       }
 
-      document.getElementById("syncTime").textContent = "⏳ Đang tải mới...";
+      try {
+        document.getElementById("syncTime").textContent = "⏳ Đang tải 7 ngày...";
+        const res7 = await fetch(`${API_URL}?days=7`);
+        const raw7 = await res7.json();
+        applyPayload(raw7, "✅ 7 ngày •");
+        try { localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify(raw7)); } catch (e) {}
+
+        // Nhịp 2: Âm thầm tải thêm 60 ngày ở chế độ nền
+        document.getElementById("syncTime").textContent = "🔄 Đang nạp thêm 60 ngày...";
+        const res60 = await fetch(`${API_URL}?days=60`);
+        const raw60 = await res60.json();
+        applyPayload(raw60, "✅ Đủ 60 ngày •");
+        try { localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify(raw60)); } catch (e) {}
+      } catch (err) {
+        document.getElementById("syncTime").textContent = "⚠️ Lỗi kết nối API";
+      }
+    }
+
+    async function loadSpecific(days) {
+      document.getElementById("syncTime").textContent = "⏳ Đang tải cả năm...";
       try {
         const res = await fetch(`${API_URL}?days=${days}`);
         const raw = await res.json();
-        if (days === "60") {
-          try { localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify(raw)); } catch (e) {}
-        }
-        applyPayload(raw, false);
+        applyPayload(raw, "✅ Cả năm •");
       } catch (err) {
-        document.getElementById("syncTime").textContent = "⚠️ Lỗi kết nối API";
+        document.getElementById("syncTime").textContent = "⚠️ Lỗi tải dữ liệu";
       }
     }
 
@@ -478,7 +494,7 @@
     ["dateType", "fromDate", "toDate", "fSource", "fCustomer", "fSla", "fSearch"].forEach(id =>
       document.getElementById(id).addEventListener("input", renderFiltered)
     );
-    loadData("60", false);
+    startProgressiveLoad(false);
   </script>
 </body>
 </html>
