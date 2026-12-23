@@ -3,9 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Báo Cáo Điều Hành Sản Xuất & Đơn Hàng (v4.6)</title>
+  <title>Báo Cáo Điều Hành Sản Xuất & Đơn Hàng (v4.7)</title>
   <link rel="icon" type="image/png" href="nthfactory.png" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -30,7 +31,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-xs sm:text-base font-bold tracking-tight text-white leading-snug">BÁO CÁO ĐIỀU HÀNH SẢN XUẤT & ĐƠN HÀNG</h1>
-            <span class="px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">v4.6</span>
+            <span class="px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">v4.7</span>
           </div>
           <p id="scopeHint" class="text-[11px] text-slate-300 mt-0.5 truncate">Đang khởi tạo dữ liệu nhanh...</p>
         </div>
@@ -182,6 +183,45 @@
       <!-- KPI Kỳ lọc -->
       <div id="kpiGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2 sm:gap-3"></div>
 
+      <!-- BIỂU ĐỒ XU HƯỚNG & TRỌNG SỐ (TRONG KỲ LỌC) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4">
+        <!-- 1. Biểu đồ xu hướng ngày -->
+        <div class="lg:col-span-6 bg-white rounded-xl shadow-xs border border-slate-200/90 p-3 sm:p-4 flex flex-col">
+          <div class="flex items-center justify-between gap-2 mb-2.5">
+            <h3 class="font-bold text-slate-700 text-xs uppercase tracking-wide">📈 Xu hướng Sản lượng & Đơn hàng theo ngày</h3>
+            <span class="text-[10px] text-slate-400 font-medium">Cột: SP • Đường: Đơn</span>
+          </div>
+          <div class="relative h-56 sm:h-60 w-full flex-1">
+            <canvas id="trendChart"></canvas>
+          </div>
+        </div>
+
+        <!-- 2. Biểu đồ trọng số Khách hàng / Nguồn đơn -->
+        <div class="lg:col-span-3 bg-white rounded-xl shadow-xs border border-slate-200/90 p-3 sm:p-4 flex flex-col">
+          <div class="flex items-center justify-between gap-1.5 mb-2.5">
+            <h3 class="font-bold text-slate-700 text-xs uppercase tracking-wide truncate">🍩 Trọng số SP</h3>
+            <div class="inline-flex bg-slate-100 p-0.5 rounded-md border border-slate-200 shrink-0">
+              <button type="button" data-wmode="customer" onclick="setWeightMode('customer')" class="wmode-btn px-2 py-0.5 rounded text-[10px] font-semibold bg-[#1E3A5F] text-white cursor-pointer">Khách</button>
+              <button type="button" data-wmode="source" onclick="setWeightMode('source')" class="wmode-btn px-2 py-0.5 rounded text-[10px] font-medium text-slate-600 cursor-pointer">Nguồn</button>
+            </div>
+          </div>
+          <div class="relative h-56 sm:h-60 w-full flex-1">
+            <canvas id="weightChart"></canvas>
+          </div>
+        </div>
+
+        <!-- 3. Biểu đồ trọng số Tiến độ SLA -->
+        <div class="lg:col-span-3 bg-white rounded-xl shadow-xs border border-slate-200/90 p-3 sm:p-4 flex flex-col">
+          <div class="flex items-center justify-between gap-2 mb-2.5">
+            <h3 class="font-bold text-slate-700 text-xs uppercase tracking-wide">🎯 Trọng số Tiến độ SLA</h3>
+            <span class="text-[10px] text-slate-400 font-medium">Theo số đơn</span>
+          </div>
+          <div class="relative h-56 sm:h-60 w-full flex-1">
+            <canvas id="slaChart"></canvas>
+          </div>
+        </div>
+      </div>
+
       <!-- 2 BẢNG TOP 10 KHÁCH HÀNG & TOP 10 SKU (ĐỒNG BỘ ĐỘ CAO DÒNG) -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5 items-stretch">
         <div class="bg-white rounded-xl shadow-xs border border-slate-200/90 overflow-hidden flex flex-col">
@@ -310,7 +350,7 @@
   </div>
 
   <script>
-    const APP_VERSION = "v4.6";
+    const APP_VERSION = "v4.7";
     const API_URL = "https://script.google.com/macros/s/AKfycbyF0NOK23SXv7oYp4KuePTXoNGQeZCAlZM1oUMF2b0sJTM36DcxNBqZY6jAxKgfUalm/exec";
     const LOCAL_CACHE_KEY = "NTH_EXEC_REPORT_CACHE_V3";
     const AUTO_REFRESH_MS = 4 * 60 * 1000; // Tự động làm mới mỗi 4 phút (trong khoảng 3-5 phút)
@@ -319,6 +359,8 @@
     let LAST_FILTERED = [];
     let ANALYSIS_DATA = { customer: [], sku_customer: [], orders: [] };
     let ANALYSIS_VIEW = "customer";
+    let WEIGHT_MODE = "customer";
+    let CHARTS = { trend: null, weight: null, sla: null };
     let currentRange = "7d";
     let currentPage = 1;
     let pageSize = 50;
@@ -463,7 +505,7 @@
     async function silentAutoRefresh() {
       if (document.hidden || isSilentRefreshing) return;
       const modalOpen = !document.getElementById("detailModal").classList.contains("hidden");
-      if (modalOpen) return; // Tránh làm gián đoạn khi đang mở popup chi tiết
+      if (modalOpen) return;
 
       isSilentRefreshing = true;
       const targetDays = isAllLoaded ? "all" : "60";
@@ -477,7 +519,6 @@
         }
         applyPayload(raw, label, true);
       } catch (e) {
-        // Bỏ qua nếu mạng chập chờn, giữ nguyên dữ liệu đang hiển thị
       } finally {
         isSilentRefreshing = false;
       }
@@ -512,6 +553,172 @@
           : "qbtn px-2 sm:px-3 py-1 rounded-md text-[11px] sm:text-xs font-medium text-center text-slate-600 hover:text-slate-900 transition";
       });
       renderFiltered();
+    }
+
+    // --- BIỂU ĐỒ XU HƯỚNG & TRỌNG SỐ (CHART.JS) ---
+    function setWeightMode(mode) {
+      WEIGHT_MODE = mode;
+      document.querySelectorAll(".wmode-btn").forEach(btn => {
+        const active = btn.dataset.wmode === mode;
+        btn.className = active
+          ? "wmode-btn px-2 py-0.5 rounded text-[10px] font-semibold bg-[#1E3A5F] text-white cursor-pointer"
+          : "wmode-btn px-2 py-0.5 rounded text-[10px] font-medium text-slate-600 cursor-pointer";
+      });
+      renderWeightChartOnly();
+    }
+
+    function renderWeightChartOnly() {
+      if (typeof Chart === "undefined") return;
+      const filtered = LAST_FILTERED;
+      let labels = [], values = [], colors = [];
+
+      if (WEIGHT_MODE === "source") {
+        const srcMap = new Map();
+        filtered.forEach(o => {
+          const s = o.source || "Khác";
+          srcMap.set(s, (srcMap.get(s) || 0) + (Number(o.qty) || 0));
+        });
+        const sorted = [...srcMap.entries()].sort((a, b) => b[1] - a[1]);
+        labels = sorted.map(x => x[0]);
+        values = sorted.map(x => x[1]);
+        colors = labels.map(l => l === "FBA" ? "#f59e0b" : l === "Customs" ? "#0284c7" : "#64748b");
+      } else {
+        const palette = ["#0284c7", "#1e3a5f", "#0ea5e9", "#6366f1", "#f59e0b", "#cbd5e1"];
+        const custList = ANALYSIS_DATA.customer || [];
+        const top5 = custList.slice(0, 5);
+        const othersQty = custList.slice(5).reduce((s, c) => s + c.qty, 0);
+        labels = top5.map(c => c.customer);
+        values = top5.map(c => c.qty);
+        if (othersQty > 0) { labels.push("Khách khác"); values.push(othersQty); }
+        colors = labels.map((_, i) => palette[i % palette.length]);
+      }
+
+      if (!labels.length) { labels = ["Chưa có dữ liệu"]; values = [1]; colors = ["#e2e8f0"]; }
+      const total = values.reduce((a, b) => a + b, 0) || 1;
+
+      const ctx = document.getElementById("weightChart").getContext("2d");
+      if (CHARTS.weight) {
+        CHARTS.weight.data.labels = labels;
+        CHARTS.weight.data.datasets[0].data = values;
+        CHARTS.weight.data.datasets[0].backgroundColor = colors;
+        CHARTS.weight.update("none");
+      } else {
+        CHARTS.weight = new Chart(ctx, {
+          type: "doughnut",
+          data: { labels, datasets: [{ data: values, backgroundColor: colors, borderWidth: 1.5, borderColor: "#ffffff" }] },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: "58%",
+            animation: { duration: 200 },
+            plugins: {
+              legend: { position: "bottom", labels: { boxWidth: 10, padding: 8, font: { size: 10, family: "Inter" } } },
+              tooltip: {
+                callbacks: {
+                  label: c => `${c.label}: ${fmtNum(c.raw)} SP (${((c.raw / total) * 100).toFixed(1)}%)`
+                }
+              }
+            }
+          }
+        });
+      }
+    }
+
+    function renderCharts(filtered, dateField) {
+      if (typeof Chart === "undefined") return;
+
+      // 1. Biểu đồ Xu hướng theo Ngày
+      const dayMap = new Map();
+      filtered.forEach(o => {
+        const d = o[dateField];
+        if (!d) return;
+        if (!dayMap.has(d)) dayMap.set(d, { orders: 0, cusQty: 0, fbaQty: 0 });
+        const g = dayMap.get(d);
+        const q = Number(o.qty) || 0;
+        g.orders++;
+        if (o.source === "FBA") g.fbaQty += q;
+        else g.cusQty += q;
+      });
+      const days = [...dayMap.keys()].sort();
+      const dayLabels = days.map(d => d.slice(8, 10) + "/" + d.slice(5, 7));
+      const cusSeries = days.map(d => dayMap.get(d).cusQty);
+      const fbaSeries = days.map(d => dayMap.get(d).fbaQty);
+      const ordSeries = days.map(d => dayMap.get(d).orders);
+
+      const tCtx = document.getElementById("trendChart").getContext("2d");
+      if (CHARTS.trend) {
+        CHARTS.trend.data.labels = dayLabels;
+        CHARTS.trend.data.datasets[0].data = cusSeries;
+        CHARTS.trend.data.datasets[1].data = fbaSeries;
+        CHARTS.trend.data.datasets[2].data = ordSeries;
+        CHARTS.trend.update("none");
+      } else {
+        CHARTS.trend = new Chart(tCtx, {
+          data: {
+            labels: dayLabels,
+            datasets: [
+              { type: "bar", label: "SP Customs", data: cusSeries, backgroundColor: "#0284c7", stack: "sp", borderRadius: 2, yAxisID: "y" },
+              { type: "bar", label: "SP FBA", data: fbaSeries, backgroundColor: "#f59e0b", stack: "sp", borderRadius: 2, yAxisID: "y" },
+              { type: "line", label: "Số đơn", data: ordSeries, borderColor: "#1e3a5f", backgroundColor: "#1e3a5f", borderWidth: 2, pointRadius: 2.5, tension: 0.25, yAxisID: "y1" }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: { duration: 200 },
+            interaction: { mode: "index", intersect: false },
+            plugins: {
+              legend: { position: "bottom", labels: { boxWidth: 10, padding: 10, font: { size: 10, family: "Inter" } } }
+            },
+            scales: {
+              x: { grid: { display: false }, ticks: { font: { size: 10 } } },
+              y: { stacked: true, beginAtZero: true, grid: { color: "#f1f5f9" }, ticks: { font: { size: 10 } } },
+              y1: { position: "right", beginAtZero: true, grid: { drawOnChartArea: false }, ticks: { font: { size: 10 } } }
+            }
+          }
+        });
+      }
+
+      // 2. Biểu đồ Trọng số SP (Khách / Nguồn)
+      renderWeightChartOnly();
+
+      // 3. Biểu đồ Trọng số SLA
+      let onTime = 0, inProg = 0, overdue = 0, late = 0;
+      filtered.forEach(o => {
+        if (o.sla_status === "DELIVERED_ON_TIME") onTime++;
+        else if (o.sla_status === "OVERDUE") overdue++;
+        else if (o.sla_status === "DELIVERED_LATE") late++;
+        else inProg++;
+      });
+      const sLabels = ["Đúng hạn", "Chờ giao", "Quá hạn", "Giao trễ"];
+      const sValues = [onTime, inProg, overdue, late];
+      const sColors = ["#10b981", "#f59e0b", "#ef4444", "#f97316"];
+      const sTotal = sValues.reduce((a, b) => a + b, 0) || 1;
+
+      const sCtx = document.getElementById("slaChart").getContext("2d");
+      if (CHARTS.sla) {
+        CHARTS.sla.data.datasets[0].data = sValues;
+        CHARTS.sla.update("none");
+      } else {
+        CHARTS.sla = new Chart(sCtx, {
+          type: "doughnut",
+          data: { labels: sLabels, datasets: [{ data: sValues, backgroundColor: sColors, borderWidth: 1.5, borderColor: "#ffffff" }] },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: "58%",
+            animation: { duration: 200 },
+            plugins: {
+              legend: { position: "bottom", labels: { boxWidth: 10, padding: 8, font: { size: 10, family: "Inter" } } },
+              tooltip: {
+                callbacks: {
+                  label: c => `${c.label}: ${fmtNum(c.raw)} đơn (${((c.raw / sTotal) * 100).toFixed(1)}%)`
+                }
+              }
+            }
+          }
+        });
+      }
     }
 
     // --- DRILL-DOWN MODAL 3 CHẾ ĐỘ (THEO KHÁCH -> THEO KHÁCH + SKU -> THEO TỪNG ĐƠN) ---
@@ -1118,6 +1325,9 @@
           slaRate: c.orders ? Math.max(0, ((c.orders - c.badSla) / c.orders) * 100).toFixed(1) : "100.0",
           defects: qcByCust[c.customer] || 0
         }));
+
+      // Render Biểu đồ Xu hướng & Trọng số
+      renderCharts(filtered, dateField);
 
       // Render Bảng Top 10 Khách hàng (đồng bộ chiều cao dòng h-10)
       const topCust = ANALYSIS_DATA.customer.slice(0, 10);
