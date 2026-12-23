@@ -167,7 +167,7 @@
     let currentRange = "7d";
 
     const fmtNum = n => (Number(n) || 0).toLocaleString("vi-VN");
-    const esc = s => String(s || "").replace(/[&<>"']/g, m => ({ "&":"&","<":"<",">":">",'"':""","'":"'" }[m]));
+    const esc = s => String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
 
     function getLocalDateStr(offsetDays = 0) {
       const d = new Date();
@@ -176,6 +176,7 @@
     }
 
     function unpackPayload(raw) {
+
       if (!raw || !raw.dict) return { orders: raw?.orders || [], qc: raw?.qc || [] };
       const { src, cust, prod, sla, bom } = raw.dict;
       return {
