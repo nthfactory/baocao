@@ -7,6 +7,7 @@
   <link rel="icon" type="image/png" href="nthfactory.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -409,6 +410,11 @@
     let MODAL_VIEW = "customer";
     let MODAL_LIMIT = 100;
 
+    // Đăng ký plugin hiển thị số liệu trực tiếp trên biểu đồ
+    if (typeof Chart !== "undefined" && typeof ChartDataLabels !== "undefined") {
+      Chart.register(ChartDataLabels);
+    }
+
     // Đồng bộ chiều cao thanh Navbar để ghim tiêu đề 2 phân khu chuẩn xác trên mọi màn hình
     function syncNavbarHeight() {
       const nav = document.getElementById("topNavbar");
@@ -626,7 +632,6 @@
       const day3 = getLocalDateStr(3);
       const backlogAll = DATA.orders.filter(o => !o.delivery_date);
 
-      // 1. Gom nhóm theo Khách hàng cho biểu đồ cột ngang xếp chồng
       const custMap = new Map();
       let uOverdue = 0, uDueToday = 0, uSoon = 0, uLater = 0;
       let qOverdue = 0, qDueToday = 0, qSoon = 0, qLater = 0;
@@ -675,7 +680,6 @@
       const sOver = top8.map(x => isQty ? x.overQty : x.overCnt);
       const sToday = top8.map(x => isQty ? x.todayQty : x.todayCnt);
       const sOther = top8.map(x => isQty ? x.otherQty : x.otherCnt);
-      const unitTxt = isQty ? "SP" : "đơn";
 
       const cCtx = document.getElementById("todayCustChart").getContext("2d");
       if (CHARTS.todayCust) {
@@ -700,6 +704,7 @@
             responsive: true,
             maintainAspectRatio: false,
             animation: { duration: 200 },
+            layout: { padding: { right: 18 } },
             interaction: { mode: "index", intersect: false },
             plugins: {
               legend: { position: "bottom", labels: { boxWidth: 10, padding: 10, font: { size: 10, family: "Inter" } } },
@@ -707,6 +712,12 @@
                 callbacks: {
                   label: ctx => `${ctx.dataset.label}: ${fmtNum(ctx.raw)} ${TODAY_CHART_UNIT === "qty" ? "SP" : "đơn"}`
                 }
+              },
+              datalabels: {
+                display: "auto",
+                color: ctx => ctx.datasetIndex === 2 ? "#78350f" : "#ffffff",
+                font: { size: 9, weight: "700", family: "Inter" },
+                formatter: v => v > 0 ? fmtNum(v) : ""
               }
             },
             scales: {
@@ -728,6 +739,12 @@
       const uCtx = document.getElementById("todayUrgencyChart").getContext("2d");
       if (CHARTS.todayUrgency) {
         CHARTS.todayUrgency.data.datasets[0].data = uValues;
+        CHARTS.todayUrgency.options.plugins.datalabels.formatter = (val, ctx) => {
+          const sum = ctx.dataset.data.reduce((a, b) => a + b, 0) || 1;
+          const pct = (val / sum) * 100;
+          if (val <= 0 || pct < 5) return "";
+          return `${fmtNum(val)}\n(${pct.toFixed(0)}%)`;
+        };
         CHARTS.todayUrgency.update("none");
       } else {
         CHARTS.todayUrgency = new Chart(uCtx, {
@@ -736,7 +753,7 @@
           options: {
             responsive: true,
             maintainAspectRatio: false,
-            cutout: "58%",
+            cutout: "52%",
             animation: { duration: 200 },
             plugins: {
               legend: { position: "bottom", labels: { boxWidth: 10, padding: 8, font: { size: 10, family: "Inter" } } },
@@ -747,6 +764,17 @@
                     const pct = ((ctx.raw / uSum) * 100).toFixed(1);
                     return `${ctx.label}: ${fmtNum(uOrders[i])} đơn • ${fmtNum(uQtys[i])} SP (${pct}%)`;
                   }
+                }
+              },
+              datalabels: {
+                color: "#ffffff",
+                textAlign: "center",
+                font: { size: 9.5, weight: "700", family: "Inter" },
+                formatter: (val, ctx) => {
+                  const sum = ctx.dataset.data.reduce((a, b) => a + b, 0) || 1;
+                  const pct = (val / sum) * 100;
+                  if (val <= 0 || pct < 5) return "";
+                  return `${fmtNum(val)}\n(${pct.toFixed(0)}%)`;
                 }
               }
             }
@@ -809,13 +837,24 @@
           options: {
             responsive: true,
             maintainAspectRatio: false,
-            cutout: "58%",
+            cutout: "52%",
             animation: { duration: 200 },
             plugins: {
               legend: { position: "bottom", labels: { boxWidth: 10, padding: 8, font: { size: 10, family: "Inter" } } },
               tooltip: {
                 callbacks: {
                   label: c => `${c.label}: ${fmtNum(c.raw)} SP (${((c.raw / total) * 100).toFixed(1)}%)`
+                }
+              },
+              datalabels: {
+                color: c => (c.dataset.backgroundColor[c.dataIndex] === "#cbd5e1" ? "#334155" : "#ffffff"),
+                textAlign: "center",
+                font: { size: 9, weight: "700", family: "Inter" },
+                formatter: (val, c) => {
+                  const sum = c.dataset.data.reduce((a, b) => a + b, 0) || 1;
+                  const pct = (val / sum) * 100;
+                  if (val <= 0 || pct < 6) return "";
+                  return `${fmtNum(val)}\n(${pct.toFixed(0)}%)`;
                 }
               }
             }
@@ -856,15 +895,36 @@
           data: {
             labels: dayLabels,
             datasets: [
-              { type: "bar", label: "SP Customs", data: cusSeries, backgroundColor: "#0284c7", stack: "sp", borderRadius: 2, yAxisID: "y" },
-              { type: "bar", label: "SP FBA", data: fbaSeries, backgroundColor: "#f59e0b", stack: "sp", borderRadius: 2, yAxisID: "y" },
-              { type: "line", label: "Số đơn", data: ordSeries, borderColor: "#1e3a5f", backgroundColor: "#1e3a5f", borderWidth: 2, pointRadius: 2.5, tension: 0.25, yAxisID: "y1" }
+              {
+                type: "bar", label: "SP Customs", data: cusSeries, backgroundColor: "#0284c7", stack: "sp", borderRadius: 2, yAxisID: "y",
+                datalabels: { display: "auto", color: "#ffffff", font: { size: 9, weight: "700" }, formatter: v => v > 0 ? fmtNum(v) : "" }
+              },
+              {
+                type: "bar", label: "SP FBA", data: fbaSeries, backgroundColor: "#f59e0b", stack: "sp", borderRadius: 2, yAxisID: "y",
+                datalabels: { display: "auto", color: "#78350f", font: { size: 9, weight: "700" }, formatter: v => v > 0 ? fmtNum(v) : "" }
+              },
+              {
+                type: "line", label: "Số đơn", data: ordSeries, borderColor: "#1e3a5f", backgroundColor: "#1e3a5f", borderWidth: 2, pointRadius: 2.5, tension: 0.25, yAxisID: "y1",
+                datalabels: {
+                  display: "auto",
+                  align: "top",
+                  anchor: "end",
+                  offset: 2,
+                  color: "#1e3a5f",
+                  backgroundColor: "rgba(255,255,255,0.85)",
+                  borderRadius: 3,
+                  padding: { top: 1, bottom: 1, left: 3, right: 3 },
+                  font: { size: 9, weight: "700" },
+                  formatter: v => v > 0 ? fmtNum(v) : ""
+                }
+              }
             ]
           },
           options: {
             responsive: true,
             maintainAspectRatio: false,
             animation: { duration: 200 },
+            layout: { padding: { top: 18 } },
             interaction: { mode: "index", intersect: false },
             plugins: {
               legend: { position: "bottom", labels: { boxWidth: 10, padding: 10, font: { size: 10, family: "Inter" } } }
@@ -872,7 +932,7 @@
             scales: {
               x: { grid: { display: false }, ticks: { font: { size: 10 } } },
               y: { stacked: true, beginAtZero: true, grid: { color: "#f1f5f9" }, ticks: { font: { size: 10 } } },
-              y1: { position: "right", beginAtZero: true, grid: { drawOnChartArea: false }, ticks: { font: { size: 10 } } }
+              y1: { position: "right", beginAtZero: true, grace: "15%", grid: { drawOnChartArea: false }, ticks: { font: { size: 10 } } }
             }
           }
         });
@@ -903,13 +963,24 @@
           options: {
             responsive: true,
             maintainAspectRatio: false,
-            cutout: "58%",
+            cutout: "52%",
             animation: { duration: 200 },
             plugins: {
               legend: { position: "bottom", labels: { boxWidth: 10, padding: 8, font: { size: 10, family: "Inter" } } },
               tooltip: {
                 callbacks: {
                   label: c => `${c.label}: ${fmtNum(c.raw)} đơn (${((c.raw / sTotal) * 100).toFixed(1)}%)`
+                }
+              },
+              datalabels: {
+                color: "#ffffff",
+                textAlign: "center",
+                font: { size: 9.5, weight: "700", family: "Inter" },
+                formatter: (val, c) => {
+                  const sum = c.dataset.data.reduce((a, b) => a + b, 0) || 1;
+                  const pct = (val / sum) * 100;
+                  if (val <= 0 || pct < 5) return "";
+                  return `${fmtNum(val)}\n(${pct.toFixed(0)}%)`;
                 }
               }
             }
