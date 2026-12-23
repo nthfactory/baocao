@@ -3,12 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NTH - Theo Dõi Tồn Đơn & Cảnh Báo (v2.3.0)</title>
+  <title>NTH - Theo Dõi Tồn Đơn & Cảnh Báo (v2.4.0)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
-    :root { --nth-yellow: #f59e0b; --nth-black: #0f172a; --nth-bg: #f8fafc; }
-    body { background: var(--nth-bg); color: var(--nth-black); }
+    body { background: #f8fafc; color: #0f172a; }
   </style>
 </head>
 <body class="min-h-screen antialiased">
@@ -22,9 +21,9 @@
         <div>
           <div class="flex flex-wrap items-center gap-2">
             <h1 class="text-lg md:text-xl font-extrabold text-slate-900">NTH — Điều Khiển & Theo Dõi 3 Sheet</h1>
-            <span class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[11px] font-black">UI v2.3.0</span>
+            <span class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[11px] font-black">UI v2.4.0</span>
           </div>
-          <p id="updatedAt" class="text-xs text-slate-500">Đang khởi tạo (UI v2.3.0)...</p>
+          <p id="updatedAt" class="text-xs text-slate-500">Đang khởi tạo (UI v2.4.0)...</p>
         </div>
       </div>
 
@@ -36,7 +35,7 @@
     </header>
 
     <section class="bg-white border border-slate-200 rounded-xl px-4 py-2 text-xs text-slate-600 flex flex-wrap items-center justify-between gap-2">
-      <span id="metaBuild">UI v2.3.0 (2026-12-23 11:33) • Build: đang gọi API...</span>
+      <span id="metaBuild">UI v2.4.0 • Build: đang gọi API...</span>
       <span id="metaSheet" class="font-mono text-[11px] text-slate-500">Deploy: AKfycbzmyTRNT...rgq7</span>
     </section>
 
@@ -79,35 +78,53 @@
   </div>
 
   <script>
-    const UI_VERSION = 'v2.3.0-20261223-1133';
-    const API_URL = 'https://script.google.com/macros/s/AKfycbzmyTRNT-Q3kc3om83xDuYDixEC56_kVtMteyg_WwGBbxn_Hnt72gcKI1VmEZnSrgq7/exec';
-    const DEPLOY_TAG = API_URL.split('/s/')[1]?.split('/')[0] || 'unknown';
-    const STATE = { tab: 'ton', sheets: { ton: null, canhbao: null, tonghop: null }, meta: null, updatedAt: null, filteredRows: [], chart: null };
-    const fmt = n => Number(n || 0).toLocaleString('vi-VN');
+    const UI_VERSION = "v2.4.0";
+    const API_URL = "https://script.google.com/macros/s/AKfycbzmyTRNT-Q3kc3om83xDuYDixEC56_kVtMteyg_WwGBbxn_Hnt72gcKI1VmEZnSrgq7/exec";
+    const DEPLOY_TAG = (API_URL.split("/s/")[1] || "unknown").split("/")[0];
 
-    function fetchJsonp(url, timeoutMs = 12000) {
+    const STATE = {
+      tab: "ton",
+      sheets: { ton: null, canhbao: null, tonghop: null },
+      meta: null,
+      updatedAt: null,
+      filteredRows: [],
+      chart: null
+    };
+
+    const fmt = n => Number(n || 0).toLocaleString("vi-VN");
+
+    function esc(s) {
+      return String(s == null ? "" : s)
+        .replace(/&/g, "&")
+        .replace(/</g, "<")
+        .replace(/>/g, ">")
+        .replace(/"/g, """);
+    }
+
+    function fetchJsonp(url, timeoutMs) {
+      const ms = timeoutMs || 12000;
       return new Promise((resolve, reject) => {
-        const cb = 'nth_cb_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
-        const s = document.createElement('script');
-        const t = setTimeout(() => { cleanup(); reject(new Error(`JSONP timeout ${timeoutMs}ms`)); }, timeoutMs);
+        const cb = "nth_cb_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+        const s = document.createElement("script");
+        const t = setTimeout(() => { cleanup(); reject(new Error("JSONP timeout")); }, ms);
         function cleanup() { clearTimeout(t); delete window[cb]; s.remove(); }
         window[cb] = d => { cleanup(); resolve(d); };
-        s.src = `${url}${url.includes('?') ? '&' : '?'}callback=${cb}`;
-        s.onerror = () => { cleanup(); reject(new Error('JSONP load error')); };
+        s.src = url + (url.indexOf("?") >= 0 ? "&" : "?") + "callback=" + cb;
+        s.onerror = () => { cleanup(); reject(new Error("JSONP load error")); };
         document.body.appendChild(s);
       });
     }
 
     async function callApi(queryStr) {
-      const url = `${API_URL}?${queryStr}&_=${Date.now()}`;
+      const url = API_URL + "?" + queryStr + "&_=" + Date.now();
       const ctrl = new AbortController();
       const t = setTimeout(() => ctrl.abort(), 10000);
       try {
-        const res = await fetch(url, { cache: 'no-store', signal: ctrl.signal });
+        const res = await fetch(url, { cache: "no-store", signal: ctrl.signal });
         clearTimeout(t);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        if (!res.ok) throw new Error("HTTP " + res.status);
         const text = await res.text();
-        if (text.trim().startsWith('<')) throw new Error('Apps Script trả về HTML');
+        if (text.trim().charAt(0) === "<") throw new Error("Apps Script trả về HTML");
         return JSON.parse(text);
       } catch (_) {
         clearTimeout(t);
@@ -116,160 +133,204 @@
     }
 
     function computeGlobalKpi() {
-      const tonK = STATE.sheets.ton?.kpi || {};
-      const cbRows = STATE.sheets.canhbao?.rows || [];
-      const bcK = STATE.sheets.tonghop?.kpi || {};
+      const tonK = (STATE.sheets.ton && STATE.sheets.ton.kpi) || {};
+      const cbRows = (STATE.sheets.canhbao && STATE.sheets.canhbao.rows) || [];
+      const bcK = (STATE.sheets.tonghop && STATE.sheets.tonghop.kpi) || {};
       return {
         tonDon: tonK.totalOrders || 0,
         quaHan: tonK.overdueOrders || 0,
         giaoHomNay: tonK.dueToday || 0,
         canhBaoCount: cbRows.length,
         tongSpBc: bcK.totalQty || 0,
-        slaAvg: bcK.avgSla ?? 0,
+        slaAvg: bcK.avgSla != null ? bcK.avgSla : 0
       };
     }
 
-    async function loadData(refresh = false) {
-      const btn = document.getElementById('btnRefresh');
+    async function loadData(refresh) {
+      const btn = document.getElementById("btnRefresh");
       btn.disabled = true;
-      btn.textContent = 'Đang tải...';
-      document.getElementById('metaBuild').textContent = `${UI_VERSION} • đang tải từng sheet...`;
-      const qSuffix = refresh ? '&refresh=1' : '';
-      const keys = ['ton', 'canhbao', 'tonghop'];
+      btn.textContent = "Đang tải...";
+      document.getElementById("metaBuild").textContent = UI_VERSION + " • đang tải từng sheet...";
+      const qSuffix = refresh ? "&refresh=1" : "";
+      const keys = ["ton", "canhbao", "tonghop"];
 
       try {
-        const results = await Promise.allSettled(keys.map(k => callApi(`sheet=${k}${qSuffix}`)));
+        const results = await Promise.allSettled(keys.map(k => callApi("sheet=" + k + qSuffix)));
         let okCount = 0;
         const errors = [];
 
         results.forEach((r, idx) => {
           const k = keys[idx];
-          if (r.status === 'fulfilled' && r.value && r.value.ok !== false) {
+          if (r.status === "fulfilled" && r.value && r.value.ok !== false) {
             STATE.sheets[k] = r.value;
             if (r.value.meta) STATE.meta = r.value.meta;
             if (r.value.updatedAt) STATE.updatedAt = r.value.updatedAt;
             okCount++;
           } else {
-            errors.push(`${k}: ${r.reason?.message || r.value?.error || 'lỗi'}`);
+            const msg = (r.reason && r.reason.message) || (r.value && r.value.error) || "lỗi";
+            errors.push(k + ": " + msg);
           }
         });
 
-        renderMeta(STATE.meta || { version: 'v2.1', env: 'PROD' }, STATE.updatedAt, errors.join(' | '));
+        renderMeta(STATE.meta || { version: "v2.1", env: "PROD" }, STATE.updatedAt, errors.join(" | "));
         renderKpis(computeGlobalKpi());
         populateFilters();
         renderActiveTab();
 
         if (!okCount) {
-          document.getElementById('updatedAt').textContent = 'Lỗi tải dữ liệu — bấm Kiểm tra Deploy hoặc mở link /exec';
+          document.getElementById("updatedAt").textContent = "Lỗi tải dữ liệu — kiểm tra quyền Anyone trên Apps Script";
         }
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Làm mới dữ liệu';
+        btn.textContent = "Làm mới dữ liệu";
       }
     }
 
-    async function checkMeta(showAlert = false) {
+    async function checkMeta(showAlert) {
       try {
-        const json = await callApi('meta=1');
+        const json = await callApi("meta=1");
         STATE.meta = json.meta || STATE.meta;
-        renderMeta(STATE.meta || {}, STATE.updatedAt, '');
+        renderMeta(STATE.meta || {}, STATE.updatedAt, "");
         if (showAlert) alert(JSON.stringify({ ui: UI_VERSION, api: json.meta || json }, null, 2));
       } catch (err) {
-        if (showAlert) alert('Lỗi kiểm tra deploy: ' + err.message);
+        if (showAlert) alert("Lỗi kiểm tra deploy: " + err.message);
       }
     }
 
     function renderMeta(meta, updatedAt, errText) {
-      const timeStr = updatedAt ? new Date(updatedAt).toLocaleString('vi-VN') : '-';
-      document.getElementById('updatedAt').textContent = `Cập nhật: ${timeStr}`;
-      document.getElementById('metaBuild').textContent = errText
-        ? `${UI_VERSION} • API ${meta.version || '-'} • Lỗi: ${errText}`
-        : `${UI_VERSION} • API ${meta.version || '-'} • ${meta.env || '-'} • Script: ${(meta.scriptId || '').slice(0, 10) || '-'}`;
-      document.getElementById('metaSheet').textContent = `Deploy: ${DEPLOY_TAG.slice(0, 12)}... • Sheet: ${meta.spreadsheetName || '-'}`;
+      const timeStr = updatedAt ? new Date(updatedAt).toLocaleString("vi-VN") : "-";
+      document.getElementById("updatedAt").textContent = "Cập nhật: " + timeStr;
+      document.getElementById("metaBuild").textContent = errText
+        ? (UI_VERSION + " • API " + (meta.version || "-") + " • Lỗi: " + errText)
+        : (UI_VERSION + " • API " + (meta.version || "-") + " • " + (meta.env || "-") + " • Script: " + ((meta.scriptId || "").slice(0, 10) || "-"));
+      document.getElementById("metaSheet").textContent = "Deploy: " + DEPLOY_TAG.slice(0, 12) + "... • Sheet: " + (meta.spreadsheetName || "-");
     }
 
     function renderKpis(k) {
       const items = [
-        ['Tổng đơn tồn', fmt(k.tonDon), 'border-l-amber-400 text-slate-950'],
-        ['Đơn quá hạn', fmt(k.quaHan), 'border-l-red-600 text-red-700'],
-        ['Giao hôm nay', fmt(k.giaoHomNay), 'border-l-slate-900 text-slate-950'],
-        ['Dòng cảnh báo', fmt(k.canhBaoCount), 'border-l-amber-500 text-amber-800'],
-        ['Tổng SL SP (BC)', fmt(k.tongSpBc), 'border-l-emerald-600 text-emerald-700'],
-        ['SLA TB (BC)', (k.slaAvg ?? 0) + '%', 'border-l-slate-700 text-slate-900'],
+        ["Tổng đơn tồn", fmt(k.tonDon), "border-l-amber-400 text-slate-950"],
+        ["Đơn quá hạn", fmt(k.quaHan), "border-l-red-600 text-red-700"],
+        ["Giao hôm nay", fmt(k.giaoHomNay), "border-l-slate-900 text-slate-950"],
+        ["Dòng cảnh báo", fmt(k.canhBaoCount), "border-l-amber-500 text-amber-800"],
+        ["Tổng SL SP (BC)", fmt(k.tongSpBc), "border-l-emerald-600 text-emerald-700"],
+        ["SLA TB (BC)", (k.slaAvg != null ? k.slaAvg : 0) + "%", "border-l-slate-700 text-slate-900"]
       ];
-      document.getElementById('kpiGrid').innerHTML = items.map(([label, val, cls]) => `
-        <div class="bg-white border border-slate-200 border-l-4 ${cls.split(' ')[0]} rounded-xl p-3.5 shadow-sm">
-          <div class="text-[11px] font-medium text-slate-500">${label}</div>
-          <div class="text-xl font-black mt-1 ${cls.split(' ')[1]}">${val}</div>
-        </div>
-      `).join('');
+      document.getElementById("kpiGrid").innerHTML = items.map(it => {
+        const parts = it[2].split(" ");
+        return '<div class="bg-white border border-slate-200 border-l-4 ' + parts[0] + ' rounded-xl p-3.5 shadow-sm">' +
+          '<div class="text-[11px] font-medium text-slate-500">' + esc(it[0]) + '</div>' +
+          '<div class="text-xl font-black mt-1 ' + parts[1] + '">' + esc(it[1]) + '</div></div>';
+      }).join("");
     }
 
-    function getRowsByTab() { return STATE.sheets[STATE.tab]?.rows || []; }
+    function getRowsByTab() {
+      return (STATE.sheets[STATE.tab] && STATE.sheets[STATE.tab].rows) || [];
+    }
 
     function populateFilters() {
       const rows = getRowsByTab();
-      const customers = [...new Set(rows.map(r => r.customer).filter(Boolean))].sort();
-      const sources = [...new Set(rows.map(r => r.source).filter(Boolean))].sort();
-      const cSel = document.getElementById('fCustomer');
-      const sSel = document.getElementById('fSource');
+      const customers = Array.from(new Set(rows.map(r => r.customer).filter(Boolean))).sort();
+      const sources = Array.from(new Set(rows.map(r => r.source).filter(Boolean))).sort();
+      const cSel = document.getElementById("fCustomer");
+      const sSel = document.getElementById("fSource");
       const curC = cSel.value, curS = sSel.value;
-      cSel.innerHTML = '<option value="">Tất cả khách hàng</option>' + customers.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
-      sSel.innerHTML = '<option value="">Tất cả nguồn đơn</option>' + sources.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
-      cSel.value = customers.includes(curC) ? curC : '';
-      sSel.value = sources.includes(curS) ? curS : '';
+      cSel.innerHTML = '<option value="">Tất cả khách hàng</option>' + customers.map(c => '<option value="' + esc(c) + '">' + esc(c) + '</option>').join("");
+      sSel.innerHTML = '<option value="">Tất cả nguồn đơn</option>' + sources.map(s => '<option value="' + esc(s) + '">' + esc(s) + '</option>').join("");
+      cSel.value = customers.indexOf(curC) >= 0 ? curC : "";
+      sSel.value = sources.indexOf(curS) >= 0 ? curS : "";
     }
 
     function renderActiveTab() {
-      const q = document.getElementById('fSearch').value.trim().toLowerCase();
-      const cust = document.getElementById('fCustomer').value;
-      const src = document.getElementById('fSource').value;
-      const sev = document.getElementById('fSeverity').value;
-      const rows = getRowsByTab().filter(r => (!cust || r.customer === cust) && (!src || r.source === src) && (!sev || r.severity === sev) && (!q || JSON.stringify(r).toLowerCase().includes(q)));
+      const q = document.getElementById("fSearch").value.trim().toLowerCase();
+      const cust = document.getElementById("fCustomer").value;
+      const src = document.getElementById("fSource").value;
+      const sev = document.getElementById("fSeverity").value;
+      const rows = getRowsByTab().filter(r =>
+        (!cust || r.customer === cust) &&
+        (!src || r.source === src) &&
+        (!sev || r.severity === sev) &&
+        (!q || JSON.stringify(r).toLowerCase().indexOf(q) >= 0)
+      );
       STATE.filteredRows = rows;
-      document.getElementById('rowCount').textContent = `${fmt(rows.length)} dòng`;
+      document.getElementById("rowCount").textContent = fmt(rows.length) + " dòng";
       renderTable(rows);
       renderChart(rows);
     }
 
     function renderTable(rows) {
-      const thead = document.getElementById('tableHead');
-      const tbody = document.getElementById('tableBody');
-      if (STATE.tab === 'ton') {
-        thead.innerHTML = `<tr><th class="p-2.5">Khách</th><th class="p-2.5">Sản phẩm / Thiết kế</th><th class="p-2.5">SKU</th><th class="p-2.5">Ngày order</th><th class="p-2.5">Giao DK</th><th class="p-2.5 text-right">Đơn tồn</th><th class="p-2.5 text-right">SL SP</th><th class="p-2.5 text-right">Quá hạn</th><th class="p-2.5 text-right">Giao hôm nay</th><th class="p-2.5 text-right">Max QH</th><th class="p-2.5">Nguồn</th></tr>`;
-        tbody.innerHTML = rows.map(r => `<tr class="hover:bg-amber-50/60"><td class="p-2.5 font-semibold">${esc(r.customer)}</td><td class="p-2.5">${esc(r.product)}</td><td class="p-2.5 text-slate-500 font-mono text-xs">${esc(r.sku)}</td><td class="p-2.5 whitespace-nowrap">${esc(r.orderDate)}</td><td class="p-2.5 whitespace-nowrap">${esc(r.dueDate)}</td><td class="p-2.5 text-right">${fmt(r.pendingOrders)}</td><td class="p-2.5 text-right">${fmt(r.totalQty)}</td><td class="p-2.5 text-right ${r.overdueOrders > 0 ? 'text-red-600 font-bold' : ''}">${fmt(r.overdueOrders)}</td><td class="p-2.5 text-right ${r.dueToday > 0 ? 'text-amber-700 font-bold' : ''}">${fmt(r.dueToday)}</td><td class="p-2.5 text-right">${fmt(r.maxOverdueDays)}</td><td class="p-2.5">${esc(r.source)}</td></tr>`).join('');
-      } else if (STATE.tab === 'canhbao') {
-        thead.innerHTML = `<tr><th class="p-2.5">STT</th><th class="p-2.5">Nguồn</th><th class="p-2.5">Khách</th><th class="p-2.5">Mã đơn</th><th class="p-2.5">Mã SP</th><th class="p-2.5">Tên SP</th><th class="p-2.5 text-right">SL</th><th class="p-2.5">Hạn giao</th><th class="p-2.5">Trạng thái</th></tr>`;
-        tbody.innerHTML = rows.map(r => `<tr class="hover:bg-amber-50/60"><td class="p-2.5">${fmt(r.stt)}</td><td class="p-2.5">${esc(r.source)}</td><td class="p-2.5 font-semibold">${esc(r.customer)}</td><td class="p-2.5 font-mono text-xs">${esc(r.orderCode)}</td><td class="p-2.5 text-slate-500">${esc(r.sku)}</td><td class="p-2.5">${esc(r.product)}</td><td class="p-2.5 text-right">${fmt(r.qty)}</td><td class="p-2.5 whitespace-nowrap">${esc(r.dueDate)}</td><td class="p-2.5">${esc(r.status)}</td></tr>`).join('');
+      const thead = document.getElementById("tableHead");
+      const tbody = document.getElementById("tableBody");
+      if (STATE.tab === "ton") {
+        thead.innerHTML = '<tr><th class="p-2.5">Khách</th><th class="p-2.5">Sản phẩm / Thiết kế</th><th class="p-2.5">SKU</th><th class="p-2.5">Ngày order</th><th class="p-2.5">Giao DK</th><th class="p-2.5 text-right">Đơn tồn</th><th class="p-2.5 text-right">SL SP</th><th class="p-2.5 text-right">Quá hạn</th><th class="p-2.5 text-right">Giao hôm nay</th><th class="p-2.5 text-right">Max QH</th><th class="p-2.5">Nguồn</th></tr>';
+        tbody.innerHTML = rows.map(r =>
+          '<tr class="hover:bg-amber-50/60">' +
+          '<td class="p-2.5 font-semibold">' + esc(r.customer) + '</td>' +
+          '<td class="p-2.5">' + esc(r.product) + '</td>' +
+          '<td class="p-2.5 text-slate-500 font-mono text-xs">' + esc(r.sku) + '</td>' +
+          '<td class="p-2.5 whitespace-nowrap">' + esc(r.orderDate) + '</td>' +
+          '<td class="p-2.5 whitespace-nowrap">' + esc(r.dueDate) + '</td>' +
+          '<td class="p-2.5 text-right">' + fmt(r.pendingOrders) + '</td>' +
+          '<td class="p-2.5 text-right">' + fmt(r.totalQty) + '</td>' +
+          '<td class="p-2.5 text-right ' + (r.overdueOrders > 0 ? "text-red-600 font-bold" : "") + '">' + fmt(r.overdueOrders) + '</td>' +
+          '<td class="p-2.5 text-right ' + (r.dueToday > 0 ? "text-amber-700 font-bold" : "") + '">' + fmt(r.dueToday) + '</td>' +
+          '<td class="p-2.5 text-right">' + fmt(r.maxOverdueDays) + '</td>' +
+          '<td class="p-2.5">' + esc(r.source) + '</td></tr>'
+        ).join("");
+      } else if (STATE.tab === "canhbao") {
+        thead.innerHTML = '<tr><th class="p-2.5">STT</th><th class="p-2.5">Nguồn</th><th class="p-2.5">Khách</th><th class="p-2.5">Mã đơn</th><th class="p-2.5">Mã SP</th><th class="p-2.5">Tên SP</th><th class="p-2.5 text-right">SL</th><th class="p-2.5">Hạn giao</th><th class="p-2.5">Trạng thái</th></tr>';
+        tbody.innerHTML = rows.map(r =>
+          '<tr class="hover:bg-amber-50/60">' +
+          '<td class="p-2.5">' + fmt(r.stt) + '</td>' +
+          '<td class="p-2.5">' + esc(r.source) + '</td>' +
+          '<td class="p-2.5 font-semibold">' + esc(r.customer) + '</td>' +
+          '<td class="p-2.5 font-mono text-xs">' + esc(r.orderCode) + '</td>' +
+          '<td class="p-2.5 text-slate-500">' + esc(r.sku) + '</td>' +
+          '<td class="p-2.5">' + esc(r.product) + '</td>' +
+          '<td class="p-2.5 text-right">' + fmt(r.qty) + '</td>' +
+          '<td class="p-2.5 whitespace-nowrap">' + esc(r.dueDate) + '</td>' +
+          '<td class="p-2.5">' + esc(r.status) + '</td></tr>'
+        ).join("");
       } else {
-        thead.innerHTML = `<tr><th class="p-2.5">STT</th><th class="p-2.5">Dòng SP / Thiết kế</th><th class="p-2.5">Khách</th><th class="p-2.5">Nguồn</th><th class="p-2.5 text-right">Tổng đơn</th><th class="p-2.5 text-right">Tổng SL</th><th class="p-2.5 text-right">Tỷ trọng</th><th class="p-2.5 text-right">Chờ giao</th><th class="p-2.5 text-right">SLA</th><th class="p-2.5 text-right">Xu hướng</th></tr>`;
-        tbody.innerHTML = rows.map(r => `<tr class="hover:bg-amber-50/60"><td class="p-2.5">${fmt(r.stt)}</td><td class="p-2.5 font-semibold">${esc(r.productLine)}</td><td class="p-2.5">${esc(r.customer)}</td><td class="p-2.5">${esc(r.source)}</td><td class="p-2.5 text-right">${fmt(r.totalOrders)}</td><td class="p-2.5 text-right">${fmt(r.totalQty)}</td><td class="p-2.5 text-right">${r.sharePct}%</td><td class="p-2.5 text-right">${fmt(r.pendingQty)}</td><td class="p-2.5 text-right">${r.slaPct}%</td><td class="p-2.5 text-right">${esc(r.trendRaw)}</td></tr>`).join('');
+        thead.innerHTML = '<tr><th class="p-2.5">STT</th><th class="p-2.5">Dòng SP / Thiết kế</th><th class="p-2.5">Khách</th><th class="p-2.5">Nguồn</th><th class="p-2.5 text-right">Tổng đơn</th><th class="p-2.5 text-right">Tổng SL</th><th class="p-2.5 text-right">Tỷ trọng</th><th class="p-2.5 text-right">Chờ giao</th><th class="p-2.5 text-right">SLA</th><th class="p-2.5 text-right">Xu hướng</th></tr>';
+        tbody.innerHTML = rows.map(r =>
+          '<tr class="hover:bg-amber-50/60">' +
+          '<td class="p-2.5">' + fmt(r.stt) + '</td>' +
+          '<td class="p-2.5 font-semibold">' + esc(r.productLine) + '</td>' +
+          '<td class="p-2.5">' + esc(r.customer) + '</td>' +
+          '<td class="p-2.5">' + esc(r.source) + '</td>' +
+          '<td class="p-2.5 text-right">' + fmt(r.totalOrders) + '</td>' +
+          '<td class="p-2.5 text-right">' + fmt(r.totalQty) + '</td>' +
+          '<td class="p-2.5 text-right">' + r.sharePct + '%</td>' +
+          '<td class="p-2.5 text-right">' + fmt(r.pendingQty) + '</td>' +
+          '<td class="p-2.5 text-right">' + r.slaPct + '%</td>' +
+          '<td class="p-2.5 text-right">' + esc(r.trendRaw) + '</td></tr>'
+        ).join("");
       }
     }
 
     function renderChart(rows) {
-      const ctx = document.getElementById('mainChart').getContext('2d');
+      const ctx = document.getElementById("mainChart").getContext("2d");
       if (STATE.chart) STATE.chart.destroy();
-      let labels = [], values = [], title = '';
-      if (STATE.tab === 'ton') {
-        title = 'Top 10 khách hàng theo Đơn quá hạn (02A_TỒN ĐƠN)';
-        const map = {}; rows.forEach(r => map[r.customer] = (map[r.customer] || 0) + r.overdueOrders);
+      let labels = [], values = [], title = "";
+      if (STATE.tab === "ton") {
+        title = "Top 10 khách hàng theo Đơn quá hạn (02A_TỒN ĐƠN)";
+        const map = {}; rows.forEach(r => { map[r.customer] = (map[r.customer] || 0) + r.overdueOrders; });
         const top = Object.entries(map).sort((a, b) => b[1] - a[1]).slice(0, 10);
         labels = top.map(x => x[0]); values = top.map(x => x[1]);
-      } else if (STATE.tab === 'canhbao') {
-        title = 'Phân bố SL theo Trạng thái (01_CẢNH BÁO ĐƠN HÀNG)';
-        const map = {}; rows.forEach(r => map[r.status || 'Khác'] = (map[r.status || 'Khác'] || 0) + r.qty);
+      } else if (STATE.tab === "canhbao") {
+        title = "Phân bố SL theo Trạng thái (01_CẢNH BÁO ĐƠN HÀNG)";
+        const map = {}; rows.forEach(r => { const k = r.status || "Khác"; map[k] = (map[k] || 0) + r.qty; });
         const top = Object.entries(map).sort((a, b) => b[1] - a[1]).slice(0, 8);
         labels = top.map(x => x[0]); values = top.map(x => x[1]);
       } else {
-        title = 'Top 10 Dòng SP theo Tổng SL SP (02_BC Tổng hợp)';
-        const top = [...rows].sort((a, b) => b.totalQty - a.totalQty).slice(0, 10);
-        labels = top.map(x => `${x.customer}: ${x.productLine}`.slice(0, 32)); values = top.map(x => x.totalQty);
+        title = "Top 10 Dòng SP theo Tổng SL SP (02_BC Tổng hợp)";
+        const top = rows.slice().sort((a, b) => b.totalQty - a.totalQty).slice(0, 10);
+        labels = top.map(x => (x.customer + ": " + x.productLine).slice(0, 32)); values = top.map(x => x.totalQty);
       }
-      document.getElementById('chartTitle').textContent = title;
+      document.getElementById("chartTitle").textContent = title;
       STATE.chart = new Chart(ctx, {
-        type: 'bar',
-        data: { labels, datasets: [{ data: values, backgroundColor: values.map((_, i) => i % 2 === 0 ? '#f59e0b' : '#0f172a'), borderRadius: 6 }] },
+        type: "bar",
+        data: { labels: labels, datasets: [{ data: values, backgroundColor: values.map((_, i) => i % 2 === 0 ? "#f59e0b" : "#0f172a"), borderRadius: 6 }] },
         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
       });
     }
@@ -278,29 +339,34 @@
       const rows = STATE.filteredRows || [];
       if (!rows.length) return;
       const keys = Object.keys(rows[0]);
-      const csv = [keys.join(','), ...rows.map(r => keys.map(k => `"${String(r[k] ?? '').replace(/"/g, '""')}"`).join(','))].join('\n');
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' }));
-      a.download = `nth_${STATE.tab}_${new Date().toISOString().slice(0,10)}.csv`;
+      const lines = [keys.join(",")];
+      rows.forEach(r => {
+        lines.push(keys.map(k => '"' + String(r[k] == null ? "" : r[k]).replace(/"/g, '""') + '"').join(","));
+      });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob(["\ufeff" + lines.join("\n")], { type: "text/csv;charset=utf-8;" }));
+      a.download = "nth_" + STATE.tab + "_" + new Date().toISOString().slice(0, 10) + ".csv";
       a.click();
     }
 
-    function esc(s) { return String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&', '<': '<', '>': '>', '"': '"', "'": ''' }[m])); }
-
-    document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => {
+    document.querySelectorAll(".tab-btn").forEach(btn => btn.addEventListener("click", () => {
       STATE.tab = btn.dataset.tab;
-      document.querySelectorAll('.tab-btn').forEach(b => b.className = b === btn ? 'tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-slate-950 text-amber-400 border-b-2 border-amber-400' : 'tab-btn px-4 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-amber-50');
+      document.querySelectorAll(".tab-btn").forEach(b => {
+        b.className = b === btn
+          ? "tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-slate-950 text-amber-400 border-b-2 border-amber-400"
+          : "tab-btn px-4 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-amber-50";
+      });
       populateFilters();
       renderActiveTab();
     }));
 
-    ['fSearch', 'fCustomer', 'fSource', 'fSeverity'].forEach(id => {
-      document.getElementById(id).addEventListener('input', renderActiveTab);
-      document.getElementById(id).addEventListener('change', renderActiveTab);
+    ["fSearch", "fCustomer", "fSource", "fSeverity"].forEach(id => {
+      document.getElementById(id).addEventListener("input", renderActiveTab);
+      document.getElementById(id).addEventListener("change", renderActiveTab);
     });
-    document.getElementById('btnMeta').addEventListener('click', () => checkMeta(true));
-    document.getElementById('btnRefresh').addEventListener('click', () => loadData(true));
-    document.getElementById('btnExport').addEventListener('click', exportCsv);
+    document.getElementById("btnMeta").addEventListener("click", () => checkMeta(true));
+    document.getElementById("btnRefresh").addEventListener("click", () => loadData(true));
+    document.getElementById("btnExport").addEventListener("click", exportCsv);
     loadData(false);
   </script>
 </body>
