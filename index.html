@@ -16,61 +16,61 @@
     ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased text-sm">
+<body class="bg-slate-50 text-slate-800 antialiased text-sm overflow-x-hidden">
 
   <!-- Sticky Top Navbar -->
   <header class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur border-b border-slate-800 text-white shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap justify-between items-center gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-lg bg-sky-500/20 border border-sky-400/30 flex items-center justify-center text-lg">📊</div>
-        <div>
-          <h1 class="text-sm sm:text-base font-bold tracking-tight text-white">BÁO CÁO ĐIỀU HÀNH SẢN XUẤT & ĐƠN HÀNG</h1>
-          <p id="scopeHint" class="text-[11px] text-slate-300 mt-0.5">Đang khởi tạo dữ liệu nhanh...</p>
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3 flex flex-col lg:flex-row lg:justify-between lg:items-center gap-2.5 sm:gap-3">
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <div class="w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-lg bg-sky-500/20 border border-sky-400/30 flex items-center justify-center text-base sm:text-lg">📊</div>
+        <div class="min-w-0">
+          <h1 class="text-xs sm:text-base font-bold tracking-tight text-white leading-snug">BÁO CÁO ĐIỀU HÀNH SẢN XUẤT & ĐƠN HÀNG</h1>
+          <p id="scopeHint" class="text-[11px] text-slate-300 mt-0.5 truncate">Đang khởi tạo dữ liệu nhanh...</p>
         </div>
       </div>
-      <div class="flex flex-wrap items-center gap-2">
-        <span id="syncTime" class="text-xs bg-slate-800 border border-slate-700 text-slate-200 px-3 py-1.5 rounded-lg font-medium">⏳ Đang tải 7 ngày...</span>
-        <button onclick="startProgressiveLoad(true)" class="text-xs bg-sky-600 hover:bg-sky-500 text-white font-semibold px-3.5 py-1.5 rounded-lg shadow-sm transition cursor-pointer">↻ Làm mới</button>
-        <button onclick="loadSpecific('all')" class="text-xs bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium px-3.5 py-1.5 rounded-lg transition cursor-pointer">Tải cả năm</button>
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 w-full lg:w-auto">
+        <span id="syncTime" class="text-[11px] sm:text-xs bg-slate-800 border border-slate-700 text-slate-200 px-2.5 sm:px-3 py-1.5 rounded-lg font-medium">⏳ Đang tải 7 ngày...</span>
+        <button onclick="startProgressiveLoad(true)" class="text-[11px] sm:text-xs bg-sky-600 hover:bg-sky-500 active:bg-sky-700 text-white font-semibold px-3 sm:px-3.5 py-1.5 rounded-lg shadow-sm transition cursor-pointer">↻ Làm mới</button>
+        <button onclick="loadSpecific('all')" class="text-[11px] sm:text-xs bg-slate-800 hover:bg-slate-700 active:bg-slate-600 border border-slate-700 text-slate-200 font-medium px-3 sm:px-3.5 py-1.5 rounded-lg transition cursor-pointer">Tải cả năm</button>
       </div>
     </div>
   </header>
 
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-6">
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-5 space-y-5 sm:space-y-6">
 
     <!-- PHẦN 1: TÌNH HÌNH HÔM NAY & TỒN ĐƠN HÔM NAY (CỐ ĐỊNH) -->
-    <section class="space-y-3.5">
+    <section class="space-y-3 sm:space-y-3.5">
       <div class="flex items-center justify-between">
-        <h2 class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-2">
-          <span class="w-2 h-2 rounded-full bg-sky-500"></span>
-          Tình hình hôm nay & Tình trạng tồn đơn (<span id="todayLabel" class="text-sky-700"></span>)
+        <h2 class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-2 leading-snug">
+          <span class="w-2 h-2 shrink-0 rounded-full bg-sky-500"></span>
+          <span>Tình hình hôm nay & Tình trạng tồn đơn (<span id="todayLabel" class="text-sky-700"></span>)</span>
         </h2>
       </div>
 
-      <div id="todayCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
+      <div id="todayCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5"></div>
 
       <div class="bg-white rounded-xl shadow-xs border border-slate-200/80 overflow-hidden">
-        <div class="px-4 py-3 bg-slate-50/70 border-b border-slate-200/80 flex flex-wrap justify-between items-center gap-2">
+        <div class="px-3 sm:px-4 py-2.5 sm:py-3 bg-slate-50/70 border-b border-slate-200/80 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-1.5">
           <h3 class="font-bold text-slate-700 text-xs uppercase tracking-wide">📋 Chi tiết đơn mới & tồn đơn hôm nay theo Khách hàng</h3>
-          <span class="text-[11px] font-medium text-slate-500 bg-white px-2.5 py-0.5 rounded-md border border-slate-200">Sắp xếp theo tồn quá hạn giảm dần</span>
+          <span class="text-[11px] font-medium text-slate-500 bg-white px-2.5 py-0.5 rounded-md border border-slate-200 self-start sm:self-auto">Sắp xếp theo tồn quá hạn giảm dần</span>
         </div>
         <div class="overflow-x-auto max-h-80">
           <table class="w-full text-xs text-left whitespace-nowrap">
             <thead class="bg-slate-800 text-slate-100 uppercase text-[11px] tracking-wider sticky top-0 z-10">
               <tr>
-                <th class="px-3 py-2.5 font-semibold">Khách hàng</th>
-                <th class="px-3 py-2.5 font-semibold">Nguồn</th>
-                <th class="px-3 py-2.5 font-semibold text-right">Đơn mới</th>
-                <th class="px-3 py-2.5 font-semibold text-right">SP mới</th>
-                <th class="px-3 py-2.5 font-semibold text-right">Hẹn giao</th>
-                <th class="px-3 py-2.5 font-semibold text-right">SP hẹn</th>
-                <th class="px-3 py-2.5 font-semibold text-right">Đã xuất</th>
-                <th class="px-3 py-2.5 font-semibold text-right">SP xuất</th>
-                <th class="px-3 py-2.5 font-semibold text-right">Chờ xuất</th>
-                <th class="px-3 py-2.5 font-semibold text-right">SP tồn</th>
-                <th class="px-3 py-2.5 font-semibold text-right">Quá hạn</th>
-                <th class="px-3 py-2.5 font-semibold text-right">SP QH</th>
-                <th class="px-3 py-2.5 font-semibold">Cảnh báo vận hành</th>
+                <th class="px-2.5 sm:px-3 py-2.5 font-semibold">Khách hàng</th>
+                <th class="px-2.5 sm:px-3 py-2.5 font-semibold">Nguồn</th>
+                <th class="px-2.5 sm:px-3 py-2.5 font-semibold text-right">Đơn mới</th>
+                <th class="px-2.5 sm:px-3 py-2.5 font-semibold text-right">SP mới</th>
+                <th class="px-2.5 sm:px-3 py-2.5 font-semibold text-right">Hẹn giao</th>
+                <th class="px-2.5 sm:px-3 py-2.5 font-semibold text-right">SP hẹn</th>
+                <th class="px-2.5 sm:px-3 py-2.5 font-semibold text-right">Đã xuất</th>
+                <th class="px-2.5 sm:px-3 py-2.5 font-semibold text-right">SP xuất</th>
+                <th class="px-2.5 sm:px-3 py-2.5 font-semibold text-right">Chờ xuất</th>
+                <th class="px-2.5 sm:px-3 py-2.5 font-semibold text-right">SP tồn</th>
+                <th class="px-2.5 sm:px-3 py-2.5 font-semibold text-right">Quá hạn</th>
+                <th class="px-2.5 sm:px-3 py-2.5 font-semibold text-right">SP QH</th>
+                <th class="px-2.5 sm:px-3 py-2.5 font-semibold">Cảnh báo vận hành</th>
               </tr>
             </thead>
             <tbody id="todayCustomerRows" class="divide-y divide-slate-100"></tbody>
@@ -80,26 +80,26 @@
     </section>
 
     <!-- PHẦN 2: BỘ LỌC CHUNG & KỲ NHANH -->
-    <section class="bg-white p-4 rounded-xl shadow-xs border border-slate-200/80 space-y-3.5">
-      <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
+    <section class="bg-white p-3.5 sm:p-4 rounded-xl shadow-xs border border-slate-200/80 space-y-3 sm:space-y-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5 sm:gap-3 pb-3 border-b border-slate-100">
         <span class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-2">
           <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
           Bộ lọc phân tích theo kỳ
         </span>
-        <div class="inline-flex flex-wrap gap-1 bg-slate-100 p-1 rounded-lg" id="quickButtons">
-          <button data-range="today" class="qbtn px-3 py-1 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 transition">Hôm nay</button>
-          <button data-range="yesterday" class="qbtn px-3 py-1 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 transition">Hôm qua</button>
-          <button data-range="3d" class="qbtn px-3 py-1 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 transition">3 ngày</button>
-          <button data-range="7d" class="qbtn px-3 py-1 rounded-md text-xs font-semibold bg-slate-900 text-white shadow-xs transition">7 ngày</button>
-          <button data-range="30d" class="qbtn px-3 py-1 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 transition">30 ngày</button>
-          <button data-range="all" class="qbtn px-3 py-1 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 transition">Tất cả đã tải</button>
+        <div class="grid grid-cols-3 sm:inline-flex sm:flex-wrap gap-1 bg-slate-100 p-1 rounded-lg w-full lg:w-auto" id="quickButtons">
+          <button data-range="today" class="qbtn px-2 sm:px-3 py-1.5 sm:py-1 rounded-md text-xs font-medium text-center text-slate-600 hover:text-slate-900 transition">Hôm nay</button>
+          <button data-range="yesterday" class="qbtn px-2 sm:px-3 py-1.5 sm:py-1 rounded-md text-xs font-medium text-center text-slate-600 hover:text-slate-900 transition">Hôm qua</button>
+          <button data-range="3d" class="qbtn px-2 sm:px-3 py-1.5 sm:py-1 rounded-md text-xs font-medium text-center text-slate-600 hover:text-slate-900 transition">3 ngày</button>
+          <button data-range="7d" class="qbtn px-2 sm:px-3 py-1.5 sm:py-1 rounded-md text-xs font-semibold text-center bg-slate-900 text-white shadow-xs transition">7 ngày</button>
+          <button data-range="30d" class="qbtn px-2 sm:px-3 py-1.5 sm:py-1 rounded-md text-xs font-medium text-center text-slate-600 hover:text-slate-900 transition">30 ngày</button>
+          <button data-range="all" class="qbtn px-2 sm:px-3 py-1.5 sm:py-1 rounded-md text-xs font-medium text-center text-slate-600 hover:text-slate-900 transition">Tất cả đã tải</button>
         </div>
       </div>
 
-      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-7 gap-3">
-        <div>
+      <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-2.5 sm:gap-3">
+        <div class="col-span-2 md:col-span-1">
           <label class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wide mb-1">Loại ngày</label>
-          <select id="dateType" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500">
+          <select id="dateType" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 md:py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500">
             <option value="order_date">Ngày Order</option>
             <option value="due_date">Ngày Hẹn Giao</option>
             <option value="delivery_date">Ngày Giao Thực Tế</option>
@@ -107,23 +107,23 @@
         </div>
         <div>
           <label class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wide mb-1">Từ ngày</label>
-          <input id="fromDate" type="date" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500">
+          <input id="fromDate" type="date" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-2 md:py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500">
         </div>
         <div>
           <label class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wide mb-1">Đến ngày</label>
-          <input id="toDate" type="date" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500">
+          <input id="toDate" type="date" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-2 md:py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500">
         </div>
         <div>
           <label class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wide mb-1">Nguồn đơn</label>
-          <select id="fSource" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500"><option value="">TẤT CẢ</option></select>
+          <select id="fSource" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 md:py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500"><option value="">TẤT CẢ</option></select>
         </div>
         <div>
           <label class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wide mb-1">Khách hàng</label>
-          <select id="fCustomer" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500"><option value="">TẤT CẢ</option></select>
+          <select id="fCustomer" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 md:py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500"><option value="">TẤT CẢ</option></select>
         </div>
-        <div>
+        <div class="col-span-2 sm:col-span-1">
           <label class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wide mb-1">Trạng thái SLA</label>
-          <select id="fSla" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500">
+          <select id="fSla" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 md:py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500">
             <option value="">TẤT CẢ</option>
             <option value="OVERDUE">Quá hạn</option>
             <option value="IN_PROGRESS">Chưa giao (Trong hạn)</option>
@@ -131,36 +131,36 @@
             <option value="DELIVERED_LATE">Đã giao trễ</option>
           </select>
         </div>
-        <div>
+        <div class="col-span-2 sm:col-span-1 md:col-span-2 lg:col-span-1">
           <label class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wide mb-1">Tìm nhanh</label>
-          <input id="fSearch" type="text" placeholder="Mã đơn, SKU, SP..." class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500">
+          <input id="fSearch" type="text" placeholder="Mã đơn, SKU, SP..." class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 md:py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500">
         </div>
       </div>
 
-      <div id="filterSummary" class="text-xs text-slate-600 bg-slate-50 px-3 py-2 rounded-lg border border-slate-200/70"></div>
+      <div id="filterSummary" class="text-[11px] sm:text-xs text-slate-600 bg-slate-50 px-3 py-2 rounded-lg border border-slate-200/70 leading-relaxed"></div>
     </section>
 
     <!-- KPI Kỳ lọc -->
-    <div id="kpiGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3"></div>
+    <div id="kpiGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2.5 sm:gap-3"></div>
 
     <!-- PHẦN 3: TOP 10 KHÁCH HÀNG & TOP 10 SKU -->
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
       <div class="bg-white rounded-xl shadow-xs border border-slate-200/80 overflow-hidden">
-        <div class="px-4 py-3 bg-slate-50/70 border-b border-slate-200/80">
+        <div class="px-3 sm:px-4 py-2.5 sm:py-3 bg-slate-50/70 border-b border-slate-200/80">
           <h3 class="font-bold text-slate-700 text-xs uppercase tracking-wide">🏆 Top 10 Khách hàng theo Sản lượng (Kỳ lọc)</h3>
         </div>
         <div class="overflow-x-auto">
-          <table class="w-full text-xs text-left">
+          <table class="w-full text-xs text-left whitespace-nowrap">
             <thead class="bg-slate-800 text-slate-100 uppercase text-[11px] tracking-wider">
               <tr>
-                <th class="px-3 py-2.5 font-semibold">#</th>
-                <th class="px-3 py-2.5 font-semibold">Khách hàng</th>
-                <th class="px-3 py-2.5 font-semibold text-right">Số đơn</th>
-                <th class="px-3 py-2.5 font-semibold text-right">Số SP</th>
-                <th class="px-3 py-2.5 font-semibold text-right">Tỷ trọng</th>
-                <th class="px-3 py-2.5 font-semibold text-right">Trễ / QH</th>
-                <th class="px-3 py-2.5 font-semibold text-right">SLA %</th>
-                <th class="px-3 py-2.5 font-semibold text-right">Lỗi QC</th>
+                <th class="px-2.5 sm:px-3 py-2.5 font-semibold">#</th>
+                <th class="px-2.5 sm:px-3 py-2.5 font-semibold">Khách hàng</th>
+                <th class="px-2.5 sm:px-3 py-2.5 font-semibold text-right">Số đơn</th>
+                <th class="px-2.5 sm:px-3 py-2.5 font-semibold text-right">Số SP</th>
+                <th class="px-2.5 sm:px-3 py-2.5 font-semibold text-right">Tỷ trọng</th>
+                <th class="px-2.5 sm:px-3 py-2.5 font-semibold text-right">Trễ / QH</th>
+                <th class="px-2.5 sm:px-3 py-2.5 font-semibold text-right">SLA %</th>
+                <th class="px-2.5 sm:px-3 py-2.5 font-semibold text-right">Lỗi QC</th>
               </tr>
             </thead>
             <tbody id="topCustomerRows" class="divide-y divide-slate-100"></tbody>
@@ -169,20 +169,20 @@
       </div>
 
       <div class="bg-white rounded-xl shadow-xs border border-slate-200/80 overflow-hidden">
-        <div class="px-4 py-3 bg-slate-50/70 border-b border-slate-200/80">
+        <div class="px-3 sm:px-4 py-2.5 sm:py-3 bg-slate-50/70 border-b border-slate-200/80">
           <h3 class="font-bold text-slate-700 text-xs uppercase tracking-wide">⚠️ Top 10 Dòng sản phẩm / SKU & Điểm nghẽn (Kỳ lọc)</h3>
         </div>
         <div class="overflow-x-auto">
-          <table class="w-full text-xs text-left">
+          <table class="w-full text-xs text-left whitespace-nowrap">
             <thead class="bg-slate-800 text-slate-100 uppercase text-[11px] tracking-wider">
               <tr>
-                <th class="px-3 py-2.5 font-semibold">#</th>
-                <th class="px-3 py-2.5 font-semibold">Dòng SP / SKU</th>
-                <th class="px-3 py-2.5 font-semibold">Khách chính</th>
-                <th class="px-3 py-2.5 font-semibold text-right">Số đơn</th>
-                <th class="px-3 py-2.5 font-semibold text-right">Tổng SP</th>
-                <th class="px-3 py-2.5 font-semibold text-right">Trễ / QH</th>
-                <th class="px-3 py-2.5 font-semibold">Mức độ</th>
+                <th class="px-2.5 sm:px-3 py-2.5 font-semibold">#</th>
+                <th class="px-2.5 sm:px-3 py-2.5 font-semibold">Dòng SP / SKU</th>
+                <th class="px-2.5 sm:px-3 py-2.5 font-semibold">Khách chính</th>
+                <th class="px-2.5 sm:px-3 py-2.5 font-semibold text-right">Số đơn</th>
+                <th class="px-2.5 sm:px-3 py-2.5 font-semibold text-right">Tổng SP</th>
+                <th class="px-2.5 sm:px-3 py-2.5 font-semibold text-right">Trễ / QH</th>
+                <th class="px-2.5 sm:px-3 py-2.5 font-semibold">Mức độ</th>
               </tr>
             </thead>
             <tbody id="topProductRows" class="divide-y divide-slate-100"></tbody>
@@ -193,24 +193,24 @@
 
     <!-- PHẦN 4: DANH SÁCH ĐƠN TỒN / QUÁ HẠN ƯU TIÊN -->
     <div class="bg-white rounded-xl shadow-xs border border-slate-200/80 overflow-hidden">
-      <div class="px-4 py-3 bg-rose-50/50 border-b border-rose-100 flex flex-wrap justify-between items-center gap-2">
+      <div class="px-3 sm:px-4 py-2.5 sm:py-3 bg-rose-50/50 border-b border-rose-100 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-1.5">
         <h3 class="font-bold text-rose-700 text-xs uppercase tracking-wide">🚨 Danh sách đơn hàng tồn / quá hạn cần ưu tiên (Tối đa 50 dòng)</h3>
-        <span id="orderCountLabel" class="text-xs font-medium text-slate-600 bg-white px-2.5 py-0.5 rounded-md border border-slate-200"></span>
+        <span id="orderCountLabel" class="text-[11px] sm:text-xs font-medium text-slate-600 bg-white px-2.5 py-0.5 rounded-md border border-slate-200 self-start sm:self-auto"></span>
       </div>
       <div class="overflow-x-auto">
-        <table class="w-full text-xs text-left">
+        <table class="w-full text-xs text-left whitespace-nowrap">
           <thead class="bg-slate-800 text-slate-100 uppercase text-[11px] tracking-wider">
             <tr>
-              <th class="px-3 py-2.5 font-semibold">Nguồn</th>
-              <th class="px-3 py-2.5 font-semibold">Khách hàng</th>
-              <th class="px-3 py-2.5 font-semibold">Mã đơn</th>
-              <th class="px-3 py-2.5 font-semibold">SKU</th>
-              <th class="px-3 py-2.5 font-semibold">Tên sản phẩm</th>
-              <th class="px-3 py-2.5 font-semibold text-right">SL</th>
-              <th class="px-3 py-2.5 font-semibold">Ngày Order</th>
-              <th class="px-3 py-2.5 font-semibold">Hạn giao</th>
-              <th class="px-3 py-2.5 font-semibold">Trạng thái SLA</th>
-              <th class="px-3 py-2.5 font-semibold">BOM</th>
+              <th class="px-2.5 sm:px-3 py-2.5 font-semibold">Nguồn</th>
+              <th class="px-2.5 sm:px-3 py-2.5 font-semibold">Khách hàng</th>
+              <th class="px-2.5 sm:px-3 py-2.5 font-semibold">Mã đơn</th>
+              <th class="px-2.5 sm:px-3 py-2.5 font-semibold">SKU</th>
+              <th class="px-2.5 sm:px-3 py-2.5 font-semibold">Tên sản phẩm</th>
+              <th class="px-2.5 sm:px-3 py-2.5 font-semibold text-right">SL</th>
+              <th class="px-2.5 sm:px-3 py-2.5 font-semibold">Ngày Order</th>
+              <th class="px-2.5 sm:px-3 py-2.5 font-semibold">Hạn giao</th>
+              <th class="px-2.5 sm:px-3 py-2.5 font-semibold">Trạng thái SLA</th>
+              <th class="px-2.5 sm:px-3 py-2.5 font-semibold">BOM</th>
             </tr>
           </thead>
           <tbody id="orderRows" class="divide-y divide-slate-100"></tbody>
@@ -338,8 +338,8 @@
       document.querySelectorAll(".qbtn").forEach(btn => {
         const active = btn.dataset.range === type;
         btn.className = active
-          ? "qbtn px-3 py-1 rounded-md text-xs font-semibold bg-slate-900 text-white shadow-xs transition"
-          : "qbtn px-3 py-1 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 transition";
+          ? "qbtn px-2 sm:px-3 py-1.5 sm:py-1 rounded-md text-xs font-semibold text-center bg-slate-900 text-white shadow-xs transition"
+          : "qbtn px-2 sm:px-3 py-1.5 sm:py-1 rounded-md text-xs font-medium text-center text-slate-600 hover:text-slate-900 transition";
       });
       renderFiltered();
     }
@@ -367,10 +367,10 @@
         ["⏳ Tồn chưa giao (Hệ thống)", `${fmtNum(backlogAll.length)} đơn`, `${fmtNum(sumQty(backlogAll))} SP • ${splitSrc(backlogAll)}`, "border-amber-200/80 border-t-4 border-t-amber-500 bg-amber-50/30", "text-amber-700"],
         ["🚨 Tồn quá hạn cần xử lý", `${fmtNum(overdueAll.length)} đơn`, `${fmtNum(sumQty(overdueAll))} SP • ${splitSrc(overdueAll)}`, "border-rose-200/80 border-t-4 border-t-rose-500 bg-rose-50/40", "text-rose-700"]
       ].map(([title, main, sub, cls, txt]) => `
-        <div class="p-4 rounded-xl border shadow-xs ${cls}">
+        <div class="p-3 sm:p-4 rounded-xl border shadow-xs ${cls}">
           <div class="text-xs font-semibold text-slate-500">${title}</div>
-          <div class="text-2xl font-extrabold tracking-tight mt-1.5 ${txt}">${main}</div>
-          <div class="text-[11px] text-slate-500 mt-1.5 leading-relaxed">${sub}</div>
+          <div class="text-xl sm:text-2xl font-extrabold tracking-tight mt-1 sm:mt-1.5 ${txt}">${main}</div>
+          <div class="text-[11px] text-slate-500 mt-1 sm:mt-1.5 leading-relaxed">${sub}</div>
         </div>
       `).join("");
 
@@ -407,19 +407,19 @@
       const list = [...map.values()].sort((a, b) => b.overdueCnt - a.overdueCnt || b.pendingCnt - a.pendingCnt);
       document.getElementById("todayCustomerRows").innerHTML = list.length ? list.map(r => `
         <tr class="hover:bg-sky-50/40 transition-colors">
-          <td class="px-3 py-2.5 font-semibold text-slate-800">${esc(r.customer)}</td>
-          <td class="px-3 py-2.5"><span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 font-medium">${esc(r.source)}</span></td>
-          <td class="px-3 py-2.5 text-right">${fmtNum(r.newCnt)}</td>
-          <td class="px-3 py-2.5 text-right text-sky-700 font-medium">${fmtNum(r.newQty)}</td>
-          <td class="px-3 py-2.5 text-right">${fmtNum(r.dueCnt)}</td>
-          <td class="px-3 py-2.5 text-right text-indigo-700 font-medium">${fmtNum(r.dueQty)}</td>
-          <td class="px-3 py-2.5 text-right text-emerald-700 font-medium">${fmtNum(r.shippedCnt)}</td>
-          <td class="px-3 py-2.5 text-right text-emerald-700 font-semibold">${fmtNum(r.shippedQty)}</td>
-          <td class="px-3 py-2.5 text-right font-semibold text-amber-700">${fmtNum(r.pendingCnt)}</td>
-          <td class="px-3 py-2.5 text-right font-bold text-amber-700">${fmtNum(r.pendingQty)}</td>
-          <td class="px-3 py-2.5 text-right font-bold ${r.overdueCnt > 0 ? "text-rose-600" : "text-slate-400"}">${fmtNum(r.overdueCnt)}</td>
-          <td class="px-3 py-2.5 text-right font-bold ${r.overdueQty > 0 ? "text-rose-600" : "text-slate-400"}">${fmtNum(r.overdueQty)}</td>
-          <td class="px-3 py-2.5">${r.overdueCnt > 0 ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 font-semibold text-[11px]">🚨 Tồn ${r.overdueCnt} đơn (${fmtNum(r.overdueQty)} SP) QH</span>` : `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold text-[11px]">🟢 Bình thường</span>`}</td>
+          <td class="px-2.5 sm:px-3 py-2.5 font-semibold text-slate-800">${esc(r.customer)}</td>
+          <td class="px-2.5 sm:px-3 py-2.5"><span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 font-medium">${esc(r.source)}</span></td>
+          <td class="px-2.5 sm:px-3 py-2.5 text-right">${fmtNum(r.newCnt)}</td>
+          <td class="px-2.5 sm:px-3 py-2.5 text-right text-sky-700 font-medium">${fmtNum(r.newQty)}</td>
+          <td class="px-2.5 sm:px-3 py-2.5 text-right">${fmtNum(r.dueCnt)}</td>
+          <td class="px-2.5 sm:px-3 py-2.5 text-right text-indigo-700 font-medium">${fmtNum(r.dueQty)}</td>
+          <td class="px-2.5 sm:px-3 py-2.5 text-right text-emerald-700 font-medium">${fmtNum(r.shippedCnt)}</td>
+          <td class="px-2.5 sm:px-3 py-2.5 text-right text-emerald-700 font-semibold">${fmtNum(r.shippedQty)}</td>
+          <td class="px-2.5 sm:px-3 py-2.5 text-right font-semibold text-amber-700">${fmtNum(r.pendingCnt)}</td>
+          <td class="px-2.5 sm:px-3 py-2.5 text-right font-bold text-amber-700">${fmtNum(r.pendingQty)}</td>
+          <td class="px-2.5 sm:px-3 py-2.5 text-right font-bold ${r.overdueCnt > 0 ? "text-rose-600" : "text-slate-400"}">${fmtNum(r.overdueCnt)}</td>
+          <td class="px-2.5 sm:px-3 py-2.5 text-right font-bold ${r.overdueQty > 0 ? "text-rose-600" : "text-slate-400"}">${fmtNum(r.overdueQty)}</td>
+          <td class="px-2.5 sm:px-3 py-2.5">${r.overdueCnt > 0 ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 font-semibold text-[11px]">🚨 Tồn ${r.overdueCnt} đơn (${fmtNum(r.overdueQty)} SP) QH</span>` : `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold text-[11px]">🟢 Bình thường</span>`}</td>
         </tr>
       `).join("") : `<tr><td colspan="13" class="p-6 text-center text-slate-400">Không có dữ liệu tồn đơn hôm nay.</td></tr>`;
     }
@@ -468,9 +468,9 @@
         ["Tỷ lệ SLA", slaRate + "%", "text-emerald-600"],
         ["SP lỗi QC", fmtNum(qcDefects), "text-rose-600"]
       ].map(([t, v, c]) => `
-        <div class="bg-white p-3.5 rounded-xl border border-slate-200/80 shadow-xs">
+        <div class="bg-white p-3 sm:p-3.5 rounded-xl border border-slate-200/80 shadow-xs">
           <div class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">${t}</div>
-          <div class="text-2xl font-extrabold tracking-tight mt-1 ${c}">${v}</div>
+          <div class="text-xl sm:text-2xl font-extrabold tracking-tight mt-1 ${c}">${v}</div>
         </div>
       `).join("");
 
@@ -494,14 +494,14 @@
         const defects = qcByCust[c.customer] || 0;
         return `
           <tr class="hover:bg-sky-50/40 transition-colors">
-            <td class="px-3 py-2.5 font-bold text-slate-400">${idx + 1}</td>
-            <td class="px-3 py-2.5 font-semibold text-slate-800">${esc(c.customer)}</td>
-            <td class="px-3 py-2.5 text-right">${fmtNum(c.orders)}</td>
-            <td class="px-3 py-2.5 text-right font-bold text-sky-700">${fmtNum(c.qty)}</td>
-            <td class="px-3 py-2.5 text-right text-slate-600">${share}%</td>
-            <td class="px-3 py-2.5 text-right ${c.badSla > 0 ? "text-rose-600 font-semibold" : "text-slate-400"}">${fmtNum(c.badSla)}</td>
-            <td class="px-3 py-2.5 text-right font-semibold ${Number(cSla) < 85 ? "text-rose-600" : "text-emerald-600"}">${cSla}%</td>
-            <td class="px-3 py-2.5 text-right ${defects > 0 ? "text-rose-600 font-semibold" : "text-slate-400"}">${fmtNum(defects)}</td>
+            <td class="px-2.5 sm:px-3 py-2.5 font-bold text-slate-400">${idx + 1}</td>
+            <td class="px-2.5 sm:px-3 py-2.5 font-semibold text-slate-800">${esc(c.customer)}</td>
+            <td class="px-2.5 sm:px-3 py-2.5 text-right">${fmtNum(c.orders)}</td>
+            <td class="px-2.5 sm:px-3 py-2.5 text-right font-bold text-sky-700">${fmtNum(c.qty)}</td>
+            <td class="px-2.5 sm:px-3 py-2.5 text-right text-slate-600">${share}%</td>
+            <td class="px-2.5 sm:px-3 py-2.5 text-right ${c.badSla > 0 ? "text-rose-600 font-semibold" : "text-slate-400"}">${fmtNum(c.badSla)}</td>
+            <td class="px-2.5 sm:px-3 py-2.5 text-right font-semibold ${Number(cSla) < 85 ? "text-rose-600" : "text-emerald-600"}">${cSla}%</td>
+            <td class="px-2.5 sm:px-3 py-2.5 text-right ${defects > 0 ? "text-rose-600 font-semibold" : "text-slate-400"}">${fmtNum(defects)}</td>
           </tr>`;
       }).join("") : `<tr><td colspan="8" class="p-6 text-center text-slate-400">Không có dữ liệu trong kỳ lọc.</td></tr>`;
 
@@ -527,13 +527,13 @@
             : `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold text-[11px]">🟢 Ổn định</span>`;
         return `
           <tr class="hover:bg-sky-50/40 transition-colors">
-            <td class="px-3 py-2.5 font-bold text-slate-400">${idx + 1}</td>
-            <td class="px-3 py-2.5 font-medium text-slate-800 max-w-[200px] truncate" title="${esc(p.name)}">${esc(p.name)}</td>
-            <td class="px-3 py-2.5 text-slate-600">${esc(mainCust)}</td>
-            <td class="px-3 py-2.5 text-right">${fmtNum(p.orders)}</td>
-            <td class="px-3 py-2.5 text-right font-bold text-slate-800">${fmtNum(p.qty)}</td>
-            <td class="px-3 py-2.5 text-right ${p.badSla > 0 ? "text-rose-600 font-bold" : "text-slate-400"}">${fmtNum(p.badSla)}</td>
-            <td class="px-3 py-2.5">${badge}</td>
+            <td class="px-2.5 sm:px-3 py-2.5 font-bold text-slate-400">${idx + 1}</td>
+            <td class="px-2.5 sm:px-3 py-2.5 font-medium text-slate-800 max-w-[160px] sm:max-w-[200px] truncate" title="${esc(p.name)}">${esc(p.name)}</td>
+            <td class="px-2.5 sm:px-3 py-2.5 text-slate-600">${esc(mainCust)}</td>
+            <td class="px-2.5 sm:px-3 py-2.5 text-right">${fmtNum(p.orders)}</td>
+            <td class="px-2.5 sm:px-3 py-2.5 text-right font-bold text-slate-800">${fmtNum(p.qty)}</td>
+            <td class="px-2.5 sm:px-3 py-2.5 text-right ${p.badSla > 0 ? "text-rose-600 font-bold" : "text-slate-400"}">${fmtNum(p.badSla)}</td>
+            <td class="px-2.5 sm:px-3 py-2.5">${badge}</td>
           </tr>`;
       }).join("") : `<tr><td colspan="7" class="p-6 text-center text-slate-400">Không có dữ liệu trong kỳ lọc.</td></tr>`;
 
@@ -554,16 +554,16 @@
 
       document.getElementById("orderRows").innerHTML = priorityOrders.length ? priorityOrders.map(o => `
         <tr class="hover:bg-sky-50/40 transition-colors">
-          <td class="px-3 py-2.5"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-medium">${esc(o.source)}</span></td>
-          <td class="px-3 py-2.5 font-medium text-slate-800">${esc(o.customer)}</td>
-          <td class="px-3 py-2.5 font-mono text-[11px] text-slate-700">${esc(o.order_id)}</td>
-          <td class="px-3 py-2.5 text-slate-700">${esc(o.sku)}</td>
-          <td class="px-3 py-2.5 max-w-[220px] truncate text-slate-700" title="${esc(o.product_name)}">${esc(o.product_name)}</td>
-          <td class="px-3 py-2.5 text-right font-semibold text-slate-900">${fmtNum(o.qty)}</td>
-          <td class="px-3 py-2.5 text-slate-600">${esc(o.order_date)}</td>
-          <td class="px-3 py-2.5 text-slate-600">${esc(o.due_date)}</td>
-          <td class="px-3 py-2.5">${slaBadge(o.sla_status)}</td>
-          <td class="px-3 py-2.5">${o.bom_status === "MISSING_BOM" ? '<span class="text-rose-600 font-semibold">Thiếu BOM</span>' : '<span class="text-emerald-600 font-medium">Đủ BOM</span>'}</td>
+          <td class="px-2.5 sm:px-3 py-2.5"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-medium">${esc(o.source)}</span></td>
+          <td class="px-2.5 sm:px-3 py-2.5 font-medium text-slate-800">${esc(o.customer)}</td>
+          <td class="px-2.5 sm:px-3 py-2.5 font-mono text-[11px] text-slate-700">${esc(o.order_id)}</td>
+          <td class="px-2.5 sm:px-3 py-2.5 text-slate-700">${esc(o.sku)}</td>
+          <td class="px-2.5 sm:px-3 py-2.5 max-w-[180px] sm:max-w-[220px] truncate text-slate-700" title="${esc(o.product_name)}">${esc(o.product_name)}</td>
+          <td class="px-2.5 sm:px-3 py-2.5 text-right font-semibold text-slate-900">${fmtNum(o.qty)}</td>
+          <td class="px-2.5 sm:px-3 py-2.5 text-slate-600">${esc(o.order_date)}</td>
+          <td class="px-2.5 sm:px-3 py-2.5 text-slate-600">${esc(o.due_date)}</td>
+          <td class="px-2.5 sm:px-3 py-2.5">${slaBadge(o.sla_status)}</td>
+          <td class="px-2.5 sm:px-3 py-2.5">${o.bom_status === "MISSING_BOM" ? '<span class="text-rose-600 font-semibold">Thiếu BOM</span>' : '<span class="text-emerald-600 font-medium">Đủ BOM</span>'}</td>
         </tr>`).join("") : `<tr><td colspan="10" class="p-6 text-center text-slate-400">Không có đơn hàng khớp bộ lọc.</td></tr>`;
     }
 
