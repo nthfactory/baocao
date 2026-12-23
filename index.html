@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Báo Cáo Điều Hành Sản Xuất & Đơn Hàng (v4.5)</title>
+  <title>Báo Cáo Điều Hành Sản Xuất & Đơn Hàng (v4.6)</title>
   <link rel="icon" type="image/png" href="nthfactory.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -30,7 +30,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-xs sm:text-base font-bold tracking-tight text-white leading-snug">BÁO CÁO ĐIỀU HÀNH SẢN XUẤT & ĐƠN HÀNG</h1>
-            <span class="px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">v4.5</span>
+            <span class="px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">v4.6</span>
           </div>
           <p id="scopeHint" class="text-[11px] text-slate-300 mt-0.5 truncate">Đang khởi tạo dữ liệu nhanh...</p>
         </div>
@@ -310,9 +310,11 @@
   </div>
 
   <script>
-    const APP_VERSION = "v4.5";
+    const APP_VERSION = "v4.6";
     const API_URL = "https://script.google.com/macros/s/AKfycbyF0NOK23SXv7oYp4KuePTXoNGQeZCAlZM1oUMF2b0sJTM36DcxNBqZY6jAxKgfUalm/exec";
     const LOCAL_CACHE_KEY = "NTH_EXEC_REPORT_CACHE_V3";
+    const AUTO_REFRESH_MS = 4 * 60 * 1000; // Tự động làm mới mỗi 4 phút (trong khoảng 3-5 phút)
+
     let DATA = { orders: [], qc: [] };
     let LAST_FILTERED = [];
     let ANALYSIS_DATA = { customer: [], sku_customer: [], orders: [] };
@@ -322,6 +324,8 @@
     let pageSize = 50;
     let isAllLoaded = false;
     let bgAllTimer = null;
+    let lastSyncAt = 0;
+    let isSilentRefreshing = false;
     let MODAL_LIST = [];
     let MODAL_VIEW = "customer";
     let MODAL_LIMIT = 100;
@@ -384,6 +388,7 @@
     }
 
     function applyPayload(raw, labelPrefix = "✅", preservePage = false) {
+      lastSyncAt = Date.now();
       DATA = unpackPayload(raw);
       const timeStr = new Date(raw.updated_at).toLocaleTimeString("vi-VN");
       document.getElementById("syncTime").textContent = `${labelPrefix} ${timeStr}`;
@@ -451,6 +456,30 @@
         applyPayload(raw, "✅ Đủ cả năm •", true);
       } catch (err) {
         document.getElementById("syncTime").textContent = "⚠️ Lỗi tải dữ liệu";
+      }
+    }
+
+    // TỰ ĐỘNG LÀM MỚI ĐỊNH KỲ KHI TREO WEB (4 PHÚT/LẦN)
+    async function silentAutoRefresh() {
+      if (document.hidden || isSilentRefreshing) return;
+      const modalOpen = !document.getElementById("detailModal").classList.contains("hidden");
+      if (modalOpen) return; // Tránh làm gián đoạn khi đang mở popup chi tiết
+
+      isSilentRefreshing = true;
+      const targetDays = isAllLoaded ? "all" : "60";
+      const label = isAllLoaded ? "✅ Tự cập nhật (Cả năm) •" : "✅ Tự cập nhật (60 ngày) •";
+
+      try {
+        const res = await fetch(`${API_URL}?days=${targetDays}`);
+        const raw = await res.json();
+        if (!isAllLoaded) {
+          try { localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify(raw)); } catch (e) {}
+        }
+        applyPayload(raw, label, true);
+      } catch (e) {
+        // Bỏ qua nếu mạng chập chờn, giữ nguyên dữ liệu đang hiển thị
+      } finally {
+        isSilentRefreshing = false;
       }
     }
 
@@ -536,9 +565,9 @@
         if (filterKey === "OVERDUE") return !o.delivery_date && (o.sla_status === "OVERDUE" || (o.due_date && o.due_date < today));
         return false;
       });
-      const label = title
-        + (customerFilter ? ` • ${customerFilter}` : "")
-        + (sourceFilter ? ` (${sourceFilter})` : "");
+      const label = title +
+        (customerFilter ? ` • ${customerFilter}` : "") +
+        (sourceFilter ? ` (${sourceFilter})` : "");
       openDrilldownWithList(label, list, customerFilter ? "sku_customer" : "customer");
     }
 
@@ -1160,6 +1189,15 @@
     document.addEventListener("keydown", e => {
       if (e.key === "Escape") closeDrilldown();
     });
+
+    // Tự động làm mới mỗi 4 phút khi treo web & đồng bộ lại khi quay lại tab
+    setInterval(silentAutoRefresh, AUTO_REFRESH_MS);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && lastSyncAt && (Date.now() - lastSyncAt >= AUTO_REFRESH_MS)) {
+        silentAutoRefresh();
+      }
+    });
+
     startProgressiveLoad(false);
   </script>
 </body>
