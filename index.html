@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Báo Cáo Điều Hành Sản Xuất & Đơn Hàng (v4.3)</title>
+  <title>Báo Cáo Điều Hành Sản Xuất & Đơn Hàng (v4.4)</title>
   <link rel="icon" type="image/png" href="nthfactory.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -30,7 +30,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-xs sm:text-base font-bold tracking-tight text-white leading-snug">BÁO CÁO ĐIỀU HÀNH SẢN XUẤT & ĐƠN HÀNG</h1>
-            <span class="px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">v4.3</span>
+            <span class="px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">v4.4</span>
           </div>
           <p id="scopeHint" class="text-[11px] text-slate-300 mt-0.5 truncate">Đang khởi tạo dữ liệu nhanh...</p>
         </div>
@@ -60,7 +60,7 @@
       <div id="todayCards" class="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3.5"></div>
 
       <div class="bg-white rounded-xl shadow-xs border border-slate-200/90 overflow-hidden">
-        <div class="px-3 sm:px-4 py-2.5 sm:py-3 bg-slate-5 border-b border-slate-200/80 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2">
+        <div class="px-3 sm:px-4 py-2.5 sm:py-3 bg-slate-50 border-b border-slate-200/80 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2">
           <div>
             <h3 class="font-bold text-slate-700 text-xs uppercase tracking-wide">📋 Chi tiết đơn mới & tồn đơn hôm nay theo Khách hàng</h3>
             <span class="text-[11px] text-slate-500">Nhấn vào từng số để xem chi tiết đơn hàng</span>
@@ -182,25 +182,25 @@
       <!-- KPI Kỳ lọc -->
       <div id="kpiGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2 sm:gap-3"></div>
 
-      <!-- 2 BẢNG TOP 10 KHÁCH HÀNG & TOP 10 SKU (KỲ LỌC) -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
-        <div class="bg-white rounded-xl shadow-xs border border-slate-200/90 overflow-hidden">
+      <!-- 2 BẢNG TOP 10 KHÁCH HÀNG & TOP 10 SKU (ĐỒNG BỘ ĐỘ CAO DÒNG) -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5 items-stretch">
+        <div class="bg-white rounded-xl shadow-xs border border-slate-200/90 overflow-hidden flex flex-col">
           <div class="px-3 sm:px-4 py-2.5 sm:py-3 bg-slate-50 border-b border-slate-200/80 flex items-center justify-between gap-2">
             <h3 class="font-bold text-slate-700 text-xs uppercase tracking-wide">🏆 Top 10 Khách hàng theo Sản lượng (Kỳ lọc)</h3>
             <span class="text-[11px] text-slate-400">Nhấn dòng để xem</span>
           </div>
-          <div class="overflow-x-auto">
+          <div class="overflow-x-auto flex-1">
             <table class="w-full text-xs text-left whitespace-nowrap">
               <thead class="bg-slate-800 text-slate-100 uppercase text-[11px] tracking-wider">
-                <tr>
-                  <th class="px-2.5 sm:px-3 py-2.5 font-semibold">#</th>
-                  <th class="px-2.5 sm:px-3 py-2.5 font-semibold">Khách hàng</th>
-                  <th class="px-2.5 sm:px-3 py-2.5 font-semibold text-right">Số đơn</th>
-                  <th class="px-2.5 sm:px-3 py-2.5 font-semibold text-right">Số SP</th>
-                  <th class="px-2.5 sm:px-3 py-2.5 font-semibold text-right">Tỷ trọng</th>
-                  <th class="px-2.5 sm:px-3 py-2.5 font-semibold text-right">Trễ / QH</th>
-                  <th class="px-2.5 sm:px-3 py-2.5 font-semibold text-right">SLA %</th>
-                  <th class="px-2.5 sm:px-3 py-2.5 font-semibold text-right">Lỗi QC</th>
+                <tr class="h-9">
+                  <th class="px-2.5 sm:px-3 font-semibold">#</th>
+                  <th class="px-2.5 sm:px-3 font-semibold">Khách hàng</th>
+                  <th class="px-2.5 sm:px-3 font-semibold text-right">Số đơn</th>
+                  <th class="px-2.5 sm:px-3 font-semibold text-right">Số SP</th>
+                  <th class="px-2.5 sm:px-3 font-semibold text-right">Tỷ trọng</th>
+                  <th class="px-2.5 sm:px-3 font-semibold text-right">Trễ / QH</th>
+                  <th class="px-2.5 sm:px-3 font-semibold text-right">SLA %</th>
+                  <th class="px-2.5 sm:px-3 font-semibold text-right">Lỗi QC</th>
                 </tr>
               </thead>
               <tbody id="topCustomerRows" class="divide-y divide-slate-100"></tbody>
@@ -208,22 +208,22 @@
           </div>
         </div>
 
-        <div class="bg-white rounded-xl shadow-xs border border-slate-200/90 overflow-hidden">
+        <div class="bg-white rounded-xl shadow-xs border border-slate-200/90 overflow-hidden flex flex-col">
           <div class="px-3 sm:px-4 py-2.5 sm:py-3 bg-slate-50 border-b border-slate-200/80 flex items-center justify-between gap-2">
             <h3 class="font-bold text-slate-700 text-xs uppercase tracking-wide">⚠️ Top 10 Mã SKU & Điểm nghẽn (Kỳ lọc)</h3>
             <span class="text-[11px] text-slate-400">Nhấn dòng để xem</span>
           </div>
-          <div class="overflow-x-auto">
+          <div class="overflow-x-auto flex-1">
             <table class="w-full text-xs text-left whitespace-nowrap">
               <thead class="bg-slate-800 text-slate-100 uppercase text-[11px] tracking-wider">
-                <tr>
-                  <th class="px-2.5 sm:px-3 py-2.5 font-semibold">#</th>
-                  <th class="px-2.5 sm:px-3 py-2.5 font-semibold">Mã SKU / Dòng SP</th>
-                  <th class="px-2.5 sm:px-3 py-2.5 font-semibold">Khách chính</th>
-                  <th class="px-2.5 sm:px-3 py-2.5 font-semibold text-right">Số đơn</th>
-                  <th class="px-2.5 sm:px-3 py-2.5 font-semibold text-right">Tổng SP</th>
-                  <th class="px-2.5 sm:px-3 py-2.5 font-semibold text-right">Trễ / QH</th>
-                  <th class="px-2.5 sm:px-3 py-2.5 font-semibold">Mức độ</th>
+                <tr class="h-9">
+                  <th class="px-2.5 sm:px-3 font-semibold">#</th>
+                  <th class="px-2.5 sm:px-3 font-semibold">Mã SKU / Dòng SP</th>
+                  <th class="px-2.5 sm:px-3 font-semibold">Khách chính</th>
+                  <th class="px-2.5 sm:px-3 font-semibold text-right">Số đơn</th>
+                  <th class="px-2.5 sm:px-3 font-semibold text-right">Tổng SP</th>
+                  <th class="px-2.5 sm:px-3 font-semibold text-right">Trễ / QH</th>
+                  <th class="px-2.5 sm:px-3 font-semibold">Mức độ</th>
                 </tr>
               </thead>
               <tbody id="topProductRows" class="divide-y divide-slate-100"></tbody>
@@ -310,7 +310,7 @@
   </div>
 
   <script>
-    const APP_VERSION = "v4.3";
+    const APP_VERSION = "v4.4";
     const API_URL = "https://script.google.com/macros/s/AKfycbyF0NOK23SXv7oYp4KuePTXoNGQeZCAlZM1oUMF2b0sJTM36DcxNBqZY6jAxKgfUalm/exec";
     const LOCAL_CACHE_KEY = "NTH_EXEC_REPORT_CACHE_V3";
     let DATA = { orders: [], qc: [] };
@@ -819,10 +819,10 @@
           </tr>`;
         bodyEl.innerHTML = pageRows.length ? pageRows.map((p, i) => {
           const badge = p.overdue > 0
-            ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 font-semibold text-[11px]">🚨 Quá hạn (${p.overdue})</span>`
+            ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 font-semibold text-[11px] leading-none">🚨 Quá hạn (${p.overdue})</span>`
             : p.pending > 0
-              ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-700 font-semibold text-[11px]">🟡 Chờ giao (${p.pending})</span>`
-              : `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold text-[11px]">🟢 Hoàn tất</span>`;
+              ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-700 font-semibold text-[11px] leading-none">🟡 Chờ giao (${p.pending})</span>`
+              : `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold text-[11px] leading-none">🟢 Hoàn tất</span>`;
           return `
             <tr onclick="openFilteredDrilldown('CUSTOMER_SKU', '${escAttr(p.customer)}', '${escAttr(p.sku)}')" class="hover:bg-sky-50/50 transition-colors cursor-pointer">
               <td class="px-2.5 sm:px-3 py-2.5 font-bold text-slate-400">${startIdx + i + 1}</td>
@@ -1087,39 +1087,39 @@
           defects: qcByCust[c.customer] || 0
         }));
 
-      // Render Bảng Top 10 Khách hàng
+      // Render Bảng Top 10 Khách hàng (đồng bộ chiều cao dòng h-10)
       const topCust = ANALYSIS_DATA.customer.slice(0, 10);
       document.getElementById("topCustomerRows").innerHTML = topCust.length ? topCust.map((c, idx) => `
-        <tr onclick="openFilteredDrilldown('CUSTOMER', '${escAttr(c.customer)}')" class="hover:bg-sky-50/40 transition-colors cursor-pointer">
-          <td class="px-2.5 sm:px-3 py-2.5 font-bold text-slate-400">${idx + 1}</td>
-          <td class="px-2.5 sm:px-3 py-2.5 font-semibold text-slate-800 hover:underline">${esc(c.customer)}</td>
-          <td class="px-2.5 sm:px-3 py-2.5 text-right">${fmtNum(c.orders)}</td>
-          <td class="px-2.5 sm:px-3 py-2.5 text-right font-bold text-sky-700">${fmtNum(c.qty)}</td>
-          <td class="px-2.5 sm:px-3 py-2.5 text-right text-slate-600">${c.share}%</td>
-          <td class="px-2.5 sm:px-3 py-2.5 text-right ${c.badSla > 0 ? "text-rose-600 font-semibold" : "text-slate-400"}">${fmtNum(c.badSla)}</td>
-          <td class="px-2.5 sm:px-3 py-2.5 text-right font-semibold ${Number(c.slaRate) < 85 ? "text-rose-600" : "text-emerald-600"}">${c.slaRate}%</td>
-          <td class="px-2.5 sm:px-3 py-2.5 text-right ${c.defects > 0 ? "text-rose-600 font-semibold" : "text-slate-400"}">${fmtNum(c.defects)}</td>
+        <tr onclick="openFilteredDrilldown('CUSTOMER', '${escAttr(c.customer)}')" class="h-10 hover:bg-sky-50/40 transition-colors cursor-pointer">
+          <td class="px-2.5 sm:px-3 font-bold text-slate-400">${idx + 1}</td>
+          <td class="px-2.5 sm:px-3 font-semibold text-slate-800 hover:underline">${esc(c.customer)}</td>
+          <td class="px-2.5 sm:px-3 text-right">${fmtNum(c.orders)}</td>
+          <td class="px-2.5 sm:px-3 text-right font-bold text-sky-700">${fmtNum(c.qty)}</td>
+          <td class="px-2.5 sm:px-3 text-right text-slate-600">${c.share}%</td>
+          <td class="px-2.5 sm:px-3 text-right ${c.badSla > 0 ? "text-rose-600 font-semibold" : "text-slate-400"}">${fmtNum(c.badSla)}</td>
+          <td class="px-2.5 sm:px-3 text-right font-semibold ${Number(c.slaRate) < 85 ? "text-rose-600" : "text-emerald-600"}">${c.slaRate}%</td>
+          <td class="px-2.5 sm:px-3 text-right ${c.defects > 0 ? "text-rose-600 font-semibold" : "text-slate-400"}">${fmtNum(c.defects)}</td>
         </tr>
       `).join("") : `<tr><td colspan="8" class="p-6 text-center text-slate-400">Không có dữ liệu trong kỳ lọc.</td></tr>`;
 
-      // Render Bảng Top 10 Mã SKU & Điểm nghẽn
+      // Render Bảng Top 10 Mã SKU & Điểm nghẽn (đồng bộ chiều cao dòng h-10)
       const topSku = [...skuMap.values()].sort((a, b) => b.badSla - a.badSla || b.qty - a.qty).slice(0, 10);
       document.getElementById("topProductRows").innerHTML = topSku.length ? topSku.map((p, idx) => {
         const mainCust = Object.entries(p.custCount).sort((a, b) => b[1] - a[1])[0]?.[0] || "";
         const badge = p.badSla >= 10
-          ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 font-semibold text-[11px]">🚨 Nghẽn cao</span>`
+          ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-semibold text-[11px] leading-none">🚨 Nghẽn cao</span>`
           : p.badSla > 0
-            ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-700 font-semibold text-[11px]">🟡 Theo dõi</span>`
-            : `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold text-[11px]">🟢 Ổn định</span>`;
+            ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 font-semibold text-[11px] leading-none">🟡 Theo dõi</span>`
+            : `<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold text-[11px] leading-none">🟢 Ổn định</span>`;
         return `
-          <tr onclick="openFilteredDrilldown('SKU', '${escAttr(p.sku)}')" class="hover:bg-sky-50/40 transition-colors cursor-pointer">
-            <td class="px-2.5 sm:px-3 py-2.5 font-bold text-slate-400">${idx + 1}</td>
-            <td class="px-2.5 sm:px-3 py-2.5 font-medium text-slate-800 max-w-[160px] sm:max-w-[200px] truncate hover:underline" title="${esc(p.sku)}">${esc(p.sku)}</td>
-            <td class="px-2.5 sm:px-3 py-2.5 text-slate-600">${esc(mainCust)}</td>
-            <td class="px-2.5 sm:px-3 py-2.5 text-right">${fmtNum(p.orders)}</td>
-            <td class="px-2.5 sm:px-3 py-2.5 text-right font-bold text-slate-800">${fmtNum(p.qty)}</td>
-            <td class="px-2.5 sm:px-3 py-2.5 text-right ${p.badSla > 0 ? "text-rose-600 font-bold" : "text-slate-400"}">${fmtNum(p.badSla)}</td>
-            <td class="px-2.5 sm:px-3 py-2.5">${badge}</td>
+          <tr onclick="openFilteredDrilldown('SKU', '${escAttr(p.sku)}')" class="h-10 hover:bg-sky-50/40 transition-colors cursor-pointer">
+            <td class="px-2.5 sm:px-3 font-bold text-slate-400">${idx + 1}</td>
+            <td class="px-2.5 sm:px-3 font-medium text-slate-800 max-w-[160px] sm:max-w-[200px] truncate hover:underline" title="${esc(p.sku)}">${esc(p.sku)}</td>
+            <td class="px-2.5 sm:px-3 text-slate-600">${esc(mainCust)}</td>
+            <td class="px-2.5 sm:px-3 text-right">${fmtNum(p.orders)}</td>
+            <td class="px-2.5 sm:px-3 text-right font-bold text-slate-800">${fmtNum(p.qty)}</td>
+            <td class="px-2.5 sm:px-3 text-right ${p.badSla > 0 ? "text-rose-600 font-bold" : "text-slate-400"}">${fmtNum(p.badSla)}</td>
+            <td class="px-2.5 sm:px-3">${badge}</td>
           </tr>`;
       }).join("") : `<tr><td colspan="7" class="p-6 text-center text-slate-400">Không có dữ liệu trong kỳ lọc.</td></tr>`;
 
@@ -1160,4 +1160,4 @@
     startProgressiveLoad(false);
   </script>
 </body>
-</html> 
+</html>
