@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Báo Cáo Điều Hành Sản Xuất & Đơn Hàng (v4.2)</title>
+  <title>Báo Cáo Điều Hành Sản Xuất & Đơn Hàng (v4.3)</title>
   <link rel="icon" type="image/png" href="nthfactory.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -30,7 +30,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-xs sm:text-base font-bold tracking-tight text-white leading-snug">BÁO CÁO ĐIỀU HÀNH SẢN XUẤT & ĐƠN HÀNG</h1>
-            <span class="px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">v4.2</span>
+            <span class="px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">v4.3</span>
           </div>
           <p id="scopeHint" class="text-[11px] text-slate-300 mt-0.5 truncate">Đang khởi tạo dữ liệu nhanh...</p>
         </div>
@@ -182,6 +182,56 @@
       <!-- KPI Kỳ lọc -->
       <div id="kpiGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2 sm:gap-3"></div>
 
+      <!-- 2 BẢNG TOP 10 KHÁCH HÀNG & TOP 10 SKU (KỲ LỌC) -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
+        <div class="bg-white rounded-xl shadow-xs border border-slate-200/90 overflow-hidden">
+          <div class="px-3 sm:px-4 py-2.5 sm:py-3 bg-slate-50 border-b border-slate-200/80 flex items-center justify-between gap-2">
+            <h3 class="font-bold text-slate-700 text-xs uppercase tracking-wide">🏆 Top 10 Khách hàng theo Sản lượng (Kỳ lọc)</h3>
+            <span class="text-[11px] text-slate-400">Nhấn dòng để xem</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left whitespace-nowrap">
+              <thead class="bg-slate-800 text-slate-100 uppercase text-[11px] tracking-wider">
+                <tr>
+                  <th class="px-2.5 sm:px-3 py-2.5 font-semibold">#</th>
+                  <th class="px-2.5 sm:px-3 py-2.5 font-semibold">Khách hàng</th>
+                  <th class="px-2.5 sm:px-3 py-2.5 font-semibold text-right">Số đơn</th>
+                  <th class="px-2.5 sm:px-3 py-2.5 font-semibold text-right">Số SP</th>
+                  <th class="px-2.5 sm:px-3 py-2.5 font-semibold text-right">Tỷ trọng</th>
+                  <th class="px-2.5 sm:px-3 py-2.5 font-semibold text-right">Trễ / QH</th>
+                  <th class="px-2.5 sm:px-3 py-2.5 font-semibold text-right">SLA %</th>
+                  <th class="px-2.5 sm:px-3 py-2.5 font-semibold text-right">Lỗi QC</th>
+                </tr>
+              </thead>
+              <tbody id="topCustomerRows" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-xs border border-slate-200/90 overflow-hidden">
+          <div class="px-3 sm:px-4 py-2.5 sm:py-3 bg-slate-50 border-b border-slate-200/80 flex items-center justify-between gap-2">
+            <h3 class="font-bold text-slate-700 text-xs uppercase tracking-wide">⚠️ Top 10 Mã SKU & Điểm nghẽn (Kỳ lọc)</h3>
+            <span class="text-[11px] text-slate-400">Nhấn dòng để xem</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left whitespace-nowrap">
+              <thead class="bg-slate-800 text-slate-100 uppercase text-[11px] tracking-wider">
+                <tr>
+                  <th class="px-2.5 sm:px-3 py-2.5 font-semibold">#</th>
+                  <th class="px-2.5 sm:px-3 py-2.5 font-semibold">Mã SKU / Dòng SP</th>
+                  <th class="px-2.5 sm:px-3 py-2.5 font-semibold">Khách chính</th>
+                  <th class="px-2.5 sm:px-3 py-2.5 font-semibold text-right">Số đơn</th>
+                  <th class="px-2.5 sm:px-3 py-2.5 font-semibold text-right">Tổng SP</th>
+                  <th class="px-2.5 sm:px-3 py-2.5 font-semibold text-right">Trễ / QH</th>
+                  <th class="px-2.5 sm:px-3 py-2.5 font-semibold">Mức độ</th>
+                </tr>
+              </thead>
+              <tbody id="topProductRows" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
       <!-- BẢNG DỮ LIỆU PHÂN TÍCH 3 CHẾ ĐỘ (THEO KHÁCH ➔ THEO KHÁCH + SKU ➔ THEO TỪNG ĐƠN) -->
       <div class="bg-white rounded-xl shadow-xs border border-slate-200/90 overflow-hidden">
         <div class="px-3 sm:px-4 py-2.5 sm:py-3 bg-slate-50 border-b border-slate-200/80 flex flex-col md:flex-row md:justify-between md:items-center gap-2.5">
@@ -260,7 +310,7 @@
   </div>
 
   <script>
-    const APP_VERSION = "v4.2";
+    const APP_VERSION = "v4.3";
     const API_URL = "https://script.google.com/macros/s/AKfycbyF0NOK23SXv7oYp4KuePTXoNGQeZCAlZM1oUMF2b0sJTM36DcxNBqZY6jAxKgfUalm/exec";
     const LOCAL_CACHE_KEY = "NTH_EXEC_REPORT_CACHE_V3";
     let DATA = { orders: [], qc: [] };
@@ -278,6 +328,7 @@
 
     const fmtNum = n => (Number(n) || 0).toLocaleString("vi-VN");
     const esc = s => String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    const escAttr = s => String(s || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/"/g, "&quot;");
 
     const slaBadge = s => ({
       OVERDUE: '<span class="px-2 py-0.5 rounded-md bg-rose-100 text-rose-700 font-semibold text-[11px]">Quá hạn</span>',
@@ -504,6 +555,10 @@
         title = `Đơn của khách: ${val1} (Kỳ lọc)`;
         list = LAST_FILTERED.filter(o => (o.customer || "Khác") === val1);
         defaultView = "sku_customer";
+      } else if (type === "SKU") {
+        title = `Đơn mã SKU: ${val1} (Kỳ lọc)`;
+        list = LAST_FILTERED.filter(o => (o.sku || o.product_name || "Chưa rõ") === val1);
+        defaultView = "sku_customer";
       } else if (type === "CUSTOMER_SKU") {
         title = `${val1} • SKU: ${val2} (Kỳ lọc)`;
         list = LAST_FILTERED.filter(o => (o.customer || "Khác") === val1 && (o.sku || "Chưa rõ") === val2);
@@ -570,9 +625,8 @@
         const slice = rows.slice(0, MODAL_LIMIT);
         bodyEl.innerHTML = slice.length ? slice.map((g, idx) => {
           const share = sumAllQty ? ((g.qty / sumAllQty) * 100).toFixed(1) : "0.0";
-          const cArg = esc(g.customer).replace(/'/g, "\\'");
           return `
-            <tr onclick="drillModalToOrders('${cArg}')" title="Nhấn để xem từng đơn của ${esc(g.customer)}" class="hover:bg-sky-50/60 cursor-pointer">
+            <tr onclick="drillModalToOrders('${escAttr(g.customer)}')" title="Nhấn để xem từng đơn của ${esc(g.customer)}" class="hover:bg-sky-50/60 cursor-pointer">
               <td class="px-3 py-2 font-bold text-slate-400">${idx + 1}</td>
               <td class="px-3 py-2 font-semibold text-slate-800 hover:underline">${esc(g.customer)}</td>
               <td class="px-3 py-2"><span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${esc([...g.sources].join(", "))}</span></td>
@@ -626,22 +680,19 @@
         });
         const rows = [...map.values()].sort((a, b) => b.qty - a.qty || b.overdue - a.overdue);
         const slice = rows.slice(0, MODAL_LIMIT);
-        bodyEl.innerHTML = slice.length ? slice.map((g, idx) => {
-          const sArg = esc(g.sku).replace(/'/g, "\\'");
-          return `
-            <tr onclick="drillModalToOrders('${sArg}')" title="Nhấn để xem từng đơn của SKU ${esc(g.sku)}" class="hover:bg-sky-50/60 cursor-pointer">
-              <td class="px-3 py-2 font-bold text-slate-400">${idx + 1}</td>
-              <td class="px-3 py-2 font-semibold text-slate-800">${esc(g.customer)}</td>
-              <td class="px-3 py-2 font-mono text-[11px] font-semibold text-indigo-700 hover:underline">${esc(g.sku)}</td>
-              <td class="px-3 py-2 max-w-[200px] truncate text-slate-700" title="${esc(g.product_name)}">${esc(g.product_name)}</td>
-              <td class="px-3 py-2"><span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${esc([...g.sources].join(", "))}</span></td>
-              <td class="px-3 py-2 text-right">${fmtNum(g.orders)}</td>
-              <td class="px-3 py-2 text-right font-bold text-sky-700">${fmtNum(g.qty)}</td>
-              <td class="px-3 py-2 text-right font-semibold text-amber-700">${fmtNum(g.pending)}</td>
-              <td class="px-3 py-2 text-right font-bold ${g.overdue > 0 ? "text-rose-600" : "text-slate-400"}">${fmtNum(g.overdue)}</td>
-              <td class="px-3 py-2 text-right text-emerald-700">${fmtNum(g.delivered)}</td>
-            </tr>`;
-        }).join("") : `<tr><td colspan="10" class="p-6 text-center text-slate-400">Không có dữ liệu phù hợp.</td></tr>`;
+        bodyEl.innerHTML = slice.length ? slice.map((g, idx) => `
+          <tr onclick="drillModalToOrders('${escAttr(g.sku)}')" title="Nhấn để xem từng đơn của SKU ${esc(g.sku)}" class="hover:bg-sky-50/60 cursor-pointer">
+            <td class="px-3 py-2 font-bold text-slate-400">${idx + 1}</td>
+            <td class="px-3 py-2 font-semibold text-slate-800">${esc(g.customer)}</td>
+            <td class="px-3 py-2 font-mono text-[11px] font-semibold text-indigo-700 hover:underline">${esc(g.sku)}</td>
+            <td class="px-3 py-2 max-w-[200px] truncate text-slate-700" title="${esc(g.product_name)}">${esc(g.product_name)}</td>
+            <td class="px-3 py-2"><span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${esc([...g.sources].join(", "))}</span></td>
+            <td class="px-3 py-2 text-right">${fmtNum(g.orders)}</td>
+            <td class="px-3 py-2 text-right font-bold text-sky-700">${fmtNum(g.qty)}</td>
+            <td class="px-3 py-2 text-right font-semibold text-amber-700">${fmtNum(g.pending)}</td>
+            <td class="px-3 py-2 text-right font-bold ${g.overdue > 0 ? "text-rose-600" : "text-slate-400"}">${fmtNum(g.overdue)}</td>
+            <td class="px-3 py-2 text-right text-emerald-700">${fmtNum(g.delivered)}</td>
+          </tr>`).join("") : `<tr><td colspan="10" class="p-6 text-center text-slate-400">Không có dữ liệu phù hợp.</td></tr>`;
         footerEl.classList.toggle("hidden", rows.length <= MODAL_LIMIT);
         return;
       }
@@ -735,22 +786,19 @@
             <th class="px-2.5 sm:px-3 py-2.5 font-semibold text-right">SLA %</th>
             <th class="px-2.5 sm:px-3 py-2.5 font-semibold text-right">Lỗi QC</th>
           </tr>`;
-        bodyEl.innerHTML = pageRows.length ? pageRows.map((c, i) => {
-          const cArg = esc(c.customer).replace(/'/g, "\\'");
-          return `
-            <tr onclick="openFilteredDrilldown('CUSTOMER', '${cArg}')" class="hover:bg-sky-50/50 transition-colors cursor-pointer">
-              <td class="px-2.5 sm:px-3 py-2.5 font-bold text-slate-400">${startIdx + i + 1}</td>
-              <td class="px-2.5 sm:px-3 py-2.5 font-semibold text-slate-800 hover:underline">${esc(c.customer)}</td>
-              <td class="px-2.5 sm:px-3 py-2.5"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-medium">${esc(c.sources)}</span></td>
-              <td class="px-2.5 sm:px-3 py-2.5 text-right">${fmtNum(c.orders)}</td>
-              <td class="px-2.5 sm:px-3 py-2.5 text-right font-bold text-sky-700">${fmtNum(c.qty)}</td>
-              <td class="px-2.5 sm:px-3 py-2.5 text-right text-slate-600">${c.share}%</td>
-              <td class="px-2.5 sm:px-3 py-2.5 text-right font-semibold text-amber-700">${fmtNum(c.pending)}</td>
-              <td class="px-2.5 sm:px-3 py-2.5 text-right font-bold ${c.overdue > 0 ? "text-rose-600" : "text-slate-400"}">${fmtNum(c.overdue)}</td>
-              <td class="px-2.5 sm:px-3 py-2.5 text-right font-semibold ${Number(c.slaRate) < 85 ? "text-rose-600" : "text-emerald-600"}">${c.slaRate}%</td>
-              <td class="px-2.5 sm:px-3 py-2.5 text-right ${c.defects > 0 ? "text-rose-600 font-semibold" : "text-slate-400"}">${fmtNum(c.defects)}</td>
-            </tr>`;
-        }).join("") : `<tr><td colspan="10" class="p-6 text-center text-slate-400">Không có dữ liệu trong kỳ lọc.</td></tr>`;
+        bodyEl.innerHTML = pageRows.length ? pageRows.map((c, i) => `
+          <tr onclick="openFilteredDrilldown('CUSTOMER', '${escAttr(c.customer)}')" class="hover:bg-sky-50/50 transition-colors cursor-pointer">
+            <td class="px-2.5 sm:px-3 py-2.5 font-bold text-slate-400">${startIdx + i + 1}</td>
+            <td class="px-2.5 sm:px-3 py-2.5 font-semibold text-slate-800 hover:underline">${esc(c.customer)}</td>
+            <td class="px-2.5 sm:px-3 py-2.5"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-medium">${esc(c.sources)}</span></td>
+            <td class="px-2.5 sm:px-3 py-2.5 text-right">${fmtNum(c.orders)}</td>
+            <td class="px-2.5 sm:px-3 py-2.5 text-right font-bold text-sky-700">${fmtNum(c.qty)}</td>
+            <td class="px-2.5 sm:px-3 py-2.5 text-right text-slate-600">${c.share}%</td>
+            <td class="px-2.5 sm:px-3 py-2.5 text-right font-semibold text-amber-700">${fmtNum(c.pending)}</td>
+            <td class="px-2.5 sm:px-3 py-2.5 text-right font-bold ${c.overdue > 0 ? "text-rose-600" : "text-slate-400"}">${fmtNum(c.overdue)}</td>
+            <td class="px-2.5 sm:px-3 py-2.5 text-right font-semibold ${Number(c.slaRate) < 85 ? "text-rose-600" : "text-emerald-600"}">${c.slaRate}%</td>
+            <td class="px-2.5 sm:px-3 py-2.5 text-right ${c.defects > 0 ? "text-rose-600 font-semibold" : "text-slate-400"}">${fmtNum(c.defects)}</td>
+          </tr>`).join("") : `<tr><td colspan="10" class="p-6 text-center text-slate-400">Không có dữ liệu trong kỳ lọc.</td></tr>`;
         return;
       }
 
@@ -770,15 +818,13 @@
             <th class="px-2.5 sm:px-3 py-2.5 font-semibold">Mức độ</th>
           </tr>`;
         bodyEl.innerHTML = pageRows.length ? pageRows.map((p, i) => {
-          const cArg = esc(p.customer).replace(/'/g, "\\'");
-          const sArg = esc(p.sku).replace(/'/g, "\\'");
           const badge = p.overdue > 0
             ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 font-semibold text-[11px]">🚨 Quá hạn (${p.overdue})</span>`
             : p.pending > 0
               ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-700 font-semibold text-[11px]">🟡 Chờ giao (${p.pending})</span>`
               : `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold text-[11px]">🟢 Hoàn tất</span>`;
           return `
-            <tr onclick="openFilteredDrilldown('CUSTOMER_SKU', '${cArg}', '${sArg}')" class="hover:bg-sky-50/50 transition-colors cursor-pointer">
+            <tr onclick="openFilteredDrilldown('CUSTOMER_SKU', '${escAttr(p.customer)}', '${escAttr(p.sku)}')" class="hover:bg-sky-50/50 transition-colors cursor-pointer">
               <td class="px-2.5 sm:px-3 py-2.5 font-bold text-slate-400">${startIdx + i + 1}</td>
               <td class="px-2.5 sm:px-3 py-2.5 font-semibold text-slate-800">${esc(p.customer)}</td>
               <td class="px-2.5 sm:px-3 py-2.5 font-mono text-[11px] font-semibold text-indigo-700 hover:underline">${esc(p.sku)}</td>
@@ -905,8 +951,8 @@
       });
 
       document.getElementById("todayCustomerRows").innerHTML = list.length ? list.map(r => {
-        const cArg = esc(r.customer).replace(/'/g, "\\'");
-        const sArg = esc(r.source).replace(/'/g, "\\'");
+        const cArg = escAttr(r.customer);
+        const sArg = escAttr(r.source);
         const cellOnClick = (cnt, title, key) => cnt > 0 ? `onclick="openDrilldown('${title}', '${key}', '${sArg}', '${cArg}')"` : "";
         return `
           <tr class="group hover:bg-sky-50/40 transition-colors">
@@ -986,13 +1032,14 @@
       const qcByCust = {};
       qcFiltered.forEach(x => { qcByCust[x.customer || "Khác"] = (qcByCust[x.customer || "Khác"] || 0) + (Number(x.defect_qty) || 0); });
 
-      // Tính sẵn 3 nhóm dữ liệu trong RAM: 1. Theo Khách -> 2. Theo Khách + SKU -> 3. Theo từng đơn
+      // Tính sẵn các nhóm dữ liệu trong RAM: Top 10 + 3 tab phân tích
       const custMap = new Map();
+      const skuMap = new Map();
       const skuCustMap = new Map();
 
       filtered.forEach(o => {
         const c = o.customer || "Khác";
-        const sku = o.sku || "Chưa rõ";
+        const sku = o.sku || o.product_name || "Chưa rõ";
         const qVal = Number(o.qty) || 0;
         const isPending = !o.delivery_date;
         const isOver = isPending && (o.sla_status === "OVERDUE" || (o.due_date && o.due_date < today));
@@ -1008,7 +1055,15 @@
         if (isOver) cItem.overdue++;
         if (isBadSla) cItem.badSla++;
 
-        // 2. Nhóm theo Khách + SKU
+        // 2. Nhóm theo SKU (cho bảng Top 10 SKU & Điểm nghẽn)
+        if (!skuMap.has(sku)) skuMap.set(sku, { sku: sku, custCount: {}, orders: 0, qty: 0, badSla: 0 });
+        const sItem = skuMap.get(sku);
+        sItem.orders++;
+        sItem.qty += qVal;
+        if (isBadSla) sItem.badSla++;
+        sItem.custCount[c] = (sItem.custCount[c] || 0) + 1;
+
+        // 3. Nhóm theo Khách + SKU
         const scKey = `${c}|||${sku}`;
         if (!skuCustMap.has(scKey)) {
           skuCustMap.set(scKey, { customer: c, sku: sku, product_name: o.product_name || "", sourceSet: new Set(), orders: 0, qty: 0, pending: 0, overdue: 0 });
@@ -1031,6 +1086,42 @@
           slaRate: c.orders ? Math.max(0, ((c.orders - c.badSla) / c.orders) * 100).toFixed(1) : "100.0",
           defects: qcByCust[c.customer] || 0
         }));
+
+      // Render Bảng Top 10 Khách hàng
+      const topCust = ANALYSIS_DATA.customer.slice(0, 10);
+      document.getElementById("topCustomerRows").innerHTML = topCust.length ? topCust.map((c, idx) => `
+        <tr onclick="openFilteredDrilldown('CUSTOMER', '${escAttr(c.customer)}')" class="hover:bg-sky-50/40 transition-colors cursor-pointer">
+          <td class="px-2.5 sm:px-3 py-2.5 font-bold text-slate-400">${idx + 1}</td>
+          <td class="px-2.5 sm:px-3 py-2.5 font-semibold text-slate-800 hover:underline">${esc(c.customer)}</td>
+          <td class="px-2.5 sm:px-3 py-2.5 text-right">${fmtNum(c.orders)}</td>
+          <td class="px-2.5 sm:px-3 py-2.5 text-right font-bold text-sky-700">${fmtNum(c.qty)}</td>
+          <td class="px-2.5 sm:px-3 py-2.5 text-right text-slate-600">${c.share}%</td>
+          <td class="px-2.5 sm:px-3 py-2.5 text-right ${c.badSla > 0 ? "text-rose-600 font-semibold" : "text-slate-400"}">${fmtNum(c.badSla)}</td>
+          <td class="px-2.5 sm:px-3 py-2.5 text-right font-semibold ${Number(c.slaRate) < 85 ? "text-rose-600" : "text-emerald-600"}">${c.slaRate}%</td>
+          <td class="px-2.5 sm:px-3 py-2.5 text-right ${c.defects > 0 ? "text-rose-600 font-semibold" : "text-slate-400"}">${fmtNum(c.defects)}</td>
+        </tr>
+      `).join("") : `<tr><td colspan="8" class="p-6 text-center text-slate-400">Không có dữ liệu trong kỳ lọc.</td></tr>`;
+
+      // Render Bảng Top 10 Mã SKU & Điểm nghẽn
+      const topSku = [...skuMap.values()].sort((a, b) => b.badSla - a.badSla || b.qty - a.qty).slice(0, 10);
+      document.getElementById("topProductRows").innerHTML = topSku.length ? topSku.map((p, idx) => {
+        const mainCust = Object.entries(p.custCount).sort((a, b) => b[1] - a[1])[0]?.[0] || "";
+        const badge = p.badSla >= 10
+          ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 font-semibold text-[11px]">🚨 Nghẽn cao</span>`
+          : p.badSla > 0
+            ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-700 font-semibold text-[11px]">🟡 Theo dõi</span>`
+            : `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold text-[11px]">🟢 Ổn định</span>`;
+        return `
+          <tr onclick="openFilteredDrilldown('SKU', '${escAttr(p.sku)}')" class="hover:bg-sky-50/40 transition-colors cursor-pointer">
+            <td class="px-2.5 sm:px-3 py-2.5 font-bold text-slate-400">${idx + 1}</td>
+            <td class="px-2.5 sm:px-3 py-2.5 font-medium text-slate-800 max-w-[160px] sm:max-w-[200px] truncate hover:underline" title="${esc(p.sku)}">${esc(p.sku)}</td>
+            <td class="px-2.5 sm:px-3 py-2.5 text-slate-600">${esc(mainCust)}</td>
+            <td class="px-2.5 sm:px-3 py-2.5 text-right">${fmtNum(p.orders)}</td>
+            <td class="px-2.5 sm:px-3 py-2.5 text-right font-bold text-slate-800">${fmtNum(p.qty)}</td>
+            <td class="px-2.5 sm:px-3 py-2.5 text-right ${p.badSla > 0 ? "text-rose-600 font-bold" : "text-slate-400"}">${fmtNum(p.badSla)}</td>
+            <td class="px-2.5 sm:px-3 py-2.5">${badge}</td>
+          </tr>`;
+      }).join("") : `<tr><td colspan="7" class="p-6 text-center text-slate-400">Không có dữ liệu trong kỳ lọc.</td></tr>`;
 
       ANALYSIS_DATA.sku_customer = [...skuCustMap.values()]
         .sort((a, b) => b.qty - a.qty || b.overdue - a.overdue)
@@ -1069,4 +1160,4 @@
     startProgressiveLoad(false);
   </script>
 </body>
-</html>
+</html> 
