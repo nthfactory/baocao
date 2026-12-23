@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Báo Cáo Điều Hành Sản Xuất & Đơn Hàng (v4.9)</title>
+  <title>Báo Cáo Điều Hành Sản Xuất & Đơn Hàng (v4.10)</title>
   <link rel="icon" type="image/png" href="nthfactory.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
@@ -33,7 +33,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-xs sm:text-base font-bold tracking-tight text-white leading-snug">BÁO CÁO ĐIỀU HÀNH SẢN XUẤT & ĐƠN HÀNG</h1>
-            <span class="px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">v4.9</span>
+            <span class="px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">v4.10</span>
           </div>
           <p id="scopeHint" class="text-[11px] text-slate-300 mt-0.5 truncate">Đang khởi tạo dữ liệu nhanh...</p>
         </div>
@@ -84,7 +84,7 @@
         <div class="lg:col-span-5 bg-white rounded-xl shadow-xs border border-slate-200/90 p-3 sm:p-4 flex flex-col">
           <div class="flex items-center justify-between gap-2 mb-2.5">
             <h3 class="font-bold text-slate-700 text-xs uppercase tracking-wide truncate">⏱️ Cơ cấu Tồn chưa giao theo Hạn xuất</h3>
-            <span class="text-[10px] text-slate-400 font-medium shrink-0">Toàn hệ thống</span>
+            <span class="text-[10px] text-slate-400 font-medium shrink-0">Chạm để xem</span>
           </div>
           <div class="relative h-56 sm:h-60 w-full flex-1">
             <canvas id="todayUrgencyChart"></canvas>
@@ -226,7 +226,7 @@
         <div class="lg:col-span-6 bg-white rounded-xl shadow-xs border border-slate-200/90 p-3 sm:p-4 flex flex-col">
           <div class="flex items-center justify-between gap-2 mb-2.5">
             <h3 class="font-bold text-slate-700 text-xs uppercase tracking-wide">📈 Xu hướng Sản lượng & Đơn hàng theo ngày</h3>
-            <span class="text-[10px] text-slate-400 font-medium">Cột: SP • Đường: Đơn</span>
+            <span class="text-[10px] text-slate-400 font-medium">Chạm cột/ngày để xem</span>
           </div>
           <div class="relative h-56 sm:h-60 w-full flex-1">
             <canvas id="trendChart"></canvas>
@@ -251,7 +251,7 @@
         <div class="lg:col-span-3 bg-white rounded-xl shadow-xs border border-slate-200/90 p-3 sm:p-4 flex flex-col">
           <div class="flex items-center justify-between gap-2 mb-2.5">
             <h3 class="font-bold text-slate-700 text-xs uppercase tracking-wide">🎯 Trọng số Tiến độ SLA</h3>
-            <span class="text-[10px] text-slate-400 font-medium">Theo số đơn</span>
+            <span class="text-[10px] text-slate-400 font-medium">Chạm để xem</span>
           </div>
           <div class="relative h-56 sm:h-60 w-full flex-1">
             <canvas id="slaChart"></canvas>
@@ -387,7 +387,7 @@
   </div>
 
   <script>
-    const APP_VERSION = "v4.9";
+    const APP_VERSION = "v4.10";
     const API_URL = "https://script.google.com/macros/s/AKfycbyF0NOK23SXv7oYp4KuePTXoNGQeZCAlZM1oUMF2b0sJTM36DcxNBqZY6jAxKgfUalm/exec";
     const LOCAL_CACHE_KEY = "NTH_EXEC_REPORT_CACHE_V3";
     const AUTO_REFRESH_MS = 4 * 60 * 1000; // Tự động làm mới mỗi 4 phút
@@ -399,6 +399,13 @@
     let WEIGHT_MODE = "customer";
     let TODAY_CHART_UNIT = "qty";
     let CHARTS = { todayCust: null, todayUrgency: null, trend: null, weight: null, sla: null };
+    let CHART_STATE = {
+      todayTop8Customers: [],
+      trendDays: [],
+      trendDateField: "order_date",
+      weightLabels: [],
+      weightTop5Set: new Set()
+    };
     let currentRange = "7d";
     let currentPage = 1;
     let pageSize = 50;
@@ -614,6 +621,123 @@
       renderFiltered();
     }
 
+    // --- XỬ LÝ CHẠM MỞ CHI TIẾT TRÊN CẢ 5 BIỂU ĐỒ (0MS TỪ RAM) ---
+    function chartHoverPointer(event, elements) {
+      if (event && event.native && event.native.target) {
+        event.native.target.style.cursor = elements && elements.length ? "pointer" : "default";
+      }
+    }
+
+    function handleTodayCustChartClick(event, elements, chart) {
+      const exact = chart.getElementsAtEventForMode(event, "nearest", { intersect: true }, true);
+      const hit = exact[0] || elements[0];
+      if (!hit) return;
+
+      const cust = CHART_STATE.todayTop8Customers[hit.index];
+      if (!cust) return;
+
+      const today = getLocalDateStr(0);
+      const dsIdx = exact[0] ? exact[0].datasetIndex : -1;
+      const statusNames = ["Quá hạn", "Hẹn hôm nay", "Tồn còn hạn"];
+      const list = DATA.orders.filter(o => {
+        if (o.delivery_date) return false;
+        if ((o.customer || "Khác") !== cust) return false;
+        const isOver = o.sla_status === "OVERDUE" || (o.due_date && o.due_date < today);
+        const isToday = !isOver && o.due_date === today;
+        if (dsIdx === 0) return isOver;
+        if (dsIdx === 1) return isToday;
+        if (dsIdx === 2) return !isOver && !isToday;
+        return true;
+      });
+
+      const title = dsIdx >= 0
+        ? `📊 Tồn đơn: ${cust} • ${statusNames[dsIdx]}`
+        : `📊 Toàn bộ tồn đơn: ${cust}`;
+      openDrilldownWithList(title, list, "sku_customer");
+    }
+
+    function handleTodayUrgencyChartClick(event, elements) {
+      const hit = elements[0];
+      if (!hit) return;
+      const today = getLocalDateStr(0);
+      const day3 = getLocalDateStr(3);
+      const bucketNames = ["🚨 Tồn quá hạn", "🔥 Hẹn giao hôm nay", "⏳ Sắp tới hạn (1-3 ngày)", "📅 Còn hạn (> 3 ngày)"];
+
+      const list = DATA.orders.filter(o => {
+        if (o.delivery_date) return false;
+        const isOver = o.sla_status === "OVERDUE" || (o.due_date && o.due_date < today);
+        const isToday = !isOver && o.due_date === today;
+        const isSoon = !isOver && !isToday && o.due_date && o.due_date <= day3;
+        if (hit.index === 0) return isOver;
+        if (hit.index === 1) return isToday;
+        if (hit.index === 2) return isSoon;
+        return !isOver && !isToday && !isSoon;
+      });
+
+      openDrilldownWithList(bucketNames[hit.index] || "Tồn chưa giao", list, "customer");
+    }
+
+    function handleTrendChartClick(event, elements, chart) {
+      const exact = chart.getElementsAtEventForMode(event, "nearest", { intersect: true }, true);
+      const hit = exact[0] || elements[0];
+      if (!hit) return;
+
+      const dayIso = CHART_STATE.trendDays[hit.index];
+      if (!dayIso) return;
+      const dateField = CHART_STATE.trendDateField;
+      const dsIdx = exact[0] ? exact[0].datasetIndex : -1;
+
+      const list = LAST_FILTERED.filter(o => {
+        if (o[dateField] !== dayIso) return false;
+        if (dsIdx === 0) return o.source === "Customs";
+        if (dsIdx === 1) return o.source === "FBA";
+        return true;
+      });
+
+      const dayDisplay = dayIso.split("-").reverse().join("/");
+      const srcSuffix = dsIdx === 0 ? " • Customs" : dsIdx === 1 ? " • FBA" : "";
+      openDrilldownWithList(`📈 Đơn ngày ${dayDisplay}${srcSuffix}`, list, "customer");
+    }
+
+    function handleWeightChartClick(event, elements) {
+      const hit = elements[0];
+      if (!hit) return;
+      const label = CHART_STATE.weightLabels[hit.index];
+      if (!label || label === "Chưa có dữ liệu") return;
+
+      if (WEIGHT_MODE === "source") {
+        const list = LAST_FILTERED.filter(o => (o.source || "Khác") === label);
+        openDrilldownWithList(`🍩 Nguồn: ${label} (Kỳ lọc)`, list, "customer");
+      } else if (label === "Khách khác") {
+        const topSet = CHART_STATE.weightTop5Set;
+        const list = LAST_FILTERED.filter(o => !topSet.has(o.customer || "Khác"));
+        openDrilldownWithList("🍩 Nhóm Khách khác (Kỳ lọc)", list, "customer");
+      } else {
+        openFilteredDrilldown("CUSTOMER", label);
+      }
+    }
+
+    function handleSlaChartClick(event, elements) {
+      const hit = elements[0];
+      if (!hit) return;
+      const slaConfig = [
+        { key: "DELIVERED_ON_TIME", label: "✅ Đơn giao đúng hạn (Kỳ lọc)" },
+        { key: "IN_PROGRESS", label: "⏳ Đơn chờ giao trong hạn (Kỳ lọc)" },
+        { key: "OVERDUE", label: "🚨 Đơn quá hạn (Kỳ lọc)" },
+        { key: "DELIVERED_LATE", label: "⚠️ Đơn giao trễ (Kỳ lọc)" }
+      ];
+      const target = slaConfig[hit.index];
+      if (!target) return;
+
+      const list = LAST_FILTERED.filter(o => {
+        if (target.key === "IN_PROGRESS") {
+          return o.sla_status !== "DELIVERED_ON_TIME" && o.sla_status !== "OVERDUE" && o.sla_status !== "DELIVERED_LATE";
+        }
+        return o.sla_status === target.key;
+      });
+      openDrilldownWithList(target.label, list, "customer");
+    }
+
     // --- BIỂU ĐỒ PHÂN KHU 1: CẢNH BÁO & TỒN ĐƠN HÔM NAY ---
     function setTodayChartUnit(unit) {
       TODAY_CHART_UNIT = unit;
@@ -677,6 +801,7 @@
         .slice(0, 8);
 
       const cLabels = top8.map(x => x.customer);
+      CHART_STATE.todayTop8Customers = cLabels;
       const sOver = top8.map(x => isQty ? x.overQty : x.overCnt);
       const sToday = top8.map(x => isQty ? x.todayQty : x.todayCnt);
       const sOther = top8.map(x => isQty ? x.otherQty : x.otherCnt);
@@ -706,11 +831,13 @@
             animation: { duration: 200 },
             layout: { padding: { right: 18 } },
             interaction: { mode: "index", intersect: false },
+            onHover: chartHoverPointer,
+            onClick: handleTodayCustChartClick,
             plugins: {
               legend: { position: "bottom", labels: { boxWidth: 10, padding: 10, font: { size: 10, family: "Inter" } } },
               tooltip: {
                 callbacks: {
-                  label: ctx => `${ctx.dataset.label}: ${fmtNum(ctx.raw)} ${TODAY_CHART_UNIT === "qty" ? "SP" : "đơn"}`
+                  label: ctx => `${ctx.dataset.label}: ${fmtNum(ctx.raw)} ${TODAY_CHART_UNIT === "qty" ? "SP" : "đơn"} (Chạm để xem)`
                 }
               },
               datalabels: {
@@ -755,6 +882,8 @@
             maintainAspectRatio: false,
             cutout: "52%",
             animation: { duration: 200 },
+            onHover: chartHoverPointer,
+            onClick: handleTodayUrgencyChartClick,
             plugins: {
               legend: { position: "bottom", labels: { boxWidth: 10, padding: 8, font: { size: 10, family: "Inter" } } },
               tooltip: {
@@ -810,18 +939,21 @@
         labels = sorted.map(x => x[0]);
         values = sorted.map(x => x[1]);
         colors = labels.map(l => l === "FBA" ? "#f59e0b" : l === "Customs" ? "#0284c7" : "#64748b");
+        CHART_STATE.weightTop5Set = new Set();
       } else {
         const palette = ["#0284c7", "#1e3a5f", "#0ea5e9", "#6366f1", "#f59e0b", "#cbd5e1"];
         const custList = ANALYSIS_DATA.customer || [];
         const top5 = custList.slice(0, 5);
         const othersQty = custList.slice(5).reduce((s, c) => s + c.qty, 0);
         labels = top5.map(c => c.customer);
+        CHART_STATE.weightTop5Set = new Set(labels);
         values = top5.map(c => c.qty);
         if (othersQty > 0) { labels.push("Khách khác"); values.push(othersQty); }
         colors = labels.map((_, i) => palette[i % palette.length]);
       }
 
       if (!labels.length) { labels = ["Chưa có dữ liệu"]; values = [1]; colors = ["#e2e8f0"]; }
+      CHART_STATE.weightLabels = labels;
       const total = values.reduce((a, b) => a + b, 0) || 1;
 
       const ctx = document.getElementById("weightChart").getContext("2d");
@@ -839,6 +971,8 @@
             maintainAspectRatio: false,
             cutout: "52%",
             animation: { duration: 200 },
+            onHover: chartHoverPointer,
+            onClick: handleWeightChartClick,
             plugins: {
               legend: { position: "bottom", labels: { boxWidth: 10, padding: 8, font: { size: 10, family: "Inter" } } },
               tooltip: {
@@ -878,6 +1012,8 @@
         else g.cusQty += q;
       });
       const days = [...dayMap.keys()].sort();
+      CHART_STATE.trendDays = days;
+      CHART_STATE.trendDateField = dateField;
       const dayLabels = days.map(d => d.slice(8, 10) + "/" + d.slice(5, 7));
       const cusSeries = days.map(d => dayMap.get(d).cusQty);
       const fbaSeries = days.map(d => dayMap.get(d).fbaQty);
@@ -926,6 +1062,8 @@
             animation: { duration: 200 },
             layout: { padding: { top: 18 } },
             interaction: { mode: "index", intersect: false },
+            onHover: chartHoverPointer,
+            onClick: handleTrendChartClick,
             plugins: {
               legend: { position: "bottom", labels: { boxWidth: 10, padding: 10, font: { size: 10, family: "Inter" } } }
             },
@@ -965,6 +1103,8 @@
             maintainAspectRatio: false,
             cutout: "52%",
             animation: { duration: 200 },
+            onHover: chartHoverPointer,
+            onClick: handleSlaChartClick,
             plugins: {
               legend: { position: "bottom", labels: { boxWidth: 10, padding: 8, font: { size: 10, family: "Inter" } } },
               tooltip: {
@@ -1419,7 +1559,6 @@
         </div>
       `).join("");
 
-      // Render 2 biểu đồ khu Cảnh báo & Tồn đơn hôm nay
       renderTodayCharts();
 
       const map = new Map();
@@ -1681,4 +1820,4 @@
     startProgressiveLoad(false);
   </script>
 </body>
-</html>
+</html> 
