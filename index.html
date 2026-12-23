@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Báo Cáo Điều Hành Sản Xuất & Đơn Hàng (v4.4)</title>
+  <title>Báo Cáo Điều Hành Sản Xuất & Đơn Hàng (v4.5)</title>
   <link rel="icon" type="image/png" href="nthfactory.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -30,7 +30,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-xs sm:text-base font-bold tracking-tight text-white leading-snug">BÁO CÁO ĐIỀU HÀNH SẢN XUẤT & ĐƠN HÀNG</h1>
-            <span class="px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">v4.4</span>
+            <span class="px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">v4.5</span>
           </div>
           <p id="scopeHint" class="text-[11px] text-slate-300 mt-0.5 truncate">Đang khởi tạo dữ liệu nhanh...</p>
         </div>
@@ -57,7 +57,7 @@
         <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-sky-100 text-sky-800 border border-sky-200">Khu vực cố định hôm nay</span>
       </div>
 
-      <div id="todayCards" class="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3.5"></div>
+      <div id="todayCards" class="grid grid-cols-2 lg:grid-cols-5 gap-2 sm:gap-3.5"></div>
 
       <div class="bg-white rounded-xl shadow-xs border border-slate-200/90 overflow-hidden">
         <div class="px-3 sm:px-4 py-2.5 sm:py-3 bg-slate-50 border-b border-slate-200/80 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2">
@@ -310,7 +310,7 @@
   </div>
 
   <script>
-    const APP_VERSION = "v4.4";
+    const APP_VERSION = "v4.5";
     const API_URL = "https://script.google.com/macros/s/AKfycbyF0NOK23SXv7oYp4KuePTXoNGQeZCAlZM1oUMF2b0sJTM36DcxNBqZY6jAxKgfUalm/exec";
     const LOCAL_CACHE_KEY = "NTH_EXEC_REPORT_CACHE_V3";
     let DATA = { orders: [], qc: [] };
@@ -530,6 +530,7 @@
         if (customerFilter && (o.customer || "Khác") !== customerFilter) return false;
         if (filterKey === "NEW_TODAY") return o.order_date === today;
         if (filterKey === "DUE_TODAY") return o.due_date === today;
+        if (filterKey === "DUE_TODAY_PENDING") return !o.delivery_date && o.due_date === today;
         if (filterKey === "SHIPPED_TODAY") return o.delivery_date === today;
         if (filterKey === "BACKLOG") return !o.delivery_date;
         if (filterKey === "OVERDUE") return !o.delivery_date && (o.sla_status === "OVERDUE" || (o.due_date && o.due_date < today));
@@ -877,6 +878,7 @@
       const dueToday = DATA.orders.filter(o => o.due_date === today);
       const shippedToday = DATA.orders.filter(o => o.delivery_date === today);
       const backlogAll = DATA.orders.filter(o => !o.delivery_date);
+      const dueTodayPending = backlogAll.filter(o => o.due_date === today);
       const overdueAll = backlogAll.filter(o => o.sla_status === "OVERDUE" || (o.due_date && o.due_date < today));
 
       const sumQty = arr => arr.reduce((s, o) => s + (Number(o.qty) || 0), 0);
@@ -893,11 +895,12 @@
       document.getElementById("todayCards").innerHTML = [
         ["⚡ Đơn mới", `${fmtNum(newToday.length)} đơn`, `${fmtNum(sumQty(newToday))} SP • ${splitSrc(newToday, "⚡ Đơn mới hôm nay", "NEW_TODAY")}`, "border-slate-200/80 border-t-[3px] sm:border-t-4 border-t-sky-500 bg-white", "text-sky-700", "NEW_TODAY", "⚡ Đơn mới hôm nay"],
         ["📅 Hẹn giao", `${fmtNum(dueToday.length)} đơn`, `<span onclick="event.stopPropagation(); openDrilldown('🚚 Đã xuất hôm nay', 'SHIPPED_TODAY')" class="underline decoration-dotted hover:text-emerald-700 cursor-pointer">Đã xuất: <b>${fmtNum(shippedToday.length)}</b> (${fmtNum(sumQty(shippedToday))} SP)</span>`, "border-slate-200/80 border-t-[3px] sm:border-t-4 border-t-indigo-500 bg-white", "text-indigo-700", "DUE_TODAY", "📅 Hẹn giao hôm nay"],
+        ["🔥 Hôm nay chưa giao", `${fmtNum(dueTodayPending.length)} đơn`, `${fmtNum(sumQty(dueTodayPending))} SP cần xuất hôm nay • ${splitSrc(dueTodayPending, "🔥 Đơn hẹn hôm nay chưa giao", "DUE_TODAY_PENDING")}`, "col-span-2 lg:col-span-1 border-orange-300/90 border-t-[3px] sm:border-t-4 border-t-orange-500 bg-orange-50/60", "text-orange-700", "DUE_TODAY_PENDING", "🔥 Đơn hẹn hôm nay chưa giao"],
         ["⏳ Tồn chưa giao", `${fmtNum(backlogAll.length)} đơn`, `${fmtNum(sumQty(backlogAll))} SP • ${splitSrc(backlogAll, "⏳ Tồn chưa giao", "BACKLOG")}`, "border-amber-200/80 border-t-[3px] sm:border-t-4 border-t-amber-500 bg-amber-50/30", "text-amber-700", "BACKLOG", "⏳ Tồn chưa giao"],
         ["🚨 Tồn quá hạn", `${fmtNum(overdueAll.length)} đơn`, `${fmtNum(sumQty(overdueAll))} SP • ${splitSrc(overdueAll, "🚨 Tồn quá hạn", "OVERDUE")}`, "border-rose-200/80 border-t-[3px] sm:border-t-4 border-t-rose-500 bg-rose-50/40", "text-rose-700", "OVERDUE", "🚨 Tồn quá hạn"]
       ].map(([title, main, sub, cls, txt, key, fullTitle]) => `
         <div onclick="openDrilldown('${fullTitle}', '${key}')" class="p-2.5 sm:p-4 rounded-xl border shadow-xs cursor-pointer hover:shadow-md transition ${cls}">
-          <div class="text-[11px] sm:text-xs font-semibold text-slate-500 flex justify-between items-center gap-1">
+          <div class="text-[11px] sm:text-xs font-semibold text-slate-600 flex justify-between items-center gap-1">
             <span class="truncate">${title}</span>
             <span class="text-[10px] text-slate-400 shrink-0">↗</span>
           </div>
