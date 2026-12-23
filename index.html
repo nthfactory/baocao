@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NTH - Theo Dõi Tồn Đơn & Cảnh Báo</title>
+  <title>NTH - Theo Dõi Tồn Đơn & Cảnh Báo (v2.3.0)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
@@ -20,8 +20,11 @@
           <div class="text-[10px] text-slate-300 mt-1 tracking-wide">176 Nguyễn Văn Giáp • Từ Liêm</div>
         </div>
         <div>
-          <h1 class="text-lg md:text-xl font-extrabold text-slate-900">NTH — Điều Khiển & Theo Dõi 3 Sheet</h1>
-          <p id="updatedAt" class="text-xs text-slate-500">Đang khởi tạo...</p>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-lg md:text-xl font-extrabold text-slate-900">NTH — Điều Khiển & Theo Dõi 3 Sheet</h1>
+            <span class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[11px] font-black">UI v2.3.0</span>
+          </div>
+          <p id="updatedAt" class="text-xs text-slate-500">Đang khởi tạo (UI v2.3.0)...</p>
         </div>
       </div>
 
@@ -33,7 +36,7 @@
     </header>
 
     <section class="bg-white border border-slate-200 rounded-xl px-4 py-2 text-xs text-slate-600 flex flex-wrap items-center justify-between gap-2">
-      <span id="metaBuild">Build: đang gọi API...</span>
+      <span id="metaBuild">UI v2.3.0 (2026-12-23 11:33) • Build: đang gọi API...</span>
       <span id="metaSheet" class="font-mono text-[11px] text-slate-500">Deploy: AKfycbzmyTRNT...rgq7</span>
     </section>
 
@@ -76,6 +79,7 @@
   </div>
 
   <script>
+    const UI_VERSION = 'v2.3.0-20261223-1133';
     const API_URL = 'https://script.google.com/macros/s/AKfycbzmyTRNT-Q3kc3om83xDuYDixEC56_kVtMteyg_WwGBbxn_Hnt72gcKI1VmEZnSrgq7/exec';
     const DEPLOY_TAG = API_URL.split('/s/')[1]?.split('/')[0] || 'unknown';
     const STATE = { tab: 'ton', sheets: { ton: null, canhbao: null, tonghop: null }, meta: null, updatedAt: null, filteredRows: [], chart: null };
@@ -129,7 +133,7 @@
       const btn = document.getElementById('btnRefresh');
       btn.disabled = true;
       btn.textContent = 'Đang tải...';
-      document.getElementById('metaBuild').textContent = 'Build: đang tải từng sheet...';
+      document.getElementById('metaBuild').textContent = `${UI_VERSION} • đang tải từng sheet...`;
       const qSuffix = refresh ? '&refresh=1' : '';
       const keys = ['ton', 'canhbao', 'tonghop'];
 
@@ -169,7 +173,7 @@
         const json = await callApi('meta=1');
         STATE.meta = json.meta || STATE.meta;
         renderMeta(STATE.meta || {}, STATE.updatedAt, '');
-        if (showAlert) alert(JSON.stringify(json.meta || json, null, 2));
+        if (showAlert) alert(JSON.stringify({ ui: UI_VERSION, api: json.meta || json }, null, 2));
       } catch (err) {
         if (showAlert) alert('Lỗi kiểm tra deploy: ' + err.message);
       }
@@ -179,8 +183,8 @@
       const timeStr = updatedAt ? new Date(updatedAt).toLocaleString('vi-VN') : '-';
       document.getElementById('updatedAt').textContent = `Cập nhật: ${timeStr}`;
       document.getElementById('metaBuild').textContent = errText
-        ? `Build: ${meta.version || '-'} • Cảnh báo: ${errText}`
-        : `Build: ${meta.version || '-'} • ${meta.env || '-'} • Script: ${(meta.scriptId || '').slice(0, 10) || '-'}`;
+        ? `${UI_VERSION} • API ${meta.version || '-'} • Lỗi: ${errText}`
+        : `${UI_VERSION} • API ${meta.version || '-'} • ${meta.env || '-'} • Script: ${(meta.scriptId || '').slice(0, 10) || '-'}`;
       document.getElementById('metaSheet').textContent = `Deploy: ${DEPLOY_TAG.slice(0, 12)}... • Sheet: ${meta.spreadsheetName || '-'}`;
     }
 
