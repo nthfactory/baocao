@@ -22,9 +22,12 @@
       </div>
     </div>
 
-    <!-- PHẦN 1: TÌNH HÌNH HÔM NAY & TỒN ĐƠN HÔM NAY (CỐ ĐỊNH) -->
+    <!-- PHẦN 1: TÌNH HÌNH HÔM NAY -->
     <section class="space-y-3">
-      <h2 class="text-sm font-bold text-[#1B4965] uppercase tracking-wide">⚡ Tình hình hôm nay & Tình trạng tồn đơn (<span id="todayLabel"></span>)</h2>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-sm font-bold text-[#1B4965] uppercase tracking-wide">⚡ Tình hình hôm nay & Tình trạng tồn đơn (<span id="todayLabel"></span>)</h2>
+        <span class="text-xs text-slate-500">💡 Bấm trực tiếp vào bất kỳ số nào để mở chi tiết đơn hàng</span>
+      </div>
       <div id="todayCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
 
       <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
@@ -160,11 +163,66 @@
 
   </div>
 
+  <!-- DRAWER CHI TIẾT ĐƠN HÀNG (MỞ TỨC THÌ KHI BẤM SỐ) -->
+  <div id="drillOverlay" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-[1px] flex justify-end">
+    <aside id="drillPanel" class="w-full max-w-5xl bg-white h-full shadow-2xl flex flex-col border-l border-slate-200">
+      <div class="bg-[#1B4965] text-white px-5 py-3.5 flex items-center justify-between gap-3">
+        <div>
+          <div id="drillTitle" class="font-bold text-sm md:text-base">Chi tiết đơn hàng</div>
+          <div id="drillSubtitle" class="text-xs text-sky-100 mt-0.5">0 đơn • 0 SP</div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="drillCopyIds" class="text-xs bg-white/15 hover:bg-white/25 px-3 py-1.5 rounded-lg font-semibold">Copy mã đơn</button>
+          <button id="drillCsv" class="text-xs bg-amber-400 hover:bg-amber-300 text-slate-950 px-3 py-1.5 rounded-lg font-bold">Xuất CSV</button>
+          <button id="drillClose" class="text-xs bg-rose-600 hover:bg-rose-500 text-white px-3 py-1.5 rounded-lg font-bold">✕ Đóng (ESC)</button>
+        </div>
+      </div>
+
+      <div class="p-3.5 bg-slate-50 border-b border-slate-200 grid grid-cols-1 md:grid-cols-4 gap-2.5">
+        <input id="drillSearch" type="text" placeholder="Lọc nhanh mã đơn, SKU, tên SP..." class="bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-xs md:col-span-2">
+        <select id="drillSla" class="bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs">
+          <option value="">Mọi trạng thái SLA</option>
+          <option value="OVERDUE">Quá hạn</option>
+          <option value="IN_PROGRESS">Chờ giao</option>
+          <option value="DELIVERED_LATE">Giao trễ</option>
+          <option value="DELIVERED_ON_TIME">Đúng hạn</option>
+        </select>
+        <div id="drillStats" class="text-xs font-semibold text-slate-700 flex items-center justify-end px-2"></div>
+      </div>
+
+      <div class="flex-1 overflow-auto">
+        <table class="w-full text-xs text-left">
+          <thead class="bg-slate-900 text-white uppercase sticky top-0">
+            <tr>
+              <th class="p-2.5">#</th>
+              <th class="p-2.5">Nguồn</th>
+              <th class="p-2.5">Khách</th>
+              <th class="p-2.5">Mã đơn</th>
+              <th class="p-2.5">SKU</th>
+              <th class="p-2.5">Sản phẩm</th>
+              <th class="p-2.5 text-right">SL</th>
+              <th class="p-2.5">Order</th>
+              <th class="p-2.5">Hạn giao</th>
+              <th class="p-2.5">Giao TT</th>
+              <th class="p-2.5">SLA</th>
+              <th class="p-2.5">BOM</th>
+            </tr>
+          </thead>
+          <tbody id="drillRows" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </aside>
+  </div>
+
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbyF0NOK23SXv7oYp4KuePTXoNGQeZCAlZM1oUMF2b0sJTM36DcxNBqZY6jAxKgfUalm/exec";
     const LOCAL_CACHE_KEY = "NTH_EXEC_REPORT_CACHE_V3";
     let DATA = { orders: [], qc: [] };
+    let INDEX = null;
     let currentRange = "7d";
+    let currentFiltered = [];
+    let drillBaseRows = [];
+    let drillShownRows = [];
 
     const fmtNum = n => (Number(n) || 0).toLocaleString("vi-VN");
     const esc = s => String(s || "").replace(/[&<>"']/g, m => ({ "&":"&","<":"<",">":">",'"':""","'":"'" }[m]));
@@ -205,34 +263,76 @@
       }
     }
 
+    function buildIndex(orders) {
+      const today = getLocalDateStr(0);
+      const byCust = new Map();
+      const byProd = new Map();
+      const byCustSrc = new Map();
+      const todayNew = [], todayDue = [], todayShipped = [], backlog = [], overdue = [];
+
+      for (let i = 0; i < orders.length; i++) {
+        const o = orders[i];
+        const c = o.customer || "Khác";
+        const p = o.product_name || o.sku || "Chưa rõ";
+        const csKey = `${c}|||${o.source || ""}`;
+
+        if (!byCust.has(c)) byCust.set(c, []);
+        byCust.get(c).push(o);
+
+        if (!byProd.has(p)) byProd.set(p, []);
+        byProd.get(p).push(o);
+
+        if (!byCustSrc.has(csKey)) byCustSrc.set(csKey, { newRows: [], dueRows: [], shippedRows: [], pendingRows: [], overdueRows: [] });
+        const g = byCustSrc.get(csKey);
+
+        const isNew = o.order_date === today;
+        const isDue = o.due_date === today;
+        const isShipped = o.delivery_date === today;
+        const isPending = !o.delivery_date;
+        const isOverdue = isPending && (o.sla_status === "OVERDUE" || (o.due_date && o.due_date < today));
+
+        if (isNew) { todayNew.push(o); g.newRows.push(o); }
+        if (isDue) { todayDue.push(o); g.dueRows.push(o); }
+        if (isShipped) { todayShipped.push(o); g.shippedRows.push(o); }
+        if (isPending) { backlog.push(o); g.pendingRows.push(o); }
+        if (isOverdue) { overdue.push(o); g.overdueRows.push(o); }
+      }
+      return { today, byCust, byProd, byCustSrc, todayNew, todayDue, todayShipped, backlog, overdue };
+    }
+
     function unpackPayload(raw) {
-      if (!raw || !raw.dict) return { orders: raw?.orders || [], qc: raw?.qc || [] };
+      if (!raw || !raw.dict) {
+        const orders = raw?.orders || [];
+        return { orders, qc: raw?.qc || [], index: buildIndex(orders) };
+      }
       const { src, cust, prod, sla, bom } = raw.dict;
-      return {
-        orders: (raw.orders || []).map(r => ({
-          source: src[r[0]] || "",
-          customer: cust[r[1]] || "",
-          order_id: r[2] || "",
-          sku: r[3] || "",
-          product_name: prod[r[4]] || "",
-          qty: r[5] || 0,
-          order_date: r[6] || "",
-          due_date: r[7] || "",
-          delivery_date: r[8] || "",
-          sla_status: sla[r[9]] || "",
-          bom_status: bom[r[10]] || ""
-        })),
-        qc: (raw.qc || []).map(r => ({
-          qc_date: r[0] || "",
-          customer: cust[r[1]] || "",
-          defect_qty: r[2] || 0
-        }))
-      };
+      const orders = (raw.orders || []).map(r => ({
+        source: src[r[0]] || "",
+        customer: cust[r[1]] || "",
+        order_id: r[2] || "",
+        sku: r[3] || "",
+        product_name: prod[r[4]] || "",
+        qty: r[5] || 0,
+        order_date: r[6] || "",
+        due_date: r[7] || "",
+        delivery_date: r[8] || "",
+        sla_status: sla[r[9]] || "",
+        bom_status: bom[r[10]] || ""
+      }));
+      const qc = (raw.qc || []).map(r => ({
+        qc_date: r[0] || "",
+        customer: cust[r[1]] || "",
+        defect_qty: r[2] || 0
+      }));
+      return { orders, qc, index: buildIndex(orders) };
     }
 
     function applyPayload(raw, labelPrefix = "✅") {
       if (!raw || raw.ok === false) throw new Error(raw?.error || "Payload rỗng");
-      DATA = unpackPayload(raw);
+      const unpacked = unpackPayload(raw);
+      DATA = { orders: unpacked.orders, qc: unpacked.qc };
+      INDEX = unpacked.index;
+
       const timeStr = raw.updated_at ? new Date(raw.updated_at).toLocaleTimeString("vi-VN") : new Date().toLocaleTimeString("vi-VN");
       document.getElementById("syncTime").textContent = `${labelPrefix} ${timeStr}`;
       document.getElementById("scopeHint").textContent = raw.cutoff === "ALL"
@@ -246,7 +346,6 @@
       applyQuickRange(currentRange);
     }
 
-    // TẢI 2 NHỊP: Nhịp 0 (Cache máy) -> Nhịp 1 (7 ngày) -> Nhịp 2 (60 ngày chạy ngầm)
     async function startProgressiveLoad(force = false) {
       if (!force) {
         try {
@@ -254,14 +353,12 @@
           if (saved) applyPayload(JSON.parse(saved), "⚡ Cache");
         } catch (e) {}
       }
-
       try {
         document.getElementById("syncTime").textContent = "⏳ Đang tải 7 ngày...";
         const raw7 = await callApi(`days=7${force ? "&refresh=1" : ""}`);
         applyPayload(raw7, "✅ 7 ngày •");
         try { localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify(raw7)); } catch (e) {}
 
-        // Nhịp 2: Âm thầm tải thêm 60 ngày ở chế độ nền
         document.getElementById("syncTime").textContent = "🔄 Đang nạp thêm 60 ngày...";
         const raw60 = await callApi(`days=60${force ? "&refresh=1" : ""}`);
         applyPayload(raw60, "✅ Đủ 60 ngày •");
@@ -311,16 +408,15 @@
       renderFiltered();
     }
 
+    function numBtn(val, kind, extra = "", cls = "") {
+      const n = Number(val) || 0;
+      if (!n) return `<span class="text-slate-400 ${cls}">0</span>`;
+      return `<button type="button" data-drill="${kind}" data-extra="${esc(extra)}" class="underline decoration-dotted underline-offset-2 hover:text-sky-700 cursor-pointer font-semibold ${cls}" title="Bấm mở chi tiết">${fmtNum(n)}</button>`;
+    }
+
     function renderTodaySection() {
-      const today = getLocalDateStr(0);
-      document.getElementById("todayLabel").textContent = today.split("-").reverse().join("/");
-
-      const newToday = DATA.orders.filter(o => o.order_date === today);
-      const dueToday = DATA.orders.filter(o => o.due_date === today);
-      const shippedToday = DATA.orders.filter(o => o.delivery_date === today);
-      const backlogAll = DATA.orders.filter(o => !o.delivery_date);
-      const overdueAll = backlogAll.filter(o => o.sla_status === "OVERDUE" || (o.due_date && o.due_date < today));
-
+      if (!INDEX) return;
+      document.getElementById("todayLabel").textContent = INDEX.today.split("-").reverse().join("/");
       const sumQty = arr => arr.reduce((s, o) => s + (Number(o.qty) || 0), 0);
       const splitSrc = arr => {
         const cus = arr.filter(o => o.source === "Customs");
@@ -329,52 +425,40 @@
       };
 
       document.getElementById("todayCards").innerHTML = [
-        ["⚡ Đơn mới hôm nay", `${fmtNum(newToday.length)} đơn`, `${fmtNum(sumQty(newToday))} sản phẩm • ${splitSrc(newToday)}`, "border-sky-200 bg-white", "text-[#1B4965]"],
-        ["📅 Hẹn giao hôm nay", `${fmtNum(dueToday.length)} đơn`, `Đã xuất hôm nay: ${fmtNum(shippedToday.length)} đơn (${fmtNum(sumQty(shippedToday))} SP)`, "border-indigo-200 bg-white", "text-indigo-700"],
-        ["⏳ Tồn chưa giao (Toàn hệ thống)", `${fmtNum(backlogAll.length)} đơn`, `${fmtNum(sumQty(backlogAll))} SP • ${splitSrc(backlogAll)}`, "border-amber-200 bg-amber-50/40", "text-amber-700"],
-        ["🚨 Tồn quá hạn cần xử lý", `${fmtNum(overdueAll.length)} đơn`, `${fmtNum(sumQty(overdueAll))} SP • ${splitSrc(overdueAll)}`, "border-rose-200 bg-rose-50/50", "text-rose-700"]
-      ].map(([title, main, sub, cls, txt]) => `
+        ["⚡ Đơn mới hôm nay", INDEX.todayNew.length, "today_new", `${fmtNum(sumQty(INDEX.todayNew))} SP • ${splitSrc(INDEX.todayNew)}`, "border-sky-200 bg-white", "text-[#1B4965]"],
+        ["📅 Hẹn giao hôm nay", INDEX.todayDue.length, "today_due", `Đã xuất hôm nay: ${fmtNum(INDEX.todayShipped.length)} đơn (${fmtNum(sumQty(INDEX.todayShipped))} SP)`, "border-indigo-200 bg-white", "text-indigo-700"],
+        ["⏳ Tồn chưa giao", INDEX.backlog.length, "backlog", `${fmtNum(sumQty(INDEX.backlog))} SP • ${splitSrc(INDEX.backlog)}`, "border-amber-200 bg-amber-50/40", "text-amber-700"],
+        ["🚨 Tồn quá hạn", INDEX.overdue.length, "overdue", `${fmtNum(sumQty(INDEX.overdue))} SP • ${splitSrc(INDEX.overdue)}`, "border-rose-200 bg-rose-50/50", "text-rose-700"]
+      ].map(([title, cnt, kind, sub, cls, txt]) => `
         <div class="p-3.5 rounded-xl border shadow-sm ${cls}">
           <div class="text-xs font-semibold text-slate-500">${title}</div>
-          <div class="text-2xl font-bold mt-1 ${txt}">${main}</div>
+          <div class="text-2xl font-bold mt-1 ${txt}">${numBtn(cnt, kind, "", txt)} <span class="text-sm font-semibold">đơn</span></div>
           <div class="text-[11px] text-slate-500 mt-1">${sub}</div>
         </div>
       `).join("");
 
-      const map = new Map();
-      DATA.orders.forEach(o => {
-        const isNew = o.order_date === today;
-        const isDue = o.due_date === today;
-        const isShipped = o.delivery_date === today;
-        const isPending = !o.delivery_date;
-        const isOverdue = isPending && (o.sla_status === "OVERDUE" || (o.due_date && o.due_date < today));
-        if (!isNew && !isDue && !isShipped && !isPending) return;
+      const rows = [...INDEX.byCustSrc.entries()]
+        .map(([key, g]) => {
+          const [customer, source] = key.split("|||");
+          return { customer, source, ...g, newQty: sumQty(g.newRows) };
+        })
+        .filter(r => r.newRows.length || r.dueRows.length || r.shippedRows.length || r.pendingRows.length)
+        .sort((a, b) => b.overdueRows.length - a.overdueRows.length || b.pendingRows.length - a.pendingRows.length);
 
-        const key = `${o.customer || "Khác"}|||${o.source || ""}`;
-        if (!map.has(key)) map.set(key, { customer: o.customer || "Khác", source: o.source || "", newCnt: 0, newQty: 0, dueCnt: 0, shippedCnt: 0, pendingCnt: 0, overdueCnt: 0 });
-        const g = map.get(key);
-        const q = Number(o.qty) || 0;
-        if (isNew) { g.newCnt++; g.newQty += q; }
-        if (isDue) g.dueCnt++;
-        if (isShipped) g.shippedCnt++;
-        if (isPending) g.pendingCnt++;
-        if (isOverdue) g.overdueCnt++;
-      });
-
-      const list = [...map.values()].sort((a, b) => b.overdueCnt - a.overdueCnt || b.pendingCnt - a.pendingCnt);
-      document.getElementById("todayCustomerRows").innerHTML = list.length ? list.map(r => `
-        <tr class="hover:bg-slate-50">
+      document.getElementById("todayCustomerRows").innerHTML = rows.length ? rows.map(r => {
+        const key = `${r.customer}|||${r.source}`;
+        return `<tr class="hover:bg-slate-50">
           <td class="p-2.5 font-semibold text-slate-800">${esc(r.customer)}</td>
           <td class="p-2.5"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-medium">${esc(r.source)}</span></td>
-          <td class="p-2.5 text-right">${fmtNum(r.newCnt)}</td>
-          <td class="p-2.5 text-right">${fmtNum(r.newQty)}</td>
-          <td class="p-2.5 text-right">${fmtNum(r.dueCnt)}</td>
-          <td class="p-2.5 text-right text-emerald-700 font-medium">${fmtNum(r.shippedCnt)}</td>
-          <td class="p-2.5 text-right font-semibold text-amber-700">${fmtNum(r.pendingCnt)}</td>
-          <td class="p-2.5 text-right font-bold ${r.overdueCnt > 0 ? "text-rose-600" : "text-slate-400"}">${fmtNum(r.overdueCnt)}</td>
-          <td class="p-2.5">${r.overdueCnt > 0 ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-semibold">🚨 Tồn ${r.overdueCnt} đơn quá hạn</span>` : `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold">🟢 Bình thường</span>`}</td>
-        </tr>
-      `).join("") : `<tr><td colspan="9" class="p-4 text-center text-slate-400">Không có dữ liệu tồn đơn hôm nay.</td></tr>`;
+          <td class="p-2.5 text-right">${numBtn(r.newRows.length, "cs_new", key)}</td>
+          <td class="p-2.5 text-right">${numBtn(r.newQty, "cs_new", key)}</td>
+          <td class="p-2.5 text-right">${numBtn(r.dueRows.length, "cs_due", key)}</td>
+          <td class="p-2.5 text-right">${numBtn(r.shippedRows.length, "cs_shipped", key, "text-emerald-700")}</td>
+          <td class="p-2.5 text-right">${numBtn(r.pendingRows.length, "cs_pending", key, "text-amber-700")}</td>
+          <td class="p-2.5 text-right">${numBtn(r.overdueRows.length, "cs_overdue", key, "text-rose-600")}</td>
+          <td class="p-2.5">${r.overdueRows.length > 0 ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-semibold">🚨 Tồn ${r.overdueRows.length} đơn quá hạn</span>` : `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold">🟢 Bình thường</span>`}</td>
+        </tr>`;
+      }).join("") : `<tr><td colspan="9" class="p-4 text-center text-slate-400">Không có dữ liệu tồn đơn hôm nay.</td></tr>`;
     }
 
     function renderFiltered() {
@@ -396,6 +480,7 @@
         if (q && !`${o.order_id} ${o.sku} ${o.product_name} ${o.customer}`.toLowerCase().includes(q)) return false;
         return true;
       });
+      currentFiltered = filtered;
 
       const qcFiltered = DATA.qc.filter(x =>
         (!from || (x.qc_date && x.qc_date >= from)) &&
@@ -407,20 +492,24 @@
         `Đang lọc theo <b>${document.getElementById("dateType").selectedOptions[0].text}</b> (${from || "Đầu kỳ"} ➔ ${to || "Hiện tại"}) • Nguồn: <b>${src || "Tất cả"}</b> • Khách: <b>${cust || "Tất cả"}</b> • Tìm thấy: <b>${fmtNum(filtered.length)}</b> dòng đơn hàng.`;
 
       const totalQty = filtered.reduce((s, o) => s + (Number(o.qty) || 0), 0);
-      const unshipped = filtered.filter(o => !o.delivery_date).length;
-      const overdue = filtered.filter(o => o.sla_status === "OVERDUE").length;
+      const unshippedRows = filtered.filter(o => !o.delivery_date);
+      const overdueRows = filtered.filter(o => o.sla_status === "OVERDUE");
       const late = filtered.filter(o => o.sla_status === "DELIVERED_LATE").length;
-      const slaRate = filtered.length ? Math.max(0, ((filtered.length - overdue - late) / filtered.length) * 100).toFixed(1) : "100.0";
+      const slaRate = filtered.length ? Math.max(0, ((filtered.length - overdueRows.length - late) / filtered.length) * 100).toFixed(1) : "100.0";
       const qcDefects = qcFiltered.reduce((s, x) => s + (Number(x.defect_qty) || 0), 0);
 
       document.getElementById("kpiGrid").innerHTML = [
-        ["Tổng đơn kỳ lọc", fmtNum(filtered.length), "text-slate-900"],
-        ["Tổng sản phẩm", fmtNum(totalQty), "text-slate-900"],
-        ["Chưa giao", fmtNum(unshipped), "text-amber-600"],
-        ["Đơn quá hạn", fmtNum(overdue), "text-rose-600"],
-        ["Tỷ lệ SLA", slaRate + "%", "text-emerald-600"],
-        ["SP lỗi QC", fmtNum(qcDefects), "text-rose-600"]
-      ].map(([t, v, c]) => `<div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm"><div class="text-xs text-slate-500">${t}</div><div class="text-2xl font-bold ${c}">${v}</div></div>`).join("");
+        ["Tổng đơn kỳ lọc", filtered.length, "kpi_all", "text-slate-900"],
+        ["Tổng sản phẩm", totalQty, "kpi_all", "text-slate-900"],
+        ["Chưa giao", unshippedRows.length, "kpi_unshipped", "text-amber-600"],
+        ["Đơn quá hạn", overdueRows.length, "kpi_overdue", "text-rose-600"],
+        ["Tỷ lệ SLA", slaRate + "%", "kpi_all", "text-emerald-600"],
+        ["SP lỗi QC", qcDefects, "kpi_overdue", "text-rose-600"]
+      ].map(([t, v, kind, c]) => `
+        <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm">
+          <div class="text-xs text-slate-500">${t}</div>
+          <div class="text-2xl font-bold ${c}">${kind === "kpi_all" && typeof v === "string" ? esc(v) : numBtn(v, kind, "", c)}</div>
+        </div>`).join("");
 
       const qcByCust = {};
       qcFiltered.forEach(x => { qcByCust[x.customer || "Khác"] = (qcByCust[x.customer || "Khác"] || 0) + (Number(x.defect_qty) || 0); });
@@ -440,17 +529,16 @@
         const share = totalQty ? ((c.qty / totalQty) * 100).toFixed(1) : "0.0";
         const cSla = c.orders ? Math.max(0, ((c.orders - c.badSla) / c.orders) * 100).toFixed(1) : "100.0";
         const defects = qcByCust[c.customer] || 0;
-        return `
-          <tr class="hover:bg-slate-50">
-            <td class="p-2.5 font-bold text-slate-400">${idx + 1}</td>
-            <td class="p-2.5 font-semibold text-slate-800">${esc(c.customer)}</td>
-            <td class="p-2.5 text-right">${fmtNum(c.orders)}</td>
-            <td class="p-2.5 text-right font-bold text-[#1B4965]">${fmtNum(c.qty)}</td>
-            <td class="p-2.5 text-right">${share}%</td>
-            <td class="p-2.5 text-right ${c.badSla > 0 ? "text-rose-600 font-semibold" : "text-slate-400"}">${fmtNum(c.badSla)}</td>
-            <td class="p-2.5 text-right font-semibold ${Number(cSla) < 85 ? "text-rose-600" : "text-emerald-600"}">${cSla}%</td>
-            <td class="p-2.5 text-right ${defects > 0 ? "text-rose-600 font-semibold" : "text-slate-400"}">${fmtNum(defects)}</td>
-          </tr>`;
+        return `<tr class="hover:bg-slate-50">
+          <td class="p-2.5 font-bold text-slate-400">${idx + 1}</td>
+          <td class="p-2.5 font-semibold text-slate-800">${esc(c.customer)}</td>
+          <td class="p-2.5 text-right">${numBtn(c.orders, "top_cust_all", c.customer)}</td>
+          <td class="p-2.5 text-right">${numBtn(c.qty, "top_cust_all", c.customer, "text-[#1B4965]")}</td>
+          <td class="p-2.5 text-right">${share}%</td>
+          <td class="p-2.5 text-right">${numBtn(c.badSla, "top_cust_bad", c.customer, "text-rose-600")}</td>
+          <td class="p-2.5 text-right font-semibold ${Number(cSla) < 85 ? "text-rose-600" : "text-emerald-600"}">${cSla}%</td>
+          <td class="p-2.5 text-right ${defects > 0 ? "text-rose-600 font-semibold" : "text-slate-400"}">${fmtNum(defects)}</td>
+        </tr>`;
       }).join("") : `<tr><td colspan="8" class="p-4 text-center text-slate-400">Không có dữ liệu trong kỳ lọc.</td></tr>`;
 
       const prodMap = new Map();
@@ -470,19 +558,17 @@
         const mainCust = Object.entries(p.custCount).sort((a, b) => b[1] - a[1])[0]?.[0] || "";
         const badge = p.badSla >= 10
           ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-semibold">🚨 Nghẽn cao</span>`
-          : p.badSla > 0
-            ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 font-semibold">🟡 Theo dõi</span>`
-            : `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold">🟢 Ổn định</span>`;
-        return `
-          <tr class="hover:bg-slate-50">
-            <td class="p-2.5 font-bold text-slate-400">${idx + 1}</td>
-            <td class="p-2.5 font-medium text-slate-800 max-w-[200px] truncate" title="${esc(p.name)}">${esc(p.name)}</td>
-            <td class="p-2.5 text-slate-600">${esc(mainCust)}</td>
-            <td class="p-2.5 text-right">${fmtNum(p.orders)}</td>
-            <td class="p-2.5 text-right font-bold">${fmtNum(p.qty)}</td>
-            <td class="p-2.5 text-right ${p.badSla > 0 ? "text-rose-600 font-bold" : "text-slate-400"}">${fmtNum(p.badSla)}</td>
-            <td class="p-2.5">${badge}</td>
-          </tr>`;
+          : p.badSla > 0 ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 font-semibold">🟡 Theo dõi</span>`
+          : `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold">🟢 Ổn định</span>`;
+        return `<tr class="hover:bg-slate-50">
+          <td class="p-2.5 font-bold text-slate-400">${idx + 1}</td>
+          <td class="p-2.5 font-medium text-slate-800 max-w-[200px] truncate" title="${esc(p.name)}">${esc(p.name)}</td>
+          <td class="p-2.5 text-slate-600">${esc(mainCust)}</td>
+          <td class="p-2.5 text-right">${numBtn(p.orders, "top_prod_all", p.name)}</td>
+          <td class="p-2.5 text-right">${numBtn(p.qty, "top_prod_all", p.name)}</td>
+          <td class="p-2.5 text-right">${numBtn(p.badSla, "top_prod_bad", p.name, "text-rose-600")}</td>
+          <td class="p-2.5">${badge}</td>
+        </tr>`;
       }).join("") : `<tr><td colspan="7" class="p-4 text-center text-slate-400">Không có dữ liệu trong kỳ lọc.</td></tr>`;
 
       const priorityOrders = [...filtered]
@@ -515,9 +601,102 @@
         </tr>`).join("") : `<tr><td colspan="10" class="p-4 text-center text-slate-400">Không có đơn hàng khớp bộ lọc.</td></tr>`;
     }
 
-    document.querySelectorAll(".qbtn").forEach(btn =>
-      btn.addEventListener("click", () => applyQuickRange(btn.dataset.range))
-    );
+    function openDrill(kind, extra) {
+      if (!INDEX) return;
+      let title = "Chi tiết đơn hàng", rows = [];
+      const cs = INDEX.byCustSrc.get(extra);
+
+      switch (kind) {
+        case "today_new": title = "⚡ Đơn mới hôm nay"; rows = INDEX.todayNew; break;
+        case "today_due": title = "📅 Hẹn giao hôm nay"; rows = INDEX.todayDue; break;
+        case "backlog": title = "⏳ Tồn chưa giao (Toàn hệ thống)"; rows = INDEX.backlog; break;
+        case "overdue": title = "🚨 Tồn quá hạn cần xử lý"; rows = INDEX.overdue; break;
+        case "cs_new": title = `Đơn mới hôm nay • ${extra.replace("|||", " / ")}`; rows = cs?.newRows || []; break;
+        case "cs_due": title = `Hẹn giao hôm nay • ${extra.replace("|||", " / ")}`; rows = cs?.dueRows || []; break;
+        case "cs_shipped": title = `Đã xuất hôm nay • ${extra.replace("|||", " / ")}`; rows = cs?.shippedRows || []; break;
+        case "cs_pending": title = `Chờ xuất (Tồn) • ${extra.replace("|||", " / ")}`; rows = cs?.pendingRows || []; break;
+        case "cs_overdue": title = `Tồn quá hạn • ${extra.replace("|||", " / ")}`; rows = cs?.overdueRows || []; break;
+        case "kpi_all": title = "Tổng đơn trong kỳ lọc"; rows = currentFiltered; break;
+        case "kpi_unshipped": title = "Chưa giao (Kỳ lọc)"; rows = currentFiltered.filter(o => !o.delivery_date); break;
+        case "kpi_overdue": title = "Đơn quá hạn (Kỳ lọc)"; rows = currentFiltered.filter(o => o.sla_status === "OVERDUE"); break;
+        case "top_cust_all": title = `Khách hàng: ${extra} (Kỳ lọc)`; rows = currentFiltered.filter(o => (o.customer || "Khác") === extra); break;
+        case "top_cust_bad": title = `Trễ / Quá hạn • ${extra}`; rows = currentFiltered.filter(o => (o.customer || "Khác") === extra && (o.sla_status === "OVERDUE" || o.sla_status === "DELIVERED_LATE")); break;
+        case "top_prod_all": title = `Dòng SP / SKU: ${extra} (Kỳ lọc)`; rows = currentFiltered.filter(o => (o.product_name || o.sku || "Chưa rõ") === extra); break;
+        case "top_prod_bad": title = `Trễ / Quá hạn • ${extra}`; rows = currentFiltered.filter(o => (o.product_name || o.sku || "Chưa rõ") === extra && (o.sla_status === "OVERDUE" || o.sla_status === "DELIVERED_LATE")); break;
+      }
+
+      drillBaseRows = rows;
+      document.getElementById("drillTitle").textContent = title;
+      document.getElementById("drillSearch").value = "";
+      document.getElementById("drillSla").value = "";
+      document.getElementById("drillOverlay").classList.remove("hidden");
+      renderDrillRows();
+      document.getElementById("drillSearch").focus();
+    }
+
+    function renderDrillRows() {
+      const q = document.getElementById("drillSearch").value.trim().toLowerCase();
+      const sla = document.getElementById("drillSla").value;
+      const rows = drillBaseRows.filter(o =>
+        (!sla || o.sla_status === sla) &&
+        (!q || `${o.order_id} ${o.sku} ${o.product_name} ${o.customer}`.toLowerCase().includes(q))
+      );
+      drillShownRows = rows;
+      const totalQty = rows.reduce((s, o) => s + (Number(o.qty) || 0), 0);
+      document.getElementById("drillSubtitle").textContent = `${fmtNum(rows.length)} đơn • ${fmtNum(totalQty)} SP`;
+      document.getElementById("drillStats").textContent = `Hiển thị tối đa 300/${fmtNum(rows.length)}`;
+
+      document.getElementById("drillRows").innerHTML = rows.slice(0, 300).map((o, i) => `
+        <tr class="hover:bg-sky-50/70">
+          <td class="p-2 text-slate-400">${i + 1}</td>
+          <td class="p-2">${esc(o.source)}</td>
+          <td class="p-2 font-medium">${esc(o.customer)}</td>
+          <td class="p-2 font-mono">${esc(o.order_id)}</td>
+          <td class="p-2">${esc(o.sku)}</td>
+          <td class="p-2 max-w-[240px] truncate" title="${esc(o.product_name)}">${esc(o.product_name)}</td>
+          <td class="p-2 text-right font-semibold">${fmtNum(o.qty)}</td>
+          <td class="p-2 whitespace-nowrap">${esc(o.order_date)}</td>
+          <td class="p-2 whitespace-nowrap">${esc(o.due_date)}</td>
+          <td class="p-2 whitespace-nowrap">${esc(o.delivery_date)}</td>
+          <td class="p-2">${esc(o.sla_status)}</td>
+          <td class="p-2">${esc(o.bom_status)}</td>
+        </tr>`).join("") || `<tr><td colspan="12" class="p-6 text-center text-slate-400">Không có đơn phù hợp.</td></tr>`;
+    }
+
+    function closeDrill() { document.getElementById("drillOverlay").classList.add("hidden"); }
+
+    document.addEventListener("click", e => {
+      const btn = e.target.closest("[data-drill]");
+      if (btn) openDrill(btn.dataset.drill, btn.dataset.extra || "");
+      if (e.target.id === "drillOverlay") closeDrill();
+    });
+    document.getElementById("drillClose").addEventListener("click", closeDrill);
+    document.addEventListener("keydown", e => { if (e.key === "Escape") closeDrill(); });
+    ["drillSearch", "drillSla"].forEach(id => document.getElementById(id).addEventListener("input", renderDrillRows));
+
+    document.getElementById("drillCopyIds").addEventListener("click", async () => {
+      const ids = [...new Set(drillShownRows.map(o => o.order_id).filter(Boolean))].join("\n");
+      if (!ids) return;
+      await navigator.clipboard.writeText(ids);
+      const btn = document.getElementById("drillCopyIds");
+      const old = btn.textContent;
+      btn.textContent = "Đã copy!";
+      setTimeout(() => btn.textContent = old, 1200);
+    });
+
+    document.getElementById("drillCsv").addEventListener("click", () => {
+      if (!drillShownRows.length) return;
+      const cols = ["source","customer","order_id","sku","product_name","qty","order_date","due_date","delivery_date","sla_status","bom_status"];
+      const q = String.fromCharCode(34);
+      const lines = [cols.join(",")];
+      drillShownRows.forEach(r => lines.push(cols.map(c => q + String(r[c] ?? "").split(q).join(q + q) + q).join(",")));
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob(["\ufeff" + lines.join("\n")], { type: "text/csv;charset=utf-8;" }));
+      a.download = `nth_drill_${getLocalDateStr(0)}.csv`;
+      a.click();
+    });
+
+    document.querySelectorAll(".qbtn").forEach(btn => btn.addEventListener("click", () => applyQuickRange(btn.dataset.range)));
     ["dateType", "fromDate", "toDate", "fSource", "fCustomer", "fSla", "fSearch"].forEach(id =>
       document.getElementById(id).addEventListener("input", renderFiltered)
     );
