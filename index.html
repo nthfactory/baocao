@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Báo Cáo Điều Hành Sản Xuất & Đơn Hàng (v4.10)</title>
+  <title>Báo Cáo Điều Hành Sản Xuất & Đơn Hàng (v4.11)</title>
   <link rel="icon" type="image/png" href="nthfactory.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
@@ -33,7 +33,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-xs sm:text-base font-bold tracking-tight text-white leading-snug">BÁO CÁO ĐIỀU HÀNH SẢN XUẤT & ĐƠN HÀNG</h1>
-            <span class="px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">v4.10</span>
+            <span class="px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">v4.11</span>
           </div>
           <p id="scopeHint" class="text-[11px] text-slate-300 mt-0.5 truncate">Đang khởi tạo dữ liệu nhanh...</p>
         </div>
@@ -151,10 +151,10 @@
           <span class="w-2.5 h-2.5 shrink-0 rounded-full bg-amber-400 ring-4 ring-amber-400/20"></span>
           <span class="text-xs font-bold uppercase tracking-wider truncate">🎛️ Phân tích & Tra cứu theo kỳ</span>
         </div>
-        <div class="flex items-center gap-2 shrink-0">
-          <span id="stickyPeriodBadge" class="hidden sm:inline-block px-2 py-0.5 text-[10px] font-semibold rounded bg-white/15 text-sky-100">Kỳ: 7 ngày</span>
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <span id="stickyPeriodBadge" class="inline-block px-2 py-0.5 text-[10px] font-semibold rounded bg-white/15 text-sky-100 truncate max-w-[165px] sm:max-w-none">Kỳ: 7 ngày</span>
           <button type="button" id="toggleFilterBtn" onclick="toggleFilterPanel()" class="md:hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white/15 hover:bg-white/25 text-white border border-white/20 active:bg-white/30 transition cursor-pointer">
-            <span>⚙️ Lọc chi tiết</span>
+            <span>⚙️ Lọc</span>
             <span id="toggleFilterIcon">▾</span>
           </button>
         </div>
@@ -387,7 +387,7 @@
   </div>
 
   <script>
-    const APP_VERSION = "v4.10";
+    const APP_VERSION = "v4.11";
     const API_URL = "https://script.google.com/macros/s/AKfycbyF0NOK23SXv7oYp4KuePTXoNGQeZCAlZM1oUMF2b0sJTM36DcxNBqZY6jAxKgfUalm/exec";
     const LOCAL_CACHE_KEY = "NTH_EXEC_REPORT_CACHE_V3";
     const AUTO_REFRESH_MS = 4 * 60 * 1000; // Tự động làm mới mỗi 4 phút
@@ -436,6 +436,7 @@
     syncNavbarHeight();
 
     const fmtNum = n => (Number(n) || 0).toLocaleString("vi-VN");
+    const fmtDateVi = iso => (iso && iso.length >= 10) ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}` : "";
     const esc = s => String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
     const escAttr = s => String(s || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/"/g, "&quot;");
 
@@ -595,12 +596,47 @@
       el.value = current;
     }
 
+    function updateQuickButtonsUI(activeType) {
+      document.querySelectorAll(".qbtn").forEach(btn => {
+        const active = btn.dataset.range === activeType;
+        btn.className = active
+          ? "qbtn px-2 sm:px-3 py-1 rounded-md text-[11px] sm:text-xs font-semibold text-center bg-[#1E3A5F] text-white shadow-xs transition"
+          : "qbtn px-2 sm:px-3 py-1 rounded-md text-[11px] sm:text-xs font-medium text-center text-slate-600 hover:text-slate-900 transition";
+      });
+    }
+
+    function updateStickyPeriodBadge(from, to) {
+      const badge = document.getElementById("stickyPeriodBadge");
+      if (!badge) return;
+      const rangeLabels = {
+        today: "Hôm nay",
+        yesterday: "Hôm qua",
+        "3d": "3 ngày",
+        "7d": "7 ngày",
+        "30d": "30 ngày",
+        all: "Tất cả",
+        custom: "Tùy chỉnh"
+      };
+      const label = rangeLabels[currentRange] || "Kỳ lọc";
+      let datePart = "";
+      if (from && to) {
+        datePart = from === to ? ` (${fmtDateVi(from)})` : ` (${fmtDateVi(from)} ➔ ${fmtDateVi(to)})`;
+      } else if (from) {
+        datePart = ` (Từ ${fmtDateVi(from)})`;
+      } else if (to) {
+        datePart = ` (Đến ${fmtDateVi(to)})`;
+      } else {
+        datePart = " (Toàn bộ)";
+      }
+      badge.textContent = `Kỳ: ${label}${datePart}`;
+      badge.title = badge.textContent;
+    }
+
     function applyQuickRange(type) {
       currentRange = type;
       currentPage = 1;
       const today = getLocalDateStr(0);
       let from = today, to = today;
-      const rangeLabels = { today: "Hôm nay", yesterday: "Hôm qua", "3d": "3 ngày", "7d": "7 ngày", "30d": "30 ngày", all: "Tất cả đã tải" };
       if (type === "yesterday") { from = to = getLocalDateStr(-1); }
       else if (type === "3d") { from = getLocalDateStr(-2); }
       else if (type === "7d") { from = getLocalDateStr(-6); }
@@ -609,15 +645,8 @@
 
       document.getElementById("fromDate").value = from;
       document.getElementById("toDate").value = to;
-      const badge = document.getElementById("stickyPeriodBadge");
-      if (badge) badge.textContent = `Kỳ: ${rangeLabels[type] || type}`;
 
-      document.querySelectorAll(".qbtn").forEach(btn => {
-        const active = btn.dataset.range === type;
-        btn.className = active
-          ? "qbtn px-2 sm:px-3 py-1 rounded-md text-[11px] sm:text-xs font-semibold text-center bg-[#1E3A5F] text-white shadow-xs transition"
-          : "qbtn px-2 sm:px-3 py-1 rounded-md text-[11px] sm:text-xs font-medium text-center text-slate-600 hover:text-slate-900 transition";
-      });
+      updateQuickButtonsUI(type);
       renderFiltered();
     }
 
@@ -819,9 +848,10 @@
           data: {
             labels: cLabels,
             datasets: [
-              { label: "Quá hạn", data: sOver, backgroundColor: "#ef4444", stack: "s", borderRadius: 2 },
-              { label: "Hẹn hôm nay", data: sToday, backgroundColor: "#f97316", stack: "s", borderRadius: 2 },
-              { label: "Tồn còn hạn", data: sOther, backgroundColor: "#fbbf24", stack: "s", borderRadius: 2 }
+              // 3 tone màu tách bạch rõ ràng: Đỏ hồng (#e11d48) - Vàng cam (#d97706) - Xanh dương (#0284c7)
+              { label: "Quá hạn", data: sOver, backgroundColor: "#e11d48", stack: "s", borderRadius: 2 },
+              { label: "Hẹn hôm nay", data: sToday, backgroundColor: "#d97706", stack: "s", borderRadius: 2 },
+              { label: "Tồn còn hạn", data: sOther, backgroundColor: "#0284c7", stack: "s", borderRadius: 2 }
             ]
           },
           options: {
@@ -842,7 +872,7 @@
               },
               datalabels: {
                 display: "auto",
-                color: ctx => ctx.datasetIndex === 2 ? "#78350f" : "#ffffff",
+                color: "#ffffff",
                 font: { size: 9, weight: "700", family: "Inter" },
                 formatter: v => v > 0 ? fmtNum(v) : ""
               }
@@ -860,7 +890,7 @@
       const uValues = isQty ? [qOverdue, qDueToday, qSoon, qLater] : [uOverdue, uDueToday, uSoon, uLater];
       const uOrders = [uOverdue, uDueToday, uSoon, uLater];
       const uQtys = [qOverdue, qDueToday, qSoon, qLater];
-      const uColors = ["#ef4444", "#f97316", "#f59e0b", "#0ea5e9"];
+      const uColors = ["#e11d48", "#d97706", "#f59e0b", "#0284c7"];
       const uSum = uValues.reduce((a, b) => a + b, 0) || 1;
 
       const uCtx = document.getElementById("todayUrgencyChart").getContext("2d");
@@ -1640,6 +1670,8 @@
       const sla = document.getElementById("fSla").value;
       const q = document.getElementById("fSearch").value.trim().toLowerCase();
 
+      updateStickyPeriodBadge(from, to);
+
       const filtered = DATA.orders.filter(o => {
         const d = o[dateField] || "";
         if (from && (!d || d < from)) return false;
@@ -1792,7 +1824,14 @@
     document.querySelectorAll(".qbtn").forEach(btn =>
       btn.addEventListener("click", () => applyQuickRange(btn.dataset.range))
     );
-    ["dateType", "fromDate", "toDate", "fSource", "fCustomer", "fSla", "fSearch"].forEach(id =>
+    ["fromDate", "toDate"].forEach(id =>
+      document.getElementById(id).addEventListener("input", () => {
+        currentRange = "custom";
+        updateQuickButtonsUI("custom");
+        renderFiltered(false);
+      })
+    );
+    ["dateType", "fSource", "fCustomer", "fSla", "fSearch"].forEach(id =>
       document.getElementById(id).addEventListener("input", () => renderFiltered(false))
     );
     document.getElementById("todaySort").addEventListener("change", renderTodaySection);
@@ -1820,4 +1859,4 @@
     startProgressiveLoad(false);
   </script>
 </body>
-</html> 
+</html>
