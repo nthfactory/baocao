@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Báo Cáo Điều Hành Sản Xuất & Đơn Hàng (v3.2)</title>
+  <title>Báo Cáo Điều Hành Sản Xuất & Đơn Hàng (v3.3)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -26,7 +26,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-xs sm:text-base font-bold tracking-tight text-white leading-snug">BÁO CÁO ĐIỀU HÀNH SẢN XUẤT & ĐƠN HÀNG</h1>
-            <span class="px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">v3.2</span>
+            <span class="px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">v3.3</span>
           </div>
           <p id="scopeHint" class="text-[11px] text-slate-300 mt-0.5 truncate">Đang khởi tạo dữ liệu nhanh...</p>
         </div>
@@ -59,9 +59,9 @@
         </div>
         <div class="overflow-x-auto max-h-80">
           <table class="w-full text-xs text-left whitespace-nowrap">
-            <thead class="bg-slate-800 text-slate-100 uppercase text-[11px] tracking-wider sticky top-0 z-10">
+            <thead class="bg-slate-800 text-slate-100 uppercase text-[11px] tracking-wider sticky top-0 z-20">
               <tr>
-                <th class="px-2.5 sm:px-3 py-2.5 font-semibold">Khách hàng</th>
+                <th class="px-2.5 sm:px-3 py-2.5 font-semibold sticky left-0 z-30 bg-slate-800 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.35)]">Khách hàng</th>
                 <th class="px-2.5 sm:px-3 py-2.5 font-semibold">Nguồn</th>
                 <th class="px-2.5 sm:px-3 py-2.5 font-semibold text-right">Đơn mới</th>
                 <th class="px-2.5 sm:px-3 py-2.5 font-semibold text-right">SP mới</th>
@@ -224,7 +224,7 @@
   </main>
 
   <script>
-    const APP_VERSION = "v3.2";
+    const APP_VERSION = "v3.3";
     const API_URL = "https://script.google.com/macros/s/AKfycbyF0NOK23SXv7oYp4KuePTXoNGQeZCAlZM1oUMF2b0sJTM36DcxNBqZY6jAxKgfUalm/exec";
     const LOCAL_CACHE_KEY = "NTH_EXEC_REPORT_CACHE_V3";
     let DATA = { orders: [], qc: [] };
@@ -410,8 +410,8 @@
 
       const list = [...map.values()].sort((a, b) => b.overdueCnt - a.overdueCnt || b.pendingCnt - a.pendingCnt);
       document.getElementById("todayCustomerRows").innerHTML = list.length ? list.map(r => `
-        <tr class="hover:bg-sky-50/40 transition-colors">
-          <td class="px-2.5 sm:px-3 py-2.5 font-semibold text-slate-800">${esc(r.customer)}</td>
+        <tr class="group hover:bg-sky-50/40 transition-colors">
+          <td class="px-2.5 sm:px-3 py-2.5 font-semibold text-slate-800 sticky left-0 z-10 bg-white group-hover:bg-sky-50 transition-colors shadow-[2px_0_5px_-2px_rgba(0,0,0,0.08)] max-w-[130px] sm:max-w-none truncate" title="${esc(r.customer)}">${esc(r.customer)}</td>
           <td class="px-2.5 sm:px-3 py-2.5"><span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 font-medium">${esc(r.source)}</span></td>
           <td class="px-2.5 sm:px-3 py-2.5 text-right">${fmtNum(r.newCnt)}</td>
           <td class="px-2.5 sm:px-3 py-2.5 text-right text-sky-700 font-medium">${fmtNum(r.newQty)}</td>
