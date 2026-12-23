@@ -55,17 +55,21 @@
           <span class="text-[11px] font-medium text-slate-500 bg-white px-2.5 py-0.5 rounded-md border border-slate-200">Sắp xếp theo tồn quá hạn giảm dần</span>
         </div>
         <div class="overflow-x-auto max-h-80">
-          <table class="w-full text-xs text-left">
+          <table class="w-full text-xs text-left whitespace-nowrap">
             <thead class="bg-slate-800 text-slate-100 uppercase text-[11px] tracking-wider sticky top-0 z-10">
               <tr>
                 <th class="px-3 py-2.5 font-semibold">Khách hàng</th>
                 <th class="px-3 py-2.5 font-semibold">Nguồn</th>
                 <th class="px-3 py-2.5 font-semibold text-right">Đơn mới</th>
                 <th class="px-3 py-2.5 font-semibold text-right">SP mới</th>
-                <th class="px-3 py-2.5 font-semibold text-right">Hẹn giao hôm nay</th>
-                <th class="px-3 py-2.5 font-semibold text-right">Đã xuất hôm nay</th>
-                <th class="px-3 py-2.5 font-semibold text-right">Chờ xuất (Tồn)</th>
-                <th class="px-3 py-2.5 font-semibold text-right">Tồn quá hạn</th>
+                <th class="px-3 py-2.5 font-semibold text-right">Hẹn giao</th>
+                <th class="px-3 py-2.5 font-semibold text-right">SP hẹn</th>
+                <th class="px-3 py-2.5 font-semibold text-right">Đã xuất</th>
+                <th class="px-3 py-2.5 font-semibold text-right">SP xuất</th>
+                <th class="px-3 py-2.5 font-semibold text-right">Chờ xuất</th>
+                <th class="px-3 py-2.5 font-semibold text-right">SP tồn</th>
+                <th class="px-3 py-2.5 font-semibold text-right">Quá hạn</th>
+                <th class="px-3 py-2.5 font-semibold text-right">SP QH</th>
                 <th class="px-3 py-2.5 font-semibold">Cảnh báo vận hành</th>
               </tr>
             </thead>
@@ -380,14 +384,24 @@
         if (!isNew && !isDue && !isShipped && !isPending) return;
 
         const key = `${o.customer || "Khác"}|||${o.source || ""}`;
-        if (!map.has(key)) map.set(key, { customer: o.customer || "Khác", source: o.source || "", newCnt: 0, newQty: 0, dueCnt: 0, shippedCnt: 0, pendingCnt: 0, overdueCnt: 0 });
+        if (!map.has(key)) {
+          map.set(key, {
+            customer: o.customer || "Khác",
+            source: o.source || "",
+            newCnt: 0, newQty: 0,
+            dueCnt: 0, dueQty: 0,
+            shippedCnt: 0, shippedQty: 0,
+            pendingCnt: 0, pendingQty: 0,
+            overdueCnt: 0, overdueQty: 0
+          });
+        }
         const g = map.get(key);
         const q = Number(o.qty) || 0;
         if (isNew) { g.newCnt++; g.newQty += q; }
-        if (isDue) g.dueCnt++;
-        if (isShipped) g.shippedCnt++;
-        if (isPending) g.pendingCnt++;
-        if (isOverdue) g.overdueCnt++;
+        if (isDue) { g.dueCnt++; g.dueQty += q; }
+        if (isShipped) { g.shippedCnt++; g.shippedQty += q; }
+        if (isPending) { g.pendingCnt++; g.pendingQty += q; }
+        if (isOverdue) { g.overdueCnt++; g.overdueQty += q; }
       });
 
       const list = [...map.values()].sort((a, b) => b.overdueCnt - a.overdueCnt || b.pendingCnt - a.pendingCnt);
@@ -396,14 +410,18 @@
           <td class="px-3 py-2.5 font-semibold text-slate-800">${esc(r.customer)}</td>
           <td class="px-3 py-2.5"><span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 font-medium">${esc(r.source)}</span></td>
           <td class="px-3 py-2.5 text-right">${fmtNum(r.newCnt)}</td>
-          <td class="px-3 py-2.5 text-right">${fmtNum(r.newQty)}</td>
+          <td class="px-3 py-2.5 text-right text-sky-700 font-medium">${fmtNum(r.newQty)}</td>
           <td class="px-3 py-2.5 text-right">${fmtNum(r.dueCnt)}</td>
+          <td class="px-3 py-2.5 text-right text-indigo-700 font-medium">${fmtNum(r.dueQty)}</td>
           <td class="px-3 py-2.5 text-right text-emerald-700 font-medium">${fmtNum(r.shippedCnt)}</td>
+          <td class="px-3 py-2.5 text-right text-emerald-700 font-semibold">${fmtNum(r.shippedQty)}</td>
           <td class="px-3 py-2.5 text-right font-semibold text-amber-700">${fmtNum(r.pendingCnt)}</td>
+          <td class="px-3 py-2.5 text-right font-bold text-amber-700">${fmtNum(r.pendingQty)}</td>
           <td class="px-3 py-2.5 text-right font-bold ${r.overdueCnt > 0 ? "text-rose-600" : "text-slate-400"}">${fmtNum(r.overdueCnt)}</td>
-          <td class="px-3 py-2.5">${r.overdueCnt > 0 ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 font-semibold text-[11px]">🚨 Tồn ${r.overdueCnt} quá hạn</span>` : `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold text-[11px]">🟢 Bình thường</span>`}</td>
+          <td class="px-3 py-2.5 text-right font-bold ${r.overdueQty > 0 ? "text-rose-600" : "text-slate-400"}">${fmtNum(r.overdueQty)}</td>
+          <td class="px-3 py-2.5">${r.overdueCnt > 0 ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 font-semibold text-[11px]">🚨 Tồn ${r.overdueCnt} đơn (${fmtNum(r.overdueQty)} SP) QH</span>` : `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold text-[11px]">🟢 Bình thường</span>`}</td>
         </tr>
-      `).join("") : `<tr><td colspan="9" class="p-6 text-center text-slate-400">Không có dữ liệu tồn đơn hôm nay.</td></tr>`;
+      `).join("") : `<tr><td colspan="13" class="p-6 text-center text-slate-400">Không có dữ liệu tồn đơn hôm nay.</td></tr>`;
     }
 
     function renderFiltered() {
