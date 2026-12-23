@@ -3,386 +3,120 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NTH - Theo Dõi Tồn Đơn & Cảnh Báo (v2.4.2)</title>
+  <title>Báo Cáo Điều Hành Tinh Gọn</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <style>
-    body { background: #f8fafc; color: #0f172a; }
-  </style>
 </head>
-<body class="min-h-screen antialiased">
-  <div class="max-w-7xl mx-auto px-4 py-5 space-y-5">
-    <header class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm flex flex-wrap items-center justify-between gap-4">
-      <div class="flex items-center gap-3.5">
-        <div class="bg-slate-950 text-white rounded-xl px-3.5 py-2 border-l-4 border-amber-400">
-          <div class="text-lg font-black leading-none tracking-tight">NTH<span class="text-amber-400">.</span></div>
-          <div class="text-[10px] text-slate-300 mt-1 tracking-wide">176 Nguyễn Văn Giáp • Từ Liêm</div>
-        </div>
-        <div>
-          <div class="flex flex-wrap items-center gap-2">
-            <h1 class="text-lg md:text-xl font-extrabold text-slate-900">NTH — Điều Khiển & Theo Dõi 3 Sheet</h1>
-            <span class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[11px] font-black">UI v2.4.2</span>
-          </div>
-          <p id="updatedAt" class="text-xs text-slate-500">Đang khởi tạo (UI v2.4.21)...</p>
-        </div>
+<body class="bg-slate-50 text-slate-800 p-4 md:p-6">
+  <div class="max-w-7xl mx-auto space-y-6">
+    <div class="bg-[#1B4965] text-white p-4 rounded-xl shadow flex flex-wrap justify-between items-center gap-3">
+      <h1 class="text-lg font-bold">📊 BÁO CÁO ĐIỀU HÀNH: CẢNH BÁO ĐƠN • TỒN ĐƠN • TOP KHÁCH HÀNG</h1>
+      <span id="syncTime" class="text-xs bg-white/15 px-3 py-1 rounded-full">Đang tải dữ liệu...</span>
+    </div>
+
+    <!-- Bộ lọc chung -->
+    <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 grid grid-cols-2 md:grid-cols-6 gap-3">
+      <div><label class="text-xs font-semibold text-slate-500">Từ ngày</label><input id="fromDate" type="date" class="w-full mt-1 border rounded-lg px-2 py-1.5 text-sm"></div>
+      <div><label class="text-xs font-semibold text-slate-500">Đến ngày</label><input id="toDate" type="date" class="w-full mt-1 border rounded-lg px-2 py-1.5 text-sm"></div>
+      <div><label class="text-xs font-semibold text-slate-500">Nguồn đơn</label><select id="fSource" class="w-full mt-1 border rounded-lg px-2 py-1.5 text-sm"><option value="">TẤT CẢ</option></select></div>
+      <div><label class="text-xs font-semibold text-slate-500">Khách hàng</label><select id="fCustomer" class="w-full mt-1 border rounded-lg px-2 py-1.5 text-sm"><option value="">TẤT CẢ</option></select></div>
+      <div><label class="text-xs font-semibold text-slate-500">Trạng thái SLA</label>
+        <select id="fSla" class="w-full mt-1 border rounded-lg px-2 py-1.5 text-sm">
+          <option value="">TẤT CẢ</option>
+          <option value="OVERDUE">Quá hạn</option>
+          <option value="IN_PROGRESS">Chưa giao (Trong hạn)</option>
+          <option value="DELIVERED_ON_TIME">Đã giao đúng hạn</option>
+          <option value="DELIVERED_LATE">Đã giao trễ</option>
+        </select>
       </div>
+      <div><label class="text-xs font-semibold text-slate-500">Tìm nhanh</label><input id="fSearch" type="text" placeholder="Mã đơn, SKU..." class="w-full mt-1 border rounded-lg px-2 py-1.5 text-sm"></div>
+    </div>
 
-      <div class="flex flex-wrap items-center gap-2">
-        <button id="btnMeta" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 border border-slate-300 text-xs font-semibold">Kiểm tra Deploy</button>
-        <button id="btnRefresh" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 text-sm font-bold">Làm mới dữ liệu</button>
-        <button id="btnExport" class="px-3.5 py-2 rounded-xl bg-slate-950 hover:bg-slate-800 text-white text-sm font-semibold">Xuất CSV tab này</button>
-      </div>
-    </header>
+    <!-- KPI đầu trang -->
+    <div id="kpiGrid" class="grid grid-cols-2 md:grid-cols-6 gap-3"></div>
 
-    <section class="bg-white border border-slate-200 rounded-xl px-4 py-2 text-xs text-slate-600 flex flex-wrap items-center justify-between gap-2">
-      <span id="metaBuild">UI v2.4.1 • Build: đang gọi API...</span>
-      <span id="metaSheet" class="font-mono text-[11px] text-slate-500">Deploy: AKfycbzmyTRNT...rgq7</span>
-    </section>
-
-    <section id="kpiGrid" class="grid grid-cols-2 md:grid-cols-6 gap-3"></section>
-
-    <nav class="flex flex-wrap gap-2 bg-white border border-slate-200 p-2 rounded-2xl shadow-sm">
-      <button data-tab="ton" class="tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-slate-950 text-amber-400 border-b-2 border-amber-400">02A_TỒN ĐƠN</button>
-      <button data-tab="canhbao" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-amber-50">01_CẢNH BÁO ĐƠN HÀNG</button>
-      <button data-tab="tonghop" class="tab-btn px-4 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-amber-50">02_BC Tổng hợp</button>
-    </nav>
-
-    <section class="grid grid-cols-1 md:grid-cols-4 gap-3 bg-white border border-slate-200 p-3.5 rounded-2xl shadow-sm">
-      <input id="fSearch" type="text" placeholder="Tìm mã đơn, SKU, sản phẩm, khách..." class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm" />
-      <select id="fCustomer" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm"><option value="">Tất cả khách hàng</option></select>
-      <select id="fSource" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm"><option value="">Tất cả nguồn đơn</option></select>
-      <select id="fSeverity" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm">
-        <option value="">Tất cả trạng thái</option>
-        <option value="overdue">Quá hạn / Giảm mạnh</option>
-        <option value="soon">Giao hôm nay / Sắp tới</option>
-        <option value="ok">Bình thường / Trong hạn</option>
-      </select>
-    </section>
-
-    <section class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
-      <div class="flex items-center justify-between mb-3">
-        <h2 id="chartTitle" class="text-sm font-bold text-slate-900">Biểu đồ</h2>
-        <span id="rowCount" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-900">0 dòng</span>
-      </div>
-      <div class="h-64"><canvas id="mainChart"></canvas></div>
-    </section>
-
-    <section class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
-      <div class="overflow-x-auto max-h-[620px]">
-        <table class="w-full text-left text-xs md:text-sm border-collapse">
-          <thead id="tableHead" class="bg-slate-950 text-white sticky top-0"></thead>
-          <tbody id="tableBody" class="divide-y divide-slate-100"></tbody>
-        </table>
-      </div>
-    </section>
+    <!-- Bảng chi tiết -->
+    <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
+      <table class="w-full text-sm text-left">
+        <thead class="bg-[#266489] text-white text-xs uppercase">
+          <tr>
+            <th class="p-3">Nguồn</th><th class="p-3">Khách hàng</th><th class="p-3">Mã đơn</th>
+            <th class="p-3">SKU</th><th class="p-3 text-right">SL</th><th class="p-3">Ngày Order</th>
+            <th class="p-3">Hạn giao</th><th class="p-3">Trạng thái SLA</th><th class="p-3">BOM</th>
+          </tr>
+        </thead>
+        <tbody id="orderRows" class="divide-y divide-slate-100"></tbody>
+      </table>
+    </div>
   </div>
 
   <script>
-    window.addEventListener("error", function(ev) {
-      var el = document.getElementById("metaBuild");
-      if (el) el.textContent = "JS ERROR: " + (ev.message || "unknown") + " @" + (ev.lineno || 0);
-    });
+    const API_URL = "https://script.google.com/macros/s/AKfycbyF0NOK23SXv7oYp4KuePTXoNGQeZCAlZM1oUMF2b0sJTM36DcxNBqZY6jAxKgfUalm/exec";
+    let RAW = { orders: [], qc: [] };
 
-    var UI_VERSION = "v2.4.1";
-    var API_URL = "https://script.google.com/macros/s/AKfycbyF0NOK23SXv7oYp4KuePTXoNGQeZCAlZM1oUMF2b0sJTM36DcxNBqZY6jAxKgfUalm/exec";
-    var DEPLOY_TAG = (API_URL.split("/s/")[1] || "unknown").split("/")[0];
-
-    var STATE = {
-      tab: "ton",
-      sheets: { ton: null, canhbao: null, tonghop: null },
-      meta: null,
-      updatedAt: null,
-      filteredRows: [],
-      chart: null
-    };
-
-    function fmt(n) { return Number(n || 0).toLocaleString("vi-VN"); }
-
-    function esc(s) {
-      return String(s == null ? "" : s)
-        .replace(/&/g, "&")
-        .replace(/</g, "<")
-        .replace(/>/g, ">")
-        .replace(/"/g, """);
+    async function loadData() {
+      const res = await fetch(API_URL);
+      RAW = await res.json();
+      document.getElementById("syncTime").textContent = "Cập nhật: " + new Date(RAW.updated_at).toLocaleString("vi-VN");
+      const today = new Date().toISOString().slice(0, 10);
+      document.getElementById("fromDate").value = today;
+      document.getElementById("toDate").value = today;
+      fillSelect("fSource", [...new Set(RAW.orders.map(o => o.source).filter(Boolean))]);
+      fillSelect("fCustomer", [...new Set(RAW.orders.map(o => o.customer).filter(Boolean))].sort());
+      render();
     }
 
-    function csvCell(v) {
-      var s = String(v == null ? "" : v);
-      var q = String.fromCharCode(34);
-      return q + s.split(q).join(q + q) + q;
+    function fillSelect(id, items) {
+      const el = document.getElementById(id);
+      items.forEach(v => el.insertAdjacentHTML("beforeend", `<option value="${v}">${v}</option>`));
     }
 
-    function fetchJsonp(url, timeoutMs) {
-      var ms = timeoutMs || 12000;
-      return new Promise(function(resolve, reject) {
-        var cb = "nth_cb_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
-        var s = document.createElement("script");
-        var t = setTimeout(function() { cleanup(); reject(new Error("JSONP timeout")); }, ms);
-        function cleanup() { clearTimeout(t); delete window[cb]; if (s.parentNode) s.parentNode.removeChild(s); }
-        window[cb] = function(d) { cleanup(); resolve(d); };
-        s.src = url + (url.indexOf("?") >= 0 ? "&" : "?") + "callback=" + cb;
-        s.onerror = function() { cleanup(); reject(new Error("JSONP load error")); };
-        document.body.appendChild(s);
-      });
+    function render() {
+      const from = document.getElementById("fromDate").value;
+      const to = document.getElementById("toDate").value;
+      const src = document.getElementById("fSource").value;
+      const cust = document.getElementById("fCustomer").value;
+      const sla = document.getElementById("fSla").value;
+      const q = document.getElementById("fSearch").value.trim().toLowerCase();
+
+      const filtered = RAW.orders.filter(o =>
+        (!from || o.order_date >= from) &&
+        (!to || o.order_date <= to) &&
+        (!src || o.source === src) &&
+        (!cust || o.customer === cust) &&
+        (!sla || o.sla_status === sla) &&
+        (!q || `${o.order_id} ${o.sku} ${o.product_name} ${o.customer}`.toLowerCase().includes(q))
+      );
+
+      const totalQty = filtered.reduce((s, o) => s + o.qty, 0);
+      const overdue = filtered.filter(o => o.sla_status === "OVERDUE").length;
+      const late = filtered.filter(o => o.sla_status === "DELIVERED_LATE").length;
+      const unshipped = filtered.filter(o => !o.delivery_date).length;
+      const slaRate = filtered.length ? Math.max(0, ((filtered.length - overdue - late) / filtered.length) * 100).toFixed(1) : "100.0";
+
+      const qcDefects = RAW.qc.filter(x => (!from || x.qc_date >= from) && (!to || x.qc_date <= to) && (!cust || x.customer === cust)).reduce((s, x) => s + x.defect_qty, 0);
+
+      document.getElementById("kpiGrid").innerHTML = [
+        ["Tổng đơn", filtered.length, "text-slate-900"],
+        ["Tổng SP", totalQty, "text-slate-900"],
+        ["Chưa giao", unshipped, "text-amber-600"],
+        ["Quá hạn", overdue, "text-rose-600"],
+        ["Tỷ lệ SLA", slaRate + "%", "text-emerald-600"],
+        ["SP lỗi QC", qcDefects, "text-rose-600"]
+      ].map(([t, v, c]) => `<div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm"><div class="text-xs text-slate-500">${t}</div><div class="text-2xl font-bold ${c}">${v}</div></div>`).join("");
+
+      document.getElementById("orderRows").innerHTML = filtered.slice(0, 100).map(o => `
+        <tr class="hover:bg-slate-50">
+          <td class="p-3">${o.source}</td><td class="p-3 font-medium">${o.customer}</td>
+          <td class="p-3 font-mono text-xs">${o.order_id}</td><td class="p-3">${o.sku}</td>
+          <td class="p-3 text-right">${o.qty}</td><td class="p-3">${o.order_date}</td>
+          <td class="p-3">${o.due_date}</td><td class="p-3">${o.sla_status}</td><td class="p-3">${o.bom_status}</td>
+        </tr>`).join("");
     }
 
-    async function callApi(queryStr) {
-      var url = API_URL + "?" + queryStr + "&_=" + Date.now();
-      var ctrl = new AbortController();
-      var t = setTimeout(function() { ctrl.abort(); }, 10000);
-      try {
-        var res = await fetch(url, { cache: "no-store", signal: ctrl.signal });
-        clearTimeout(t);
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        var text = await res.text();
-        if (text.trim().charAt(0) === "<") throw new Error("Apps Script trả về HTML");
-        return JSON.parse(text);
-      } catch (_) {
-        clearTimeout(t);
-        return await fetchJsonp(url, 12000);
-      }
-    }
-
-    function computeGlobalKpi() {
-      var tonK = (STATE.sheets.ton && STATE.sheets.ton.kpi) || {};
-      var cbRows = (STATE.sheets.canhbao && STATE.sheets.canhbao.rows) || [];
-      var bcK = (STATE.sheets.tonghop && STATE.sheets.tonghop.kpi) || {};
-      return {
-        tonDon: tonK.totalOrders || 0,
-        quaHan: tonK.overdueOrders || 0,
-        giaoHomNay: tonK.dueToday || 0,
-        canhBaoCount: cbRows.length,
-        tongSpBc: bcK.totalQty || 0,
-        slaAvg: bcK.avgSla != null ? bcK.avgSla : 0
-      };
-    }
-
-    async function loadData(refresh) {
-      var btn = document.getElementById("btnRefresh");
-      btn.disabled = true;
-      btn.textContent = "Đang tải...";
-      document.getElementById("metaBuild").textContent = UI_VERSION + " • đang tải từng sheet...";
-      var qSuffix = refresh ? "&refresh=1" : "";
-      var keys = ["ton", "canhbao", "tonghop"];
-
-      try {
-        var results = await Promise.allSettled(keys.map(function(k) { return callApi("sheet=" + k + qSuffix); }));
-        var okCount = 0;
-        var errors = [];
-
-        results.forEach(function(r, idx) {
-          var k = keys[idx];
-          if (r.status === "fulfilled" && r.value && r.value.ok !== false) {
-            STATE.sheets[k] = r.value;
-            if (r.value.meta) STATE.meta = r.value.meta;
-            if (r.value.updatedAt) STATE.updatedAt = r.value.updatedAt;
-            okCount++;
-          } else {
-            var msg = (r.reason && r.reason.message) || (r.value && r.value.error) || "lỗi";
-            errors.push(k + ": " + msg);
-          }
-        });
-
-        renderMeta(STATE.meta || { version: "v2.1", env: "PROD" }, STATE.updatedAt, errors.join(" | "));
-        renderKpis(computeGlobalKpi());
-        populateFilters();
-        renderActiveTab();
-
-        if (!okCount) {
-          document.getElementById("updatedAt").textContent = "Lỗi tải dữ liệu — kiểm tra quyền Anyone trên Apps Script";
-        }
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Làm mới dữ liệu";
-      }
-    }
-
-    async function checkMeta(showAlert) {
-      try {
-        var json = await callApi("meta=1");
-        STATE.meta = json.meta || STATE.meta;
-        renderMeta(STATE.meta || {}, STATE.updatedAt, "");
-        if (showAlert) alert(JSON.stringify({ ui: UI_VERSION, api: json.meta || json }, null, 2));
-      } catch (err) {
-        if (showAlert) alert("Lỗi kiểm tra deploy: " + err.message);
-      }
-    }
-
-    function renderMeta(meta, updatedAt, errText) {
-      var timeStr = updatedAt ? new Date(updatedAt).toLocaleString("vi-VN") : "-";
-      document.getElementById("updatedAt").textContent = "Cập nhật: " + timeStr;
-      document.getElementById("metaBuild").textContent = errText
-        ? (UI_VERSION + " • API " + (meta.version || "-") + " • Lỗi: " + errText)
-        : (UI_VERSION + " • API " + (meta.version || "-") + " • " + (meta.env || "-") + " • Script: " + ((meta.scriptId || "").slice(0, 10) || "-"));
-      document.getElementById("metaSheet").textContent = "Deploy: " + DEPLOY_TAG.slice(0, 12) + "... • Sheet: " + (meta.spreadsheetName || "-");
-    }
-
-    function renderKpis(k) {
-      var items = [
-        ["Tổng đơn tồn", fmt(k.tonDon), "border-l-amber-400 text-slate-950"],
-        ["Đơn quá hạn", fmt(k.quaHan), "border-l-red-600 text-red-700"],
-        ["Giao hôm nay", fmt(k.giaoHomNay), "border-l-slate-900 text-slate-950"],
-        ["Dòng cảnh báo", fmt(k.canhBaoCount), "border-l-amber-500 text-amber-800"],
-        ["Tổng SL SP (BC)", fmt(k.tongSpBc), "border-l-emerald-600 text-emerald-700"],
-        ["SLA TB (BC)", (k.slaAvg != null ? k.slaAvg : 0) + "%", "border-l-slate-700 text-slate-900"]
-      ];
-      document.getElementById("kpiGrid").innerHTML = items.map(function(it) {
-        var parts = it[2].split(" ");
-        return '<div class="bg-white border border-slate-200 border-l-4 ' + parts[0] + ' rounded-xl p-3.5 shadow-sm">' +
-          '<div class="text-[11px] font-medium text-slate-500">' + esc(it[0]) + '</div>' +
-          '<div class="text-xl font-black mt-1 ' + parts[1] + '">' + esc(it[1]) + '</div></div>';
-      }).join("");
-    }
-
-    function getRowsByTab() {
-      return (STATE.sheets[STATE.tab] && STATE.sheets[STATE.tab].rows) || [];
-    }
-
-    function populateFilters() {
-      var rows = getRowsByTab();
-      var customers = Array.from(new Set(rows.map(function(r) { return r.customer; }).filter(Boolean))).sort();
-      var sources = Array.from(new Set(rows.map(function(r) { return r.source; }).filter(Boolean))).sort();
-      var cSel = document.getElementById("fCustomer");
-      var sSel = document.getElementById("fSource");
-      var curC = cSel.value, curS = sSel.value;
-      cSel.innerHTML = '<option value="">Tất cả khách hàng</option>' + customers.map(function(c) { return '<option value="' + esc(c) + '">' + esc(c) + '</option>'; }).join("");
-      sSel.innerHTML = '<option value="">Tất cả nguồn đơn</option>' + sources.map(function(s) { return '<option value="' + esc(s) + '">' + esc(s) + '</option>'; }).join("");
-      cSel.value = customers.indexOf(curC) >= 0 ? curC : "";
-      sSel.value = sources.indexOf(curS) >= 0 ? curS : "";
-    }
-
-    function renderActiveTab() {
-      var q = document.getElementById("fSearch").value.trim().toLowerCase();
-      var cust = document.getElementById("fCustomer").value;
-      var src = document.getElementById("fSource").value;
-      var sev = document.getElementById("fSeverity").value;
-      var rows = getRowsByTab().filter(function(r) {
-        return (!cust || r.customer === cust) &&
-          (!src || r.source === src) &&
-          (!sev || r.severity === sev) &&
-          (!q || JSON.stringify(r).toLowerCase().indexOf(q) >= 0);
-      });
-      STATE.filteredRows = rows;
-      document.getElementById("rowCount").textContent = fmt(rows.length) + " dòng";
-      renderTable(rows);
-      renderChart(rows);
-    }
-
-    function renderTable(rows) {
-      var thead = document.getElementById("tableHead");
-      var tbody = document.getElementById("tableBody");
-      if (STATE.tab === "ton") {
-        thead.innerHTML = '<tr><th class="p-2.5">Khách</th><th class="p-2.5">Sản phẩm / Thiết kế</th><th class="p-2.5">SKU</th><th class="p-2.5">Ngày order</th><th class="p-2.5">Giao DK</th><th class="p-2.5 text-right">Đơn tồn</th><th class="p-2.5 text-right">SL SP</th><th class="p-2.5 text-right">Quá hạn</th><th class="p-2.5 text-right">Giao hôm nay</th><th class="p-2.5 text-right">Max QH</th><th class="p-2.5">Nguồn</th></tr>';
-        tbody.innerHTML = rows.map(function(r) {
-          return '<tr class="hover:bg-amber-50/60">' +
-            '<td class="p-2.5 font-semibold">' + esc(r.customer) + '</td>' +
-            '<td class="p-2.5">' + esc(r.product) + '</td>' +
-            '<td class="p-2.5 text-slate-500 font-mono text-xs">' + esc(r.sku) + '</td>' +
-            '<td class="p-2.5 whitespace-nowrap">' + esc(r.orderDate) + '</td>' +
-            '<td class="p-2.5 whitespace-nowrap">' + esc(r.dueDate) + '</td>' +
-            '<td class="p-2.5 text-right">' + fmt(r.pendingOrders) + '</td>' +
-            '<td class="p-2.5 text-right">' + fmt(r.totalQty) + '</td>' +
-            '<td class="p-2.5 text-right ' + (r.overdueOrders > 0 ? "text-red-600 font-bold" : "") + '">' + fmt(r.overdueOrders) + '</td>' +
-            '<td class="p-2.5 text-right ' + (r.dueToday > 0 ? "text-amber-700 font-bold" : "") + '">' + fmt(r.dueToday) + '</td>' +
-            '<td class="p-2.5 text-right">' + fmt(r.maxOverdueDays) + '</td>' +
-            '<td class="p-2.5">' + esc(r.source) + '</td></tr>';
-        }).join("");
-      } else if (STATE.tab === "canhbao") {
-        thead.innerHTML = '<tr><th class="p-2.5">STT</th><th class="p-2.5">Nguồn</th><th class="p-2.5">Khách</th><th class="p-2.5">Mã đơn</th><th class="p-2.5">Mã SP</th><th class="p-2.5">Tên SP</th><th class="p-2.5 text-right">SL</th><th class="p-2.5">Hạn giao</th><th class="p-2.5">Trạng thái</th></tr>';
-        tbody.innerHTML = rows.map(function(r) {
-          return '<tr class="hover:bg-amber-50/60">' +
-            '<td class="p-2.5">' + fmt(r.stt) + '</td>' +
-            '<td class="p-2.5">' + esc(r.source) + '</td>' +
-            '<td class="p-2.5 font-semibold">' + esc(r.customer) + '</td>' +
-            '<td class="p-2.5 font-mono text-xs">' + esc(r.orderCode) + '</td>' +
-            '<td class="p-2.5 text-slate-500">' + esc(r.sku) + '</td>' +
-            '<td class="p-2.5">' + esc(r.product) + '</td>' +
-            '<td class="p-2.5 text-right">' + fmt(r.qty) + '</td>' +
-            '<td class="p-2.5 whitespace-nowrap">' + esc(r.dueDate) + '</td>' +
-            '<td class="p-2.5">' + esc(r.status) + '</td></tr>';
-        }).join("");
-      } else {
-        thead.innerHTML = '<tr><th class="p-2.5">STT</th><th class="p-2.5">Dòng SP / Thiết kế</th><th class="p-2.5">Khách</th><th class="p-2.5">Nguồn</th><th class="p-2.5 text-right">Tổng đơn</th><th class="p-2.5 text-right">Tổng SL</th><th class="p-2.5 text-right">Tỷ trọng</th><th class="p-2.5 text-right">Chờ giao</th><th class="p-2.5 text-right">SLA</th><th class="p-2.5 text-right">Xu hướng</th></tr>';
-        tbody.innerHTML = rows.map(function(r) {
-          return '<tr class="hover:bg-amber-50/60">' +
-            '<td class="p-2.5">' + fmt(r.stt) + '</td>' +
-            '<td class="p-2.5 font-semibold">' + esc(r.productLine) + '</td>' +
-            '<td class="p-2.5">' + esc(r.customer) + '</td>' +
-            '<td class="p-2.5">' + esc(r.source) + '</td>' +
-            '<td class="p-2.5 text-right">' + fmt(r.totalOrders) + '</td>' +
-            '<td class="p-2.5 text-right">' + fmt(r.totalQty) + '</td>' +
-            '<td class="p-2.5 text-right">' + r.sharePct + '%</td>' +
-            '<td class="p-2.5 text-right">' + fmt(r.pendingQty) + '</td>' +
-            '<td class="p-2.5 text-right">' + r.slaPct + '%</td>' +
-            '<td class="p-2.5 text-right">' + esc(r.trendRaw) + '</td></tr>';
-        }).join("");
-      }
-    }
-
-    function renderChart(rows) {
-      if (!window.Chart) return;
-      var ctx = document.getElementById("mainChart").getContext("2d");
-      if (STATE.chart) STATE.chart.destroy();
-      var labels = [], values = [], title = "";
-      if (STATE.tab === "ton") {
-        title = "Top 10 khách hàng theo Đơn quá hạn (02A_TỒN ĐƠN)";
-        var map = {}; rows.forEach(function(r) { map[r.customer] = (map[r.customer] || 0) + r.overdueOrders; });
-        var top = Object.entries(map).sort(function(a, b) { return b[1] - a[1]; }).slice(0, 10);
-        labels = top.map(function(x) { return x[0]; }); values = top.map(function(x) { return x[1]; });
-      } else if (STATE.tab === "canhbao") {
-        title = "Phân bố SL theo Trạng thái (01_CẢNH BÁO ĐƠN HÀNG)";
-        var map = {}; rows.forEach(function(r) { var k = r.status || "Khác"; map[k] = (map[k] || 0) + r.qty; });
-        var top = Object.entries(map).sort(function(a, b) { return b[1] - a[1]; }).slice(0, 8);
-        labels = top.map(function(x) { return x[0]; }); values = top.map(function(x) { return x[1]; });
-      } else {
-        title = "Top 10 Dòng SP theo Tổng SL SP (02_BC Tổng hợp)";
-        var top = rows.slice().sort(function(a, b) { return b.totalQty - a.totalQty; }).slice(0, 10);
-        labels = top.map(function(x) { return (x.customer + ": " + x.productLine).slice(0, 32); });
-        values = top.map(function(x) { return x.totalQty; });
-      }
-      document.getElementById("chartTitle").textContent = title;
-      STATE.chart = new Chart(ctx, {
-        type: "bar",
-        data: { labels: labels, datasets: [{ data: values, backgroundColor: values.map(function(_, i) { return i % 2 === 0 ? "#f59e0b" : "#0f172a"; }), borderRadius: 6 }] },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
-      });
-    }
-
-    function exportCsv() {
-      var rows = STATE.filteredRows || [];
-      if (!rows.length) return;
-      var keys = Object.keys(rows[0]);
-      var lines = [keys.join(",")];
-      rows.forEach(function(r) {
-        lines.push(keys.map(function(k) { return csvCell(r[k]); }).join(","));
-      });
-      var a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob(["\ufeff" + lines.join("\n")], { type: "text/csv;charset=utf-8;" }));
-      a.download = "nth_" + STATE.tab + "_" + new Date().toISOString().slice(0, 10) + ".csv";
-      a.click();
-    }
-
-    document.querySelectorAll(".tab-btn").forEach(function(btn) {
-      btn.addEventListener("click", function() {
-        STATE.tab = btn.dataset.tab;
-        document.querySelectorAll(".tab-btn").forEach(function(b) {
-          b.className = b === btn
-            ? "tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-slate-950 text-amber-400 border-b-2 border-amber-400"
-            : "tab-btn px-4 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:bg-amber-50";
-        });
-        populateFilters();
-        renderActiveTab();
-      });
-    });
-
-    ["fSearch", "fCustomer", "fSource", "fSeverity"].forEach(function(id) {
-      document.getElementById(id).addEventListener("input", renderActiveTab);
-      document.getElementById(id).addEventListener("change", renderActiveTab);
-    });
-    document.getElementById("btnMeta").addEventListener("click", function() { checkMeta(true); });
-    document.getElementById("btnRefresh").addEventListener("click", function() { loadData(true); });
-    document.getElementById("btnExport").addEventListener("click", exportCsv);
-    loadData(false);
+    ["fromDate", "toDate", "fSource", "fCustomer", "fSla", "fSearch"].forEach(id =>
+      document.getElementById(id).addEventListener("input", render)
+    );
+    loadData();
   </script>
 </body>
 </html>
