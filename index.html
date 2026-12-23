@@ -3,74 +3,317 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Báo Cáo Điều Hành Tinh Gọn</title>
+  <title>Báo Cáo Điều Hành Sản Xuất & Đơn Hàng</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-slate-50 text-slate-800 p-4 md:p-6">
-  <div class="max-w-7xl mx-auto space-y-6">
+<body class="bg-slate-100 text-slate-800 p-3 md:p-6 text-sm">
+  <div class="max-w-7xl mx-auto space-y-5">
+
+    <!-- Header -->
     <div class="bg-[#1B4965] text-white p-4 rounded-xl shadow flex flex-wrap justify-between items-center gap-3">
-      <h1 class="text-lg font-bold">📊 BÁO CÁO ĐIỀU HÀNH: CẢNH BÁO ĐƠN • TỒN ĐƠN • TOP KHÁCH HÀNG</h1>
-      <span id="syncTime" class="text-xs bg-white/15 px-3 py-1 rounded-full">Đang tải dữ liệu...</span>
-    </div>
-
-    <!-- Bộ lọc chung -->
-    <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 grid grid-cols-2 md:grid-cols-6 gap-3">
-      <div><label class="text-xs font-semibold text-slate-500">Từ ngày</label><input id="fromDate" type="date" class="w-full mt-1 border rounded-lg px-2 py-1.5 text-sm"></div>
-      <div><label class="text-xs font-semibold text-slate-500">Đến ngày</label><input id="toDate" type="date" class="w-full mt-1 border rounded-lg px-2 py-1.5 text-sm"></div>
-      <div><label class="text-xs font-semibold text-slate-500">Nguồn đơn</label><select id="fSource" class="w-full mt-1 border rounded-lg px-2 py-1.5 text-sm"><option value="">TẤT CẢ</option></select></div>
-      <div><label class="text-xs font-semibold text-slate-500">Khách hàng</label><select id="fCustomer" class="w-full mt-1 border rounded-lg px-2 py-1.5 text-sm"><option value="">TẤT CẢ</option></select></div>
-      <div><label class="text-xs font-semibold text-slate-500">Trạng thái SLA</label>
-        <select id="fSla" class="w-full mt-1 border rounded-lg px-2 py-1.5 text-sm">
-          <option value="">TẤT CẢ</option>
-          <option value="OVERDUE">Quá hạn</option>
-          <option value="IN_PROGRESS">Chưa giao (Trong hạn)</option>
-          <option value="DELIVERED_ON_TIME">Đã giao đúng hạn</option>
-          <option value="DELIVERED_LATE">Đã giao trễ</option>
-        </select>
+      <div>
+        <h1 class="text-base md:text-lg font-bold">📊 BÁO CÁO ĐIỀU HÀNH: ĐƠN HÀNG • TỒN ĐƠN • TOP KHÁCH HÀNG</h1>
+        <p class="text-xs text-sky-100 mt-0.5">Dữ liệu đồng bộ trực tiếp từ Google Sheets (API_Orders & API_QC)</p>
       </div>
-      <div><label class="text-xs font-semibold text-slate-500">Tìm nhanh</label><input id="fSearch" type="text" placeholder="Mã đơn, SKU..." class="w-full mt-1 border rounded-lg px-2 py-1.5 text-sm"></div>
+      <div class="flex items-center gap-2">
+        <span id="syncTime" class="text-xs bg-white/15 px-3 py-1.5 rounded-full">Đang tải dữ liệu...</span>
+        <button onclick="loadData()" class="text-xs bg-sky-500 hover:bg-sky-400 text-white font-semibold px-3 py-1.5 rounded-full transition">↻ Làm mới</button>
+      </div>
     </div>
 
-    <!-- KPI đầu trang -->
+    <!-- PHẦN 1: TÌNH HÌNH HÔM NAY & TỒN ĐƠN HÔM NAY (CỐ ĐỊNH) -->
+    <section class="space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-bold text-[#1B4965] uppercase tracking-wide">⚡ Tình hình hôm nay & Tình trạng tồn đơn (<span id="todayLabel"></span>)</h2>
+      </div>
+
+      <!-- 4 Thẻ Hôm nay & Tồn đơn -->
+      <div id="todayCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+
+      <!-- Bảng chi tiết tồn đơn hôm nay theo Khách hàng -->
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex justify-between items-center">
+          <h3 class="font-bold text-slate-700 text-xs uppercase">📋 Chi tiết đơn mới & tồn đơn hôm nay theo Khách hàng</h3>
+          <span class="text-xs text-slate-500">Sắp xếp theo tồn quá hạn giảm dần</span>
+        </div>
+        <div class="overflow-x-auto max-h-80">
+          <table class="w-full text-xs text-left">
+            <thead class="bg-[#266489] text-white uppercase sticky top-0">
+              <tr>
+                <th class="p-2.5">Khách hàng</th>
+                <th class="p-2.5">Nguồn</th>
+                <th class="p-2.5 text-right">Đơn mới</th>
+                <th class="p-2.5 text-right">SP mới</th>
+                <th class="p-2.5 text-right">Hẹn giao hôm nay</th>
+                <th class="p-2.5 text-right">Đã xuất hôm nay</th>
+                <th class="p-2.5 text-right">Chờ xuất (Tồn)</th>
+                <th class="p-2.5 text-right">Tồn quá hạn</th>
+                <th class="p-2.5">Cảnh báo vận hành</th>
+              </tr>
+            </thead>
+            <tbody id="todayCustomerRows" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- PHẦN 2: BỘ LỌC CHUNG & KỲ NHANH -->
+    <section class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="text-xs font-bold text-[#1B4965] uppercase">🎛️ Bộ lọc phân tích theo kỳ</span>
+        <div class="flex flex-wrap gap-1.5" id="quickButtons">
+          <button data-range="today" class="qbtn px-3 py-1 rounded-lg text-xs font-semibold border border-slate-200 hover:bg-sky-50">Hôm nay</button>
+          <button data-range="yesterday" class="qbtn px-3 py-1 rounded-lg text-xs font-semibold border border-slate-200 hover:bg-sky-50">Hôm qua</button>
+          <button data-range="3d" class="qbtn px-3 py-1 rounded-lg text-xs font-semibold border border-slate-200 hover:bg-sky-50">3 ngày</button>
+          <button data-range="7d" class="qbtn px-3 py-1 rounded-lg text-xs font-semibold border border-slate-200 bg-[#1B4965] text-white">7 ngày</button>
+          <button data-range="30d" class="qbtn px-3 py-1 rounded-lg text-xs font-semibold border border-slate-200 hover:bg-sky-50">30 ngày</button>
+          <button data-range="all" class="qbtn px-3 py-1 rounded-lg text-xs font-semibold border border-slate-200 hover:bg-sky-50">Tất cả</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 md:grid-cols-7 gap-2.5">
+        <div>
+          <label class="text-[11px] font-semibold text-slate-500">Loại ngày</label>
+          <select id="dateType" class="w-full mt-1 border rounded-lg px-2 py-1.5 text-xs">
+            <option value="order_date">Ngày Order</option>
+            <option value="due_date">Ngày Hẹn Giao</option>
+            <option value="delivery_date">Ngày Giao Thực Tế</option>
+          </select>
+        </div>
+        <div><label class="text-[11px] font-semibold text-slate-500">Từ ngày</label><input id="fromDate" type="date" class="w-full mt-1 border rounded-lg px-2 py-1.5 text-xs"></div>
+        <div><label class="text-[11px] font-semibold text-slate-500">Đến ngày</label><input id="toDate" type="date" class="w-full mt-1 border rounded-lg px-2 py-1.5 text-xs"></div>
+        <div><label class="text-[11px] font-semibold text-slate-500">Nguồn đơn</label><select id="fSource" class="w-full mt-1 border rounded-lg px-2 py-1.5 text-xs"><option value="">TẤT CẢ</option></select></div>
+        <div><label class="text-[11px] font-semibold text-slate-500">Khách hàng</label><select id="fCustomer" class="w-full mt-1 border rounded-lg px-2 py-1.5 text-xs"><option value="">TẤT CẢ</option></select></div>
+        <div>
+          <label class="text-[11px] font-semibold text-slate-500">Trạng thái SLA</label>
+          <select id="fSla" class="w-full mt-1 border rounded-lg px-2 py-1.5 text-xs">
+            <option value="">TẤT CẢ</option>
+            <option value="OVERDUE">Quá hạn</option>
+            <option value="IN_PROGRESS">Chưa giao (Trong hạn)</option>
+            <option value="DELIVERED_ON_TIME">Đã giao đúng hạn</option>
+            <option value="DELIVERED_LATE">Đã giao trễ</option>
+          </select>
+        </div>
+        <div><label class="text-[11px] font-semibold text-slate-500">Tìm nhanh</label><input id="fSearch" type="text" placeholder="Mã đơn, SKU, SP..." class="w-full mt-1 border rounded-lg px-2 py-1.5 text-xs"></div>
+      </div>
+
+      <div id="filterSummary" class="text-xs text-slate-600 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-100"></div>
+    </section>
+
+    <!-- KPI Kỳ lọc -->
     <div id="kpiGrid" class="grid grid-cols-2 md:grid-cols-6 gap-3"></div>
 
-    <!-- Bảng chi tiết -->
-    <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-x-auto">
-      <table class="w-full text-sm text-left">
-        <thead class="bg-[#266489] text-white text-xs uppercase">
-          <tr>
-            <th class="p-3">Nguồn</th><th class="p-3">Khách hàng</th><th class="p-3">Mã đơn</th>
-            <th class="p-3">SKU</th><th class="p-3 text-right">SL</th><th class="p-3">Ngày Order</th>
-            <th class="p-3">Hạn giao</th><th class="p-3">Trạng thái SLA</th><th class="p-3">BOM</th>
-          </tr>
-        </thead>
-        <tbody id="orderRows" class="divide-y divide-slate-100"></tbody>
-      </table>
+    <!-- PHẦN 3: TOP 10 KHÁCH HÀNG & TOP 10 SKU ĐIỂM NGHẼN -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <!-- Top 10 Khách hàng -->
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200">
+          <h3 class="font-bold text-[#1B4965] text-xs uppercase">🏆 Top 10 Khách hàng theo Sản lượng (Kỳ lọc)</h3>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left">
+            <thead class="bg-[#266489] text-white uppercase">
+              <tr>
+                <th class="p-2.5">#</th>
+                <th class="p-2.5">Khách hàng</th>
+                <th class="p-2.5 text-right">Số đơn</th>
+                <th class="p-2.5 text-right">Số SP</th>
+                <th class="p-2.5 text-right">Tỷ trọng</th>
+                <th class="p-2.5 text-right">Trễ / Quá hạn</th>
+                <th class="p-2.5 text-right">SLA %</th>
+                <th class="p-2.5 text-right">Lỗi QC</th>
+              </tr>
+            </thead>
+            <tbody id="topCustomerRows" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Top 10 SKU / Dòng sản phẩm -->
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200">
+          <h3 class="font-bold text-[#1B4965] text-xs uppercase">⚠️ Top 10 Dòng sản phẩm / SKU & Điểm nghẽn (Kỳ lọc)</h3>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left">
+            <thead class="bg-[#266489] text-white uppercase">
+              <tr>
+                <th class="p-2.5">#</th>
+                <th class="p-2.5">Dòng SP / SKU</th>
+                <th class="p-2.5">Khách chính</th>
+                <th class="p-2.5 text-right">Số đơn</th>
+                <th class="p-2.5 text-right">Tổng SP</th>
+                <th class="p-2.5 text-right">Trễ / Quá hạn</th>
+                <th class="p-2.5">Mức độ</th>
+              </tr>
+            </thead>
+            <tbody id="topProductRows" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
     </div>
+
+    <!-- PHẦN 4: DANH SÁCH ĐƠN TỒN / QUÁ HẠN CẦN ƯU TIÊN XỬ LÝ -->
+    <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex justify-between items-center">
+        <h3 class="font-bold text-rose-700 text-xs uppercase">🚨 Danh sách đơn hàng tồn / quá hạn cần ưu tiên (Tối đa 50 dòng khớp bộ lọc)</h3>
+        <span id="orderCountLabel" class="text-xs text-slate-500"></span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-left">
+          <thead class="bg-[#266489] text-white uppercase">
+            <tr>
+              <th class="p-2.5">Nguồn</th>
+              <th class="p-2.5">Khách hàng</th>
+              <th class="p-2.5">Mã đơn</th>
+              <th class="p-2.5">SKU</th>
+              <th class="p-2.5">Tên sản phẩm</th>
+              <th class="p-2.5 text-right">SL</th>
+              <th class="p-2.5">Ngày Order</th>
+              <th class="p-2.5">Hạn giao</th>
+              <th class="p-2.5">Trạng thái SLA</th>
+              <th class="p-2.5">BOM</th>
+            </tr>
+          </thead>
+          <tbody id="orderRows" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </div>
+
   </div>
 
   <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycbyF0NOK23SXv7oYp4KuePTXoNGQeZCAlZM1oUMF2b0sJTM36DcxNBqZY6jAxKgfUalm/exec";
+    const API_URL = "YOUR_APPS_SCRIPT_WEB_APP_URL";
     let RAW = { orders: [], qc: [] };
 
+    const fmtNum = n => (Number(n) || 0).toLocaleString("vi-VN");
+    const esc = s => String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+
+    function getLocalDateStr(offsetDays = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function applyQuickRange(type) {
+      const today = getLocalDateStr(0);
+      let from = today, to = today;
+      if (type === "yesterday") { from = to = getLocalDateStr(-1); }
+      else if (type === "3d") { from = getLocalDateStr(-2); }
+      else if (type === "7d") { from = getLocalDateStr(-6); }
+      else if (type === "30d") { from = getLocalDateStr(-29); }
+      else if (type === "all") { from = ""; to = ""; }
+
+      document.getElementById("fromDate").value = from;
+      document.getElementById("toDate").value = to;
+
+      document.querySelectorAll(".qbtn").forEach(btn => {
+        const active = btn.dataset.range === type;
+        btn.className = active
+          ? "qbtn px-3 py-1 rounded-lg text-xs font-semibold border border-[#1B4965] bg-[#1B4965] text-white"
+          : "qbtn px-3 py-1 rounded-lg text-xs font-semibold border border-slate-200 hover:bg-sky-50";
+      });
+      renderFiltered();
+    }
+
     async function loadData() {
+      document.getElementById("syncTime").textContent = "Đang tải...";
       const res = await fetch(API_URL);
       RAW = await res.json();
       document.getElementById("syncTime").textContent = "Cập nhật: " + new Date(RAW.updated_at).toLocaleString("vi-VN");
-      const today = new Date().toISOString().slice(0, 10);
-      document.getElementById("fromDate").value = today;
-      document.getElementById("toDate").value = today;
+
       fillSelect("fSource", [...new Set(RAW.orders.map(o => o.source).filter(Boolean))]);
       fillSelect("fCustomer", [...new Set(RAW.orders.map(o => o.customer).filter(Boolean))].sort());
-      render();
+
+      renderTodaySection();
+      applyQuickRange("7d");
     }
 
     function fillSelect(id, items) {
       const el = document.getElementById(id);
-      items.forEach(v => el.insertAdjacentHTML("beforeend", `<option value="${v}">${v}</option>`));
+      const current = el.value;
+      el.innerHTML = '<option value="">TẤT CẢ</option>';
+      items.forEach(v => el.insertAdjacentHTML("beforeend", `<option value="${esc(v)}">${esc(v)}</option>`));
+      el.value = current;
     }
 
-    function render() {
+    // PHẦN 1: TÌNH HÌNH HÔM NAY & TỒN ĐƠN HÔM NAY (CỐ ĐỊNH)
+    function renderTodaySection() {
+      const today = getLocalDateStr(0);
+      document.getElementById("todayLabel").textContent = today.split("-").reverse().join("/");
+
+      const newToday = RAW.orders.filter(o => o.order_date === today);
+      const dueToday = RAW.orders.filter(o => o.due_date === today);
+      const shippedToday = RAW.orders.filter(o => o.delivery_date === today);
+      const backlogAll = RAW.orders.filter(o => !o.delivery_date);
+      const overdueAll = backlogAll.filter(o => o.sla_status === "OVERDUE" || (o.due_date && o.due_date < today));
+
+      const sumQty = arr => arr.reduce((s, o) => s + (Number(o.qty) || 0), 0);
+      const splitSrc = arr => {
+        const cus = arr.filter(o => o.source === "Customs");
+        const fba = arr.filter(o => o.source === "FBA");
+        return `Cus: ${fmtNum(cus.length)} (${fmtNum(sumQty(cus))} SP) • FBA: ${fmtNum(fba.length)} (${fmtNum(sumQty(fba))} SP)`;
+      };
+
+      document.getElementById("todayCards").innerHTML = [
+        ["⚡ Đơn mới hôm nay", `${fmtNum(newToday.length)} đơn`, `${fmtNum(sumQty(newToday))} sản phẩm • ${splitSrc(newToday)}`, "border-sky-200 bg-white", "text-[#1B4965]"],
+        ["📅 Hẹn giao hôm nay", `${fmtNum(dueToday.length)} đơn`, `Đã xuất hôm nay: ${fmtNum(shippedToday.length)} đơn (${fmtNum(sumQty(shippedToday))} SP)`, "border-indigo-200 bg-white", "text-indigo-700"],
+        ["⏳ Tồn chưa giao (Toàn hệ thống)", `${fmtNum(backlogAll.length)} đơn`, `${fmtNum(sumQty(backlogAll))} SP • ${splitSrc(backlogAll)}`, "border-amber-200 bg-amber-50/40", "text-amber-700"],
+        ["🚨 Tồn quá hạn cần xử lý", `${fmtNum(overdueAll.length)} đơn`, `${fmtNum(sumQty(overdueAll))} SP • ${splitSrc(overdueAll)}`, "border-rose-200 bg-rose-50/50", "text-rose-700"]
+      ].map(([title, main, sub, cls, txt]) => `
+        <div class="p-3.5 rounded-xl border shadow-sm ${cls}">
+          <div class="text-xs font-semibold text-slate-500">${title}</div>
+          <div class="text-2xl font-bold mt-1 ${txt}">${main}</div>
+          <div class="text-[11px] text-slate-500 mt-1">${sub}</div>
+        </div>
+      `).join("");
+
+      // Nhóm tồn đơn hôm nay theo Khách hàng + Nguồn
+      const map = new Map();
+      RAW.orders.forEach(o => {
+        const isNew = o.order_date === today;
+        const isDue = o.due_date === today;
+        const isShipped = o.delivery_date === today;
+        const isPending = !o.delivery_date;
+        const isOverdue = isPending && (o.sla_status === "OVERDUE" || (o.due_date && o.due_date < today));
+
+        if (!isNew && !isDue && !isShipped && !isPending) return;
+
+        const key = `${o.customer || "Khác"}|||${o.source || ""}`;
+        if (!map.has(key)) {
+          map.set(key, { customer: o.customer || "Khác", source: o.source || "", newCnt: 0, newQty: 0, dueCnt: 0, shippedCnt: 0, pendingCnt: 0, overdueCnt: 0 });
+        }
+        const g = map.get(key);
+        const q = Number(o.qty) || 0;
+        if (isNew) { g.newCnt++; g.newQty += q; }
+        if (isDue) g.dueCnt++;
+        if (isShipped) g.shippedCnt++;
+        if (isPending) g.pendingCnt++;
+        if (isOverdue) g.overdueCnt++;
+      });
+
+      const list = [...map.values()].sort((a, b) => b.overdueCnt - a.overdueCnt || b.pendingCnt - a.pendingCnt);
+      document.getElementById("todayCustomerRows").innerHTML = list.length ? list.map(r => `
+        <tr class="hover:bg-slate-50">
+          <td class="p-2.5 font-semibold text-slate-800">${esc(r.customer)}</td>
+          <td class="p-2.5"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-medium">${esc(r.source)}</span></td>
+          <td class="p-2.5 text-right">${fmtNum(r.newCnt)}</td>
+          <td class="p-2.5 text-right">${fmtNum(r.newQty)}</td>
+          <td class="p-2.5 text-right">${fmtNum(r.dueCnt)}</td>
+          <td class="p-2.5 text-right text-emerald-700 font-medium">${fmtNum(r.shippedCnt)}</td>
+          <td class="p-2.5 text-right font-semibold text-amber-700">${fmtNum(r.pendingCnt)}</td>
+          <td class="p-2.5 text-right font-bold ${r.overdueCnt > 0 ? "text-rose-600" : "text-slate-400"}">${fmtNum(r.overdueCnt)}</td>
+          <td class="p-2.5">${r.overdueCnt > 0 ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-semibold">🚨 Tồn ${r.overdueCnt} đơn quá hạn</span>` : `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold">🟢 Bình thường</span>`}</td>
+        </tr>
+      `).join("") : `<tr><td colspan="9" class="p-4 text-center text-slate-400">Không có dữ liệu tồn đơn hôm nay.</td></tr>`;
+    }
+
+    // PHẦN 2, 3, 4: BÁO CÁO ĐỘNG THEO KỲ LỌC
+    function renderFiltered() {
+      const dateField = document.getElementById("dateType").value;
       const from = document.getElementById("fromDate").value;
       const to = document.getElementById("toDate").value;
       const src = document.getElementById("fSource").value;
@@ -78,43 +321,144 @@
       const sla = document.getElementById("fSla").value;
       const q = document.getElementById("fSearch").value.trim().toLowerCase();
 
-      const filtered = RAW.orders.filter(o =>
-        (!from || o.order_date >= from) &&
-        (!to || o.order_date <= to) &&
-        (!src || o.source === src) &&
-        (!cust || o.customer === cust) &&
-        (!sla || o.sla_status === sla) &&
-        (!q || `${o.order_id} ${o.sku} ${o.product_name} ${o.customer}`.toLowerCase().includes(q))
+      const filtered = RAW.orders.filter(o => {
+        const d = o[dateField] || "";
+        if (from && (!d || d < from)) return false;
+        if (to && (!d || d > to)) return false;
+        if (src && o.source !== src) return false;
+        if (cust && o.customer !== cust) return false;
+        if (sla && o.sla_status !== sla) return false;
+        if (q && !`${o.order_id} ${o.sku} ${o.product_name} ${o.customer}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const qcFiltered = RAW.qc.filter(x =>
+        (!from || (x.qc_date && x.qc_date >= from)) &&
+        (!to || (x.qc_date && x.qc_date <= to)) &&
+        (!cust || x.customer === cust)
       );
 
-      const totalQty = filtered.reduce((s, o) => s + o.qty, 0);
+      document.getElementById("filterSummary").innerHTML =
+        `Đang lọc theo <b>${document.getElementById("dateType").selectedOptions[0].text}</b> (${from || "Đầu kỳ"} ➔ ${to || "Hiện tại"}) • Nguồn: <b>${src || "Tất cả"}</b> • Khách: <b>${cust || "Tất cả"}</b> • Tìm thấy: <b>${fmtNum(filtered.length)}</b> dòng đơn hàng.`;
+
+      // KPI Kỳ lọc
+      const totalQty = filtered.reduce((s, o) => s + (Number(o.qty) || 0), 0);
+      const unshipped = filtered.filter(o => !o.delivery_date).length;
       const overdue = filtered.filter(o => o.sla_status === "OVERDUE").length;
       const late = filtered.filter(o => o.sla_status === "DELIVERED_LATE").length;
-      const unshipped = filtered.filter(o => !o.delivery_date).length;
       const slaRate = filtered.length ? Math.max(0, ((filtered.length - overdue - late) / filtered.length) * 100).toFixed(1) : "100.0";
-
-      const qcDefects = RAW.qc.filter(x => (!from || x.qc_date >= from) && (!to || x.qc_date <= to) && (!cust || x.customer === cust)).reduce((s, x) => s + x.defect_qty, 0);
+      const qcDefects = qcFiltered.reduce((s, x) => s + (Number(x.defect_qty) || 0), 0);
 
       document.getElementById("kpiGrid").innerHTML = [
-        ["Tổng đơn", filtered.length, "text-slate-900"],
-        ["Tổng SP", totalQty, "text-slate-900"],
-        ["Chưa giao", unshipped, "text-amber-600"],
-        ["Quá hạn", overdue, "text-rose-600"],
+        ["Tổng đơn kỳ lọc", fmtNum(filtered.length), "text-slate-900"],
+        ["Tổng sản phẩm", fmtNum(totalQty), "text-slate-900"],
+        ["Chưa giao", fmtNum(unshipped), "text-amber-600"],
+        ["Đơn quá hạn", fmtNum(overdue), "text-rose-600"],
         ["Tỷ lệ SLA", slaRate + "%", "text-emerald-600"],
-        ["SP lỗi QC", qcDefects, "text-rose-600"]
+        ["SP lỗi QC", fmtNum(qcDefects), "text-rose-600"]
       ].map(([t, v, c]) => `<div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm"><div class="text-xs text-slate-500">${t}</div><div class="text-2xl font-bold ${c}">${v}</div></div>`).join("");
 
-      document.getElementById("orderRows").innerHTML = filtered.slice(0, 100).map(o => `
+      // Top 10 Khách hàng
+      const qcByCust = {};
+      qcFiltered.forEach(x => { qcByCust[x.customer || "Khác"] = (qcByCust[x.customer || "Khác"] || 0) + (Number(x.defect_qty) || 0); });
+
+      const custMap = new Map();
+      filtered.forEach(o => {
+        const c = o.customer || "Khác";
+        if (!custMap.has(c)) custMap.set(c, { customer: c, orders: 0, qty: 0, badSla: 0 });
+        const item = custMap.get(c);
+        item.orders++;
+        item.qty += (Number(o.qty) || 0);
+        if (o.sla_status === "OVERDUE" || o.sla_status === "DELIVERED_LATE") item.badSla++;
+      });
+
+      const topCust = [...custMap.values()].sort((a, b) => b.qty - a.qty).slice(0, 10);
+      document.getElementById("topCustomerRows").innerHTML = topCust.length ? topCust.map((c, idx) => {
+        const share = totalQty ? ((c.qty / totalQty) * 100).toFixed(1) : "0.0";
+        const cSla = c.orders ? Math.max(0, ((c.orders - c.badSla) / c.orders) * 100).toFixed(1) : "100.0";
+        const defects = qcByCust[c.customer] || 0;
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="p-2.5 font-bold text-slate-400">${idx + 1}</td>
+            <td class="p-2.5 font-semibold text-slate-800">${esc(c.customer)}</td>
+            <td class="p-2.5 text-right">${fmtNum(c.orders)}</td>
+            <td class="p-2.5 text-right font-bold text-[#1B4965]">${fmtNum(c.qty)}</td>
+            <td class="p-2.5 text-right">${share}%</td>
+            <td class="p-2.5 text-right ${c.badSla > 0 ? "text-rose-600 font-semibold" : "text-slate-400"}">${fmtNum(c.badSla)}</td>
+            <td class="p-2.5 text-right font-semibold ${Number(cSla) < 85 ? "text-rose-600" : "text-emerald-600"}">${cSla}%</td>
+            <td class="p-2.5 text-right ${defects > 0 ? "text-rose-600 font-semibold" : "text-slate-400"}">${fmtNum(defects)}</td>
+          </tr>`;
+      }).join("") : `<tr><td colspan="8" class="p-4 text-center text-slate-400">Không có dữ liệu trong kỳ lọc.</td></tr>`;
+
+      // Top 10 SKU / Dòng sản phẩm & Điểm nghẽn
+      const prodMap = new Map();
+      filtered.forEach(o => {
+        const p = o.product_name || o.sku || "Chưa rõ";
+        if (!prodMap.has(p)) prodMap.set(p, { name: p, custCount: {}, orders: 0, qty: 0, badSla: 0 });
+        const item = prodMap.get(p);
+        item.orders++;
+        item.qty += (Number(o.qty) || 0);
+        if (o.sla_status === "OVERDUE" || o.sla_status === "DELIVERED_LATE") item.badSla++;
+        const c = o.customer || "Khác";
+        item.custCount[c] = (item.custCount[c] || 0) + 1;
+      });
+
+      const topProd = [...prodMap.values()].sort((a, b) => b.badSla - a.badSla || b.qty - a.qty).slice(0, 10);
+      document.getElementById("topProductRows").innerHTML = topProd.length ? topProd.map((p, idx) => {
+        const mainCust = Object.entries(p.custCount).sort((a, b) => b[1] - a[1])[0]?.[0] || "";
+        const badge = p.badSla >= 10
+          ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-semibold">🚨 Nghẽn cao</span>`
+          : p.badSla > 0
+            ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 font-semibold">🟡 Theo dõi</span>`
+            : `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold">🟢 Ổn định</span>`;
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="p-2.5 font-bold text-slate-400">${idx + 1}</td>
+            <td class="p-2.5 font-medium text-slate-800 max-w-[200px] truncate" title="${esc(p.name)}">${esc(p.name)}</td>
+            <td class="p-2.5 text-slate-600">${esc(mainCust)}</td>
+            <td class="p-2.5 text-right">${fmtNum(p.orders)}</td>
+            <td class="p-2.5 text-right font-bold">${fmtNum(p.qty)}</td>
+            <td class="p-2.5 text-right ${p.badSla > 0 ? "text-rose-600 font-bold" : "text-slate-400"}">${fmtNum(p.badSla)}</td>
+            <td class="p-2.5">${badge}</td>
+          </tr>`;
+      }).join("") : `<tr><td colspan="7" class="p-4 text-center text-slate-400">Không có dữ liệu trong kỳ lọc.</td></tr>`;
+
+      // Danh sách đơn tồn / quá hạn ưu tiên (tối đa 50 dòng)
+      const priorityOrders = [...filtered]
+        .sort((a, b) => {
+          const rank = s => s === "OVERDUE" ? 0 : s === "IN_PROGRESS" ? 1 : s === "DELIVERED_LATE" ? 2 : 3;
+          return rank(a.sla_status) - rank(b.sla_status) || (a.due_date || "9999").localeCompare(b.due_date || "9999");
+        })
+        .slice(0, 50);
+
+      document.getElementById("orderCountLabel").textContent = `Hiển thị ${priorityOrders.length} / ${fmtNum(filtered.length)} đơn`;
+      const slaBadge = s => ({
+        OVERDUE: '<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-700 font-semibold">Quá hạn</span>',
+        IN_PROGRESS: '<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-700 font-semibold">Chờ giao</span>',
+        DELIVERED_LATE: '<span class="px-2 py-0.5 rounded bg-orange-100 text-orange-700 font-semibold">Giao trễ</span>',
+        DELIVERED_ON_TIME: '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 font-semibold">Đúng hạn</span>'
+      }[s] || `<span class="text-slate-500">${esc(s)}</span>`);
+
+      document.getElementById("orderRows").innerHTML = priorityOrders.length ? priorityOrders.map(o => `
         <tr class="hover:bg-slate-50">
-          <td class="p-3">${o.source}</td><td class="p-3 font-medium">${o.customer}</td>
-          <td class="p-3 font-mono text-xs">${o.order_id}</td><td class="p-3">${o.sku}</td>
-          <td class="p-3 text-right">${o.qty}</td><td class="p-3">${o.order_date}</td>
-          <td class="p-3">${o.due_date}</td><td class="p-3">${o.sla_status}</td><td class="p-3">${o.bom_status}</td>
-        </tr>`).join("");
+          <td class="p-2.5">${esc(o.source)}</td>
+          <td class="p-2.5 font-medium">${esc(o.customer)}</td>
+          <td class="p-2.5 font-mono">${esc(o.order_id)}</td>
+          <td class="p-2.5">${esc(o.sku)}</td>
+          <td class="p-2.5 max-w-[220px] truncate" title="${esc(o.product_name)}">${esc(o.product_name)}</td>
+          <td class="p-2.5 text-right font-semibold">${fmtNum(o.qty)}</td>
+          <td class="p-2.5">${esc(o.order_date)}</td>
+          <td class="p-2.5">${esc(o.due_date)}</td>
+          <td class="p-2.5">${slaBadge(o.sla_status)}</td>
+          <td class="p-2.5">${o.bom_status === "MISSING_BOM" ? '<span class="text-rose-600 font-semibold">Thiếu BOM</span>' : '<span class="text-emerald-600">Đủ BOM</span>'}</td>
+        </tr>`).join("") : `<tr><td colspan="10" class="p-4 text-center text-slate-400">Không có đơn hàng khớp bộ lọc.</td></tr>`;
     }
 
-    ["fromDate", "toDate", "fSource", "fCustomer", "fSla", "fSearch"].forEach(id =>
-      document.getElementById(id).addEventListener("input", render)
+    document.querySelectorAll(".qbtn").forEach(btn =>
+      btn.addEventListener("click", () => applyQuickRange(btn.dataset.range))
+    );
+    ["dateType", "fromDate", "toDate", "fSource", "fCustomer", "fSla", "fSearch"].forEach(id =>
+      document.getElementById(id).addEventListener("input", renderFiltered)
     );
     loadData();
   </script>
