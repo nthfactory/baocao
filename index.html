@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Báo Cáo Điều Hành Sản Xuất & Đơn Hàng (v4.12)</title>
+  <title>Báo Cáo Điều Hành Sản Xuất & Đơn Hàng (v4.11)</title>
   <link rel="icon" type="image/png" href="nthfactory.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
@@ -22,9 +22,9 @@
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased text-sm overflow-x-hidden">
 
-  <!-- Sticky Top Navbar (Full-bleed desktop) -->
+  <!-- Sticky Top Navbar -->
   <header id="topNavbar" class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur border-b border-slate-800 text-white shadow-sm">
-    <div class="w-full max-w-none px-3 sm:px-5 xl:px-6 py-2.5 sm:py-3 flex flex-col lg:flex-row lg:justify-between lg:items-center gap-2 sm:gap-3">
+    <div class="w-full max-w-none px-3 sm:px-6 py-2.5 sm:py-3 flex flex-col lg:flex-row lg:justify-between lg:items-center gap-2 sm:gap-3">
       <div class="flex items-center gap-2.5 sm:gap-3">
         <div class="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-lg bg-white p-1 shadow-xs flex items-center justify-center overflow-hidden">
           <img src="nthfactory.png" alt="NTH Factory" class="w-full h-full object-contain" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
@@ -33,7 +33,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-xs sm:text-base font-bold tracking-tight text-white leading-snug">BÁO CÁO ĐIỀU HÀNH SẢN XUẤT & ĐƠN HÀNG</h1>
-            <span class="px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">v4.12</span>
+            <span class="px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">v4.11</span>
           </div>
           <p id="scopeHint" class="text-[11px] text-slate-300 mt-0.5 truncate">Đang khởi tạo dữ liệu nhanh...</p>
         </div>
@@ -46,14 +46,14 @@
     </div>
   </header>
 
-  <main class="w-full max-w-none px-3 sm:px-5 xl:px-6 py-4 sm:py-5 space-y-5 sm:space-y-6">
+  <main class="w-full max-w-none px-3 sm:px-6 py-4 sm:py-5 space-y-5 sm:space-y-6">
 
     <!-- ===================================================================== -->
     <!-- PHÂN KHU 1: CẢNH BÁO & TỒN ĐƠN HÔM NAY (NỀN SÁNG - CỐ ĐỊNH TIÊU ĐỀ)    -->
     <!-- ===================================================================== -->
     <section class="relative space-y-2.5 sm:space-y-3.5">
       <!-- Tiêu đề Phân khu 1 cố định khi cuộn trong khu vực 1 -->
-      <div style="top: var(--nav-h);" class="sticky z-20 bg-slate-50/95 backdrop-blur py-2 -mx-3 px-3 sm:-mx-5 sm:px-5 xl:-mx-6 xl:px-6 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
+      <div style="top: var(--nav-h);" class="sticky z-20 bg-slate-50/95 backdrop-blur py-2 -mx-3 px-3 sm:-mx-6 sm:px-6 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
         <h2 class="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2 leading-snug">
           <span class="w-2.5 h-2.5 shrink-0 rounded-full bg-rose-500 ring-4 ring-rose-500/15"></span>
           <span>Cảnh báo & Tình trạng tồn đơn (<span id="todayLabel" class="text-sky-700"></span>)</span>
@@ -62,7 +62,7 @@
       </div>
 
       <!-- 6 Thẻ KPI hôm nay -->
-      <div id="todayCards" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-3 xl:gap-4"></div>
+      <div id="todayCards" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1.5 sm:gap-3"></div>
 
       <!-- 2 Biểu đồ khu Cảnh báo & Tồn đơn hôm nay -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4">
@@ -75,7 +75,7 @@
               <button type="button" data-tunit="orders" onclick="setTodayChartUnit('orders')" class="tunit-btn px-2 py-0.5 rounded text-[10px] font-medium text-slate-600 cursor-pointer">Theo Đơn</button>
             </div>
           </div>
-          <div class="relative h-60 sm:h-64 xl:h-72 w-full flex-1">
+          <div class="relative h-56 sm:h-60 w-full flex-1">
             <canvas id="todayCustChart"></canvas>
           </div>
         </div>
@@ -86,7 +86,7 @@
             <h3 class="font-bold text-slate-700 text-xs uppercase tracking-wide truncate">⏱️ Cơ cấu Tồn chưa giao theo Hạn xuất</h3>
             <span class="text-[10px] text-slate-400 font-medium shrink-0">Chạm để xem</span>
           </div>
-          <div class="relative h-60 sm:h-64 xl:h-72 w-full flex-1">
+          <div class="relative h-56 sm:h-60 w-full flex-1">
             <canvas id="todayUrgencyChart"></canvas>
           </div>
         </div>
@@ -115,7 +115,7 @@
             </select>
           </div>
         </div>
-        <div class="overflow-x-auto max-h-80 xl:max-h-96">
+        <div class="overflow-x-auto max-h-80">
           <table class="w-full text-xs text-left whitespace-nowrap">
             <thead class="bg-slate-800 text-slate-100 uppercase text-[11px] tracking-wider sticky top-0 z-10">
               <tr>
@@ -143,7 +143,7 @@
     <!-- ===================================================================== -->
     <!-- PHÂN KHU 2: PHÂN TÍCH & TRA CỨU THEO KỲ (TIÊU ĐỀ CỐ ĐỊNH TRONG KHU 2) -->
     <!-- ===================================================================== -->
-    <div class="relative bg-slate-200/75 border border-slate-300/80 rounded-2xl p-2.5 sm:p-4 xl:p-5 space-y-4 sm:space-y-5 shadow-inner">
+    <div class="relative bg-slate-200/75 border border-slate-300/80 rounded-2xl p-2.5 sm:p-5 space-y-4 sm:space-y-5 shadow-inner">
 
       <!-- Thanh tiêu đề Phân khu 2 cố định khi cuộn trong khu vực 2 -->
       <div style="top: var(--nav-h);" class="sticky z-20 bg-[#1E3A5F]/95 backdrop-blur text-white px-3 sm:px-4 py-2.5 rounded-xl shadow-md border border-indigo-400/20 flex items-center justify-between gap-2">
@@ -218,7 +218,7 @@
       </section>
 
       <!-- KPI Kỳ lọc -->
-      <div id="kpiGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2 sm:gap-3 xl:gap-4"></div>
+      <div id="kpiGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2 sm:gap-3"></div>
 
       <!-- BIỂU ĐỒ XU HƯỚNG & TRỌNG SỐ (TRONG KỲ LỌC) -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4">
@@ -228,7 +228,7 @@
             <h3 class="font-bold text-slate-700 text-xs uppercase tracking-wide">📈 Xu hướng Sản lượng & Đơn hàng theo ngày</h3>
             <span class="text-[10px] text-slate-400 font-medium">Chạm cột/ngày để xem</span>
           </div>
-          <div class="relative h-60 sm:h-64 xl:h-72 w-full flex-1">
+          <div class="relative h-56 sm:h-60 w-full flex-1">
             <canvas id="trendChart"></canvas>
           </div>
         </div>
@@ -242,7 +242,7 @@
               <button type="button" data-wmode="source" onclick="setWeightMode('source')" class="wmode-btn px-2 py-0.5 rounded text-[10px] font-medium text-slate-600 cursor-pointer">Nguồn</button>
             </div>
           </div>
-          <div class="relative h-60 sm:h-64 xl:h-72 w-full flex-1">
+          <div class="relative h-56 sm:h-60 w-full flex-1">
             <canvas id="weightChart"></canvas>
           </div>
         </div>
@@ -253,7 +253,7 @@
             <h3 class="font-bold text-slate-700 text-xs uppercase tracking-wide">🎯 Trọng số Tiến độ SLA</h3>
             <span class="text-[10px] text-slate-400 font-medium">Chạm để xem</span>
           </div>
-          <div class="relative h-60 sm:h-64 xl:h-72 w-full flex-1">
+          <div class="relative h-56 sm:h-60 w-full flex-1">
             <canvas id="slaChart"></canvas>
           </div>
         </div>
@@ -352,7 +352,7 @@
 
   <!-- Modal xem chi tiết 3 chế độ: 1. Theo Khách -> 2. Theo Khách + SKU -> 3. Theo từng đơn -->
   <div id="detailModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs items-end sm:items-center justify-center p-0 sm:p-4" onclick="if(event.target===this) closeDrilldown()">
-    <div class="bg-white w-full sm:max-w-[94vw] xl:max-w-7xl max-h-[90vh] rounded-t-2xl sm:rounded-2xl shadow-xl flex flex-col overflow-hidden">
+    <div class="bg-white w-full sm:max-w-5xl max-h-[90vh] rounded-t-2xl sm:rounded-2xl shadow-xl flex flex-col overflow-hidden">
       <!-- Modal Header -->
       <div class="px-3.5 sm:px-4 py-3 bg-slate-900 text-white flex items-center justify-between gap-2">
         <div class="min-w-0">
@@ -387,7 +387,7 @@
   </div>
 
   <script>
-    const APP_VERSION = "v4.12";
+    const APP_VERSION = "v4.11";
     const API_URL = "https://script.google.com/macros/s/AKfycbyF0NOK23SXv7oYp4KuePTXoNGQeZCAlZM1oUMF2b0sJTM36DcxNBqZY6jAxKgfUalm/exec";
     const LOCAL_CACHE_KEY = "NTH_EXEC_REPORT_CACHE_V3";
     const AUTO_REFRESH_MS = 4 * 60 * 1000; // Tự động làm mới mỗi 4 phút
@@ -437,8 +437,8 @@
 
     const fmtNum = n => (Number(n) || 0).toLocaleString("vi-VN");
     const fmtDateVi = iso => (iso && iso.length >= 10) ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}` : "";
-    const esc = s => String(s || "").replace(/[&<>"']/g, m => ({ "&":"&","<":"<",">":">",'"':""","'":"'" }[m]));
-    const escAttr = s => String(s || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/"/g, """);
+    const esc = s => String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    const escAttr = s => String(s || "").replace(/\/g, "\\").replace(/'/g, "\'").replace(/"/g, "&quot;");
 
     const slaBadge = s => ({
       OVERDUE: '<span class="px-2 py-0.5 rounded-md bg-rose-100 text-rose-700 font-semibold text-[11px]">Quá hạn</span>',
@@ -898,7 +898,8 @@
           const sum = ctx.dataset.data.reduce((a, b) => a + b, 0) || 1;
           const pct = (val / sum) * 100;
           if (val <= 0 || pct < 5) return "";
-          return `${fmtNum(val)}\n(${pct.toFixed(0)}%)`;
+          return `${fmtNum(val)}
+(${pct.toFixed(0)}%)`;
         };
         CHARTS.todayUrgency.update("none");
       } else {
@@ -931,7 +932,8 @@
                   const sum = ctx.dataset.data.reduce((a, b) => a + b, 0) || 1;
                   const pct = (val / sum) * 100;
                   if (val <= 0 || pct < 5) return "";
-                  return `${fmtNum(val)}\n(${pct.toFixed(0)}%)`;
+                  return `${fmtNum(val)}
+(${pct.toFixed(0)}%)`;
                 }
               }
             }
@@ -1016,7 +1018,8 @@
                   const sum = c.dataset.data.reduce((a, b) => a + b, 0) || 1;
                   const pct = (val / sum) * 100;
                   if (val <= 0 || pct < 6) return "";
-                  return `${fmtNum(val)}\n(${pct.toFixed(0)}%)`;
+                  return `${fmtNum(val)}
+(${pct.toFixed(0)}%)`;
                 }
               }
             }
@@ -1148,7 +1151,8 @@
                   const sum = c.dataset.data.reduce((a, b) => a + b, 0) || 1;
                   const pct = (val / sum) * 100;
                   if (val <= 0 || pct < 5) return "";
-                  return `${fmtNum(val)}\n(${pct.toFixed(0)}%)`;
+                  return `${fmtNum(val)}
+(${pct.toFixed(0)}%)`;
                 }
               }
             }
@@ -1356,7 +1360,7 @@
             <td class="px-3 py-2 font-bold text-slate-400">${idx + 1}</td>
             <td class="px-3 py-2 font-semibold text-slate-800">${esc(g.customer)}</td>
             <td class="px-3 py-2 font-mono text-[11px] font-semibold text-indigo-700 hover:underline">${esc(g.sku)}</td>
-            <td class="px-3 py-2 max-w-[260px] xl:max-w-[360px] truncate text-slate-700" title="${esc(g.product_name)}">${esc(g.product_name)}</td>
+            <td class="px-3 py-2 max-w-[200px] truncate text-slate-700" title="${esc(g.product_name)}">${esc(g.product_name)}</td>
             <td class="px-3 py-2"><span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${esc([...g.sources].join(", "))}</span></td>
             <td class="px-3 py-2 text-right">${fmtNum(g.orders)}</td>
             <td class="px-3 py-2 text-right font-bold text-sky-700">${fmtNum(g.qty)}</td>
@@ -1389,7 +1393,7 @@
           <td class="px-3 py-2 font-medium text-slate-800">${esc(o.customer)}</td>
           <td class="px-3 py-2 font-mono text-[11px] text-slate-700">${esc(o.order_id)}</td>
           <td class="px-3 py-2 text-slate-700">${esc(o.sku)}</td>
-          <td class="px-3 py-2 max-w-[260px] xl:max-w-[360px] truncate text-slate-700" title="${esc(o.product_name)}">${esc(o.product_name)}</td>
+          <td class="px-3 py-2 max-w-[200px] truncate text-slate-700" title="${esc(o.product_name)}">${esc(o.product_name)}</td>
           <td class="px-3 py-2 text-right font-semibold text-slate-900">${fmtNum(o.qty)}</td>
           <td class="px-3 py-2 text-slate-600">${esc(o.order_date)}</td>
           <td class="px-3 py-2 text-slate-600">${esc(o.due_date)}</td>
@@ -1496,7 +1500,7 @@
               <td class="px-2.5 sm:px-3 py-2.5 font-bold text-slate-400">${startIdx + i + 1}</td>
               <td class="px-2.5 sm:px-3 py-2.5 font-semibold text-slate-800">${esc(p.customer)}</td>
               <td class="px-2.5 sm:px-3 py-2.5 font-mono text-[11px] font-semibold text-indigo-700 hover:underline">${esc(p.sku)}</td>
-              <td class="px-2.5 sm:px-3 py-2.5 max-w-[220px] xl:max-w-[340px] truncate text-slate-700" title="${esc(p.product_name)}">${esc(p.product_name)}</td>
+              <td class="px-2.5 sm:px-3 py-2.5 max-w-[180px] sm:max-w-[220px] truncate text-slate-700" title="${esc(p.product_name)}">${esc(p.product_name)}</td>
               <td class="px-2.5 sm:px-3 py-2.5"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-medium">${esc(p.sources)}</span></td>
               <td class="px-2.5 sm:px-3 py-2.5 text-right">${fmtNum(p.orders)}</td>
               <td class="px-2.5 sm:px-3 py-2.5 text-right font-bold text-sky-700">${fmtNum(p.qty)}</td>
@@ -1527,7 +1531,7 @@
           <td class="px-2.5 sm:px-3 py-2.5 font-medium text-slate-800">${esc(o.customer)}</td>
           <td class="px-2.5 sm:px-3 py-2.5 font-mono text-[11px] text-slate-700">${esc(o.order_id)}</td>
           <td class="px-2.5 sm:px-3 py-2.5 text-slate-700">${esc(o.sku)}</td>
-          <td class="px-2.5 sm:px-3 py-2.5 max-w-[220px] xl:max-w-[340px] truncate text-slate-700" title="${esc(o.product_name)}">${esc(o.product_name)}</td>
+          <td class="px-2.5 sm:px-3 py-2.5 max-w-[180px] sm:max-w-[220px] truncate text-slate-700" title="${esc(o.product_name)}">${esc(o.product_name)}</td>
           <td class="px-2.5 sm:px-3 py-2.5 text-right font-semibold text-slate-900">${fmtNum(o.qty)}</td>
           <td class="px-2.5 sm:px-3 py-2.5 text-slate-600">${esc(o.order_date)}</td>
           <td class="px-2.5 sm:px-3 py-2.5 text-slate-600">${esc(o.due_date)}</td>
@@ -1639,7 +1643,7 @@
         const cellOnClick = (cnt, title, key) => cnt > 0 ? `onclick="openDrilldown('${title}', '${key}', '${sArg}', '${cArg}')"` : "";
         return `
           <tr class="group hover:bg-sky-50/40 transition-colors">
-            <td class="px-2.5 sm:px-3 py-2.5 text-left font-semibold text-slate-800 sticky left-0 z-10 bg-white group-hover:bg-sky-50 transition-colors shadow-[2px_0_5px_-2px_rgba(0,0,0,0.08)] max-w-[160px] sm:max-w-none truncate" title="${esc(r.customer)}">${esc(r.customer)}</td>
+            <td class="px-2.5 sm:px-3 py-2.5 text-left font-semibold text-slate-800 sticky left-0 z-10 bg-white group-hover:bg-sky-50 transition-colors shadow-[2px_0_5px_-2px_rgba(0,0,0,0.08)] max-w-[130px] sm:max-w-none truncate" title="${esc(r.customer)}">${esc(r.customer)}</td>
             <td class="px-2.5 sm:px-3 py-2.5 text-center"><span class="inline-block px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 font-medium">${esc(r.source)}</span></td>
             <td ${cellOnClick(r.newCnt, "⚡ Đơn mới hôm nay", "NEW_TODAY")} class="px-2.5 sm:px-3 py-2.5 text-right ${r.newCnt > 0 ? "cursor-pointer hover:underline" : ""}">${fmtNum(r.newCnt)}</td>
             <td class="px-2.5 sm:px-3 py-2.5 text-right text-sky-700 font-medium">${fmtNum(r.newQty)}</td>
@@ -1795,7 +1799,7 @@
         return `
           <tr onclick="openFilteredDrilldown('SKU', '${escAttr(p.sku)}')" class="h-10 hover:bg-sky-50/40 transition-colors cursor-pointer">
             <td class="px-2.5 sm:px-3 font-bold text-slate-400">${idx + 1}</td>
-            <td class="px-2.5 sm:px-3 font-medium text-slate-800 max-w-[200px] xl:max-w-[280px] truncate hover:underline" title="${esc(p.sku)}">${esc(p.sku)}</td>
+            <td class="px-2.5 sm:px-3 font-medium text-slate-800 max-w-[160px] sm:max-w-[200px] truncate hover:underline" title="${esc(p.sku)}">${esc(p.sku)}</td>
             <td class="px-2.5 sm:px-3 text-slate-600">${esc(mainCust)}</td>
             <td class="px-2.5 sm:px-3 text-right">${fmtNum(p.orders)}</td>
             <td class="px-2.5 sm:px-3 text-right font-bold text-slate-800">${fmtNum(p.qty)}</td>
