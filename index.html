@@ -358,43 +358,95 @@
     }
 
     function applyPayload(raw, labelPrefix = "✅", preservePage = false) {
-      lastSyncAt = Date.now(); DATA = unpackPayload(raw);
-      document.getElementById("syncTime").textContent = `${labelPrefix} ${new Date(raw.updated_at).toLocaleTimeString("vi-VN")}`;
-      document.getElementById("scopeHint").textContent = raw.cutoff === "ALL" ? `Đang có toàn bộ ${fmtNum(DATA.orders.length)} đơn trong năm` : `Dữ liệu từ ${raw.cutoff} + Toàn bộ tồn đơn (${fmtNum(DATA.orders.length)} đơn)`;
+      if (!raw || (!Array.isArray(raw.orders) && !raw.dict)) return;
+      const unpacked = unpackPayload(raw);
+      if (preservePage && unpacked.orders.length === 0 && DATA.orders.length > 0) return;
+      lastSyncAt = Date.now(); DATA = unpacked;
+      const updTs = raw.updated_at ? new Date(raw.updated_at).getTime() : Date.now();
+      const timeStr = Number.isFinite(updTs) ? new Date(updTs).toLocaleTimeString("vi-VN") : new Date().toLocaleTimeString("vi-VN");
+      document.getElementById("syncTime").textContent = `${labelPrefix} ${timeStr}`;
+      const cutoffText = raw.cutoff || "gần nhất";
+      document.getElementById("scopeHint").textContent = raw.cutoff === "ALL" ? `Đang có toàn bộ ${fmtNum(DATA.orders.length)} đơn trong năm` : `Dữ liệu từ ${cutoffText} + Toàn bộ tồn đơn (${fmtNum(DATA.orders.length)} đơn)`;
       fillSelect("fSource", [...new Set(DATA.orders.map(o => o.source).filter(Boolean))]);
       fillSelect("fCustomer", [...new Set(DATA.orders.map(o => o.customer).filter(Boolean))].sort());
       renderTodaySection();
       if (preservePage) renderFiltered(true); else applyQuickRange(currentRange);
     }
 
+    async function fetchApiJson_(days) {
+      const res = await fetch(`${API_URL}?days=${days}&_t=${Date.now()}`, { cache: "no-store" });
+      const txt = await res.text();
+      return JSON.parse(txt);
+    }
+
     async function startProgressiveLoad(force = false) {
       if (bgAllTimer) { clearTimeout(bgAllTimer); bgAllTimer = null; }
       isAllLoaded = false;
-      if (!force) { try { const s = localStorage.getItem(LOCAL_CACHE_KEY); if (s) applyPayload(JSON.parse(s), "⚡ Cache"); } catch (e) {} }
+      if (!force) {
+        try {
+          const s = localStorage.getItem(LOCAL_CACHE_KEY);
+          if (s) applyPayload(JSON.parse(s), "⚡ Cache");
+        } catch (e) {}
+      }
+      let has7 = DATA.orders.length > 0;
       try {
         document.getElementById("syncTime").textContent = "⏳ Đang tải 7 ngày...";
-        const raw7 = await (await fetch(`${API_URL}?days=7`)).json();
+        const raw7 = await fetchApiJson_(7);
         applyPayload(raw7, "✅ 7 ngày •");
-        try { localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify(raw7)); } catch (e) {}
-        document.getElementById("syncTime").textContent = "🔄 Đang nạp thêm 60 ngày...";
-        const raw60 = await (await fetch(`${API_URL}?days=60`)).json();
-        applyPayload(raw60, "✅ Đủ 60 ngày •", true);
-        try { localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify(raw60)); } catch (e) {}
-        bgAllTimer = setTimeout(async () => { if (isAllLoaded) return; try { const rawAll = await (await fetch(`${API_URL}?days=all`)).json(); isAllLoaded = true; applyPayload(rawAll, "✅ Đủ cả năm •", true); } catch (e) {} }, 2500);
-      } catch (e) { document.getElementById("syncTime").textContent = "⚠️ Lỗi kết nối API"; }
+        has7 = DATA.orders.length > 0;
+        if (has7) { try { localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify(raw7)); } catch (e) {} }
+      } catch (e) {
+        document.getElementById("syncTime").textContent = has7 ? "⚡ Cache (API 7d lỗi)" : "⚠️ Lỗi kết nối API";
+      }
+
+      try {
+        document.getElementById("syncTime").textContent = has7 ? "🔄 Đang nạp thêm 60 ngày..." : "⏳ Đang tải 60 ngày...";
+        const raw60 = await fetchApiJson_(60);
+        if (raw60 && Array.isArray(raw60.orders) && raw60.orders.length > 0) {
+          applyPayload(raw60, "✅ Đủ 60 ngày •", true);
+          try { localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify(raw60)); } catch (e) {}
+        }
+      } catch (e) {
+        if (has7) document.getElementById("syncTime").textContent = "✅ 7 ngày •";
+      }
+
+      bgAllTimer = setTimeout(async () => {
+        if (isAllLoaded) return;
+        try {
+          const rawAll = await fetchApiJson_("all");
+          if (rawAll && Array.isArray(rawAll.orders) && rawAll.orders.length > 0) {
+            isAllLoaded = true;
+            applyPayload(rawAll, "✅ Đủ cả năm •", true);
+          }
+        } catch (e) {}
+      }, 2500);
     }
 
     async function loadSpecific(days) {
       if (bgAllTimer) { clearTimeout(bgAllTimer); bgAllTimer = null; }
       document.getElementById("syncTime").textContent = "⏳ Đang tải cả năm...";
-      try { const raw = await (await fetch(`${API_URL}?days=${days}`)).json(); if (days === "all") isAllLoaded = true; applyPayload(raw, "✅ Đủ cả năm •", true); } catch (e) { document.getElementById("syncTime").textContent = "⚠️ Lỗi tải dữ liệu"; }
+      try {
+        const raw = await fetchApiJson_(days);
+        if (raw && Array.isArray(raw.orders) && raw.orders.length > 0) {
+          if (days === "all") isAllLoaded = true;
+          applyPayload(raw, "✅ Đủ cả năm •", true);
+        } else {
+          document.getElementById("syncTime").textContent = "⚠️ Dữ liệu cả năm rỗng";
+        }
+      } catch (e) { document.getElementById("syncTime").textContent = "⚠️ Lỗi tải dữ liệu"; }
     }
 
     async function silentAutoRefresh() {
       if (document.hidden || isSilentRefreshing || !document.getElementById("detailModal").classList.contains("hidden")) return;
       isSilentRefreshing = true;
       const targetDays = isAllLoaded ? "all" : "60";
-      try { const raw = await (await fetch(`${API_URL}?days=${targetDays}`)).json(); if (!isAllLoaded) try { localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify(raw)); } catch (e) {} applyPayload(raw, isAllLoaded ? "✅ Tự cập nhật (Cả năm) •" : "✅ Tự cập nhật (60 ngày) •", true); } catch (e) {} finally { isSilentRefreshing = false; }
+      try {
+        const raw = await fetchApiJson_(targetDays);
+        if (raw && Array.isArray(raw.orders) && raw.orders.length > 0) {
+          if (!isAllLoaded) try { localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify(raw)); } catch (e) {}
+          applyPayload(raw, isAllLoaded ? "✅ Tự cập nhật (Cả năm) •" : "✅ Tự cập nhật (60 ngày) •", true);
+        }
+      } catch (e) {} finally { isSilentRefreshing = false; }
     }
 
     function fillSelect(id, items) { const el = document.getElementById(id), cur = el.value; el.innerHTML = '<option value="">TẤT CẢ</option>'; items.forEach(v => el.insertAdjacentHTML("beforeend", `<option value="${esc(v)}">${esc(v)}</option>`)); el.value = cur; }
