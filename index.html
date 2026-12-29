@@ -227,6 +227,35 @@
           </div>
         </div>
 
+      <!-- PHÂN KHU QC: BIỂU ĐỒ & CHI TIẾT LỖI QC -->
+      <section id="sec-qc" class="scroll-mt-[72px] bg-white rounded-xl shadow-xs border border-rose-200/90 p-3 sm:p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 pb-2.5">
+          <div>
+            <h3 class="font-bold text-slate-800 text-xs uppercase tracking-wide">🔍 Biểu đồ & Phân tích Lỗi QC (Kỳ lọc)</h3>
+            <p class="text-[11px] text-slate-500">Hiển thị số liệu trực tiếp • Phân theo Khách hàng, Nguồn (Customs/FBA), Công đoạn & Nhóm lỗi</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <div class="inline-flex bg-slate-100 p-0.5 rounded-md border border-slate-200">
+              <button type="button" data-qmode="stage" onclick="setQcChartMode('stage')" class="qmode-btn px-2 py-1 rounded text-[10px] font-semibold bg-slate-800 text-white cursor-pointer">Công đoạn</button>
+              <button type="button" data-qmode="customer" onclick="setQcChartMode('customer')" class="qmode-btn px-2 py-1 rounded text-[10px] font-medium text-slate-600 cursor-pointer">Khách hàng</button>
+              <button type="button" data-qmode="source" onclick="setQcChartMode('source')" class="qmode-btn px-2 py-1 rounded text-[10px] font-medium text-slate-600 cursor-pointer">Nguồn</button>
+              <button type="button" data-qmode="group" onclick="setQcChartMode('group')" class="qmode-btn px-2 py-1 rounded text-[10px] font-medium text-slate-600 cursor-pointer">Nhóm lỗi</button>
+            </div>
+            <button type="button" onclick="openQcDrilldown(false)" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold cursor-pointer transition">Mở chi tiết QC</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4">
+          <div class="lg:col-span-6 border border-slate-200/80 rounded-xl p-3 flex flex-col">
+            <h4 id="qcPrimaryTitle" class="font-bold text-slate-700 text-[11px] uppercase tracking-wide mb-2">📊 Top Công đoạn Lỗi QC (Theo SP lỗi)</h4>
+            <div class="relative h-56 w-full flex-1"><canvas id="qcStageChart"></canvas></div>
+          </div>
+          <div class="lg:col-span-6 border border-slate-200/80 rounded-xl p-3 flex flex-col">
+            <h4 class="font-bold text-slate-700 text-[11px] uppercase tracking-wide mb-2">📈 Xu hướng SP lỗi QC theo ngày (Nguồn / Khách)</h4>
+            <div class="relative h-56 w-full flex-1"><canvas id="qcTrendChart"></canvas></div>
+          </div>
+        </div>
+      </section>
+
         <div id="sec-analysis-table" class="scroll-mt-[72px] bg-white rounded-xl shadow-xs border border-slate-200/90 overflow-hidden">
           <div class="px-3 sm:px-4 py-2.5 sm:py-3 bg-slate-50 border-b border-slate-200/80 flex flex-col md:flex-row md:justify-between md:items-center gap-2.5">
             <div class="grid grid-cols-3 sm:inline-flex gap-1 bg-slate-200/80 p-1 rounded-lg w-full md:w-auto" id="analysisModeTabs">
@@ -251,26 +280,7 @@
         </div>
       </div>
 
-      <!-- PHÂN KHU QC: BIỂU ĐỒ & CHI TIẾT LỖI QC -->
-      <section id="sec-qc" class="scroll-mt-[72px] bg-white rounded-xl shadow-xs border border-rose-200/90 p-3 sm:p-4 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 pb-2.5">
-          <div>
-            <h3 class="font-bold text-slate-800 text-xs uppercase tracking-wide">🔍 Biểu đồ & Phân tích Lỗi QC (Kỳ lọc)</h3>
-            <p class="text-[11px] text-slate-500">Hiển thị số liệu trực tiếp trên biểu đồ • Nhấn để mở bảng chi tiết QC</p>
-          </div>
-          <button type="button" onclick="openQcDrilldown(false)" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold cursor-pointer transition">Mở chi tiết QC đầy đủ</button>
-        </div>
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4">
-          <div class="lg:col-span-6 border border-slate-200/80 rounded-xl p-3 flex flex-col">
-            <h4 class="font-bold text-slate-700 text-[11px] uppercase tracking-wide mb-2">📊 Top Công đoạn / Nhóm lỗi QC (Theo SP lỗi)</h4>
-            <div class="relative h-56 w-full flex-1"><canvas id="qcStageChart"></canvas></div>
-          </div>
-          <div class="lg:col-span-6 border border-slate-200/80 rounded-xl p-3 flex flex-col">
-            <h4 class="font-bold text-slate-700 text-[11px] uppercase tracking-wide mb-2">📈 Xu hướng SP lỗi QC theo ngày</h4>
-            <div class="relative h-56 w-full flex-1"><canvas id="qcTrendChart"></canvas></div>
-          </div>
-        </div>
-      </section>
+
 
     </main>
   </div>
@@ -301,9 +311,9 @@
     const LOCAL_CACHE_KEY = "NTH_EXEC_REPORT_CACHE_V5";
     const AUTO_REFRESH_MS = 4 * 60 * 1000;
     let DATA = { orders: [], qc: [] }, LAST_FILTERED = [], ANALYSIS_DATA = { customer: [], sku_customer: [], orders: [] };
-    let ANALYSIS_VIEW = "customer", WEIGHT_MODE = "customer", TODAY_CHART_UNIT = "qty";
+    let ANALYSIS_VIEW = "customer", WEIGHT_MODE = "customer", TODAY_CHART_UNIT = "qty", QC_CHART_MODE = "stage";
     let CHARTS = { todayCust: null, todayUrgency: null, trend: null, weight: null, sla: null, qcStage: null, qcTrend: null };
-    let CHART_STATE = { todayTop8Customers: [], trendDays: [], trendDateField: "order_date", weightLabels: [], weightTop5Set: new Set() };
+    let CHART_STATE = { todayTop8Customers: [], trendDays: [], trendDateField: "order_date", weightLabels: [], weightTop5Set: new Set(), qcPrimaryLabels: [], qcTrendDays: [] };
     let currentRange = "7d", currentPage = 1, pageSize = 50, isAllLoaded = false, bgAllTimer = null, lastSyncAt = 0, isSilentRefreshing = false;
     let MODAL_LIST = [], MODAL_VIEW = "customer", MODAL_LIMIT = 100;
 
@@ -392,7 +402,7 @@
     function updateStickyPeriodBadge(from, to) { const b = document.getElementById("stickyPeriodBadge"); if (!b) return; const map = { today:"Hôm nay", yesterday:"Hôm qua", "3d":"3 ngày", "7d":"7 ngày", "30d":"30 ngày", all:"Tất cả", custom:"Tùy chỉnh" }; const d = from && to ? (from === to ? ` (${fmtDateVi(from)})` : ` (${fmtDateVi(from)} ➔ ${fmtDateVi(to)})`) : from ? ` (Từ ${fmtDateVi(from)})` : to ? ` (Đến ${fmtDateVi(to)})` : " (Toàn bộ)"; b.textContent = `Kỳ: ${map[currentRange] || "Kỳ lọc"}${d}`; }
     function applyQuickRange(type) { currentRange = type; currentPage = 1; const today = getLocalDateStr(0); let from = today, to = today; if (type === "yesterday") from = to = getLocalDateStr(-1); else if (type === "3d") from = getLocalDateStr(-2); else if (type === "7d") from = getLocalDateStr(-6); else if (type === "30d") from = getLocalDateStr(-29); else if (type === "all") { from = ""; to = ""; } document.getElementById("fromDate").value = from; document.getElementById("toDate").value = to; updateQuickButtonsUI(type); renderFiltered(); }
 
-    function openQcDrilldown(todayOnly = false) {
+    function openQcDrilldown(todayOnly = false, prefilter = "") {
       const today = getLocalDateStr(0);
       const from = todayOnly ? today : document.getElementById("fromDate").value;
       const to = todayOnly ? today : document.getElementById("toDate").value;
@@ -438,7 +448,8 @@
         document.getElementById("modalFooter").classList.add("hidden");
       };
       window.__ACTIVE_QC_RENDER__ = renderQc;
-      renderQc("");
+      if (prefilter) { document.getElementById("modalSearch").value = prefilter; renderQc(prefilter.toLowerCase()); }
+      else renderQc("");
       const m = document.getElementById("detailModal"); m.classList.remove("hidden"); m.classList.add("flex");
     }
 
@@ -462,10 +473,10 @@
       CHART_STATE.todayTop8Customers = top8.map(x => x.c);
       const cCtx = document.getElementById("todayCustChart").getContext("2d");
       if (CHARTS.todayCust) { CHARTS.todayCust.data.labels = CHART_STATE.todayTop8Customers; CHARTS.todayCust.data.datasets[0].data = top8.map(x => isQty ? x.ovQ : x.ovC); CHARTS.todayCust.data.datasets[1].data = top8.map(x => isQty ? x.tdQ : x.tdC); CHARTS.todayCust.data.datasets[2].data = top8.map(x => isQty ? x.otQ : x.otC); CHARTS.todayCust.update("none"); }
-      else CHARTS.todayCust = new Chart(cCtx, { type: "bar", data: { labels: CHART_STATE.todayTop8Customers, datasets: [{ label: "Quá hạn", data: top8.map(x => isQty ? x.ovQ : x.ovC), backgroundColor: "#e11d48", stack: "s" }, { label: "Hẹn hôm nay", data: top8.map(x => isQty ? x.tdQ : x.tdC), backgroundColor: "#d97706", stack: "s" }, { label: "Tồn còn hạn", data: top8.map(x => isQty ? x.otQ : x.otC), backgroundColor: "#0284c7", stack: "s" }] }, options: { indexAxis: "y", responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" }, datalabels: { display: true, color: "#fff", font: { size: 9, weight: "700" }, formatter: v => v > 0 ? fmtNum(v) : "" } }, scales: { x: { stacked: true }, y: { stacked: true } } } });
+      else CHARTS.todayCust = new Chart(cCtx, { type: "bar", data: { labels: CHART_STATE.todayTop8Customers, datasets: [{ label: "Quá hạn", data: top8.map(x => isQty ? x.ovQ : x.ovC), backgroundColor: "#e11d48", stack: "s" }, { label: "Hẹn hôm nay", data: top8.map(x => isQty ? x.tdQ : x.tdC), backgroundColor: "#d97706", stack: "s" }, { label: "Tồn còn hạn", data: top8.map(x => isQty ? x.otQ : x.otC), backgroundColor: "#0284c7", stack: "s" }] }, options: { indexAxis: "y", responsive: true, maintainAspectRatio: false, onHover: chartHoverPointer, onClick: handleTodayCustChartClick, plugins: { legend: { position: "bottom" }, datalabels: { display: true, color: "#fff", font: { size: 9, weight: "700" }, formatter: v => v > 0 ? fmtNum(v) : "" } }, scales: { x: { stacked: true }, y: { stacked: true } } } });
       const uCtx = document.getElementById("todayUrgencyChart").getContext("2d"), uVals = isQty ? [qOv, qTd, qSo, qLa] : [uOv, uTd, uSo, uLa];
       if (CHARTS.todayUrgency) { CHARTS.todayUrgency.data.datasets[0].data = uVals; CHARTS.todayUrgency.update("none"); }
-      else CHARTS.todayUrgency = new Chart(uCtx, { type: "doughnut", data: { labels: ["Quá hạn", "Hẹn hôm nay", "Sắp tới hạn", "Còn hạn"], datasets: [{ data: uVals, backgroundColor: ["#e11d48", "#d97706", "#f59e0b", "#0284c7"] }] }, options: { responsive: true, maintainAspectRatio: false, cutout: "52%", plugins: { legend: { position: "bottom" }, datalabels: { color: "#fff", font: { size: 9.5, weight: "700" }, formatter: v => v > 0 ? fmtNum(v) : "" } } } });
+      else CHARTS.todayUrgency = new Chart(uCtx, { type: "doughnut", data: { labels: ["Quá hạn", "Hẹn hôm nay", "Sắp tới hạn", "Còn hạn"], datasets: [{ data: uVals, backgroundColor: ["#e11d48", "#d97706", "#f59e0b", "#0284c7"] }] }, options: { responsive: true, maintainAspectRatio: false, cutout: "52%", onHover: chartHoverPointer, onClick: handleTodayUrgencyChartClick, plugins: { legend: { position: "bottom" }, datalabels: { color: "#fff", font: { size: 9.5, weight: "700" }, formatter: v => v > 0 ? fmtNum(v) : "" } } } });
     }
 
     function setWeightMode(m) { WEIGHT_MODE = m; document.querySelectorAll(".wmode-btn").forEach(b => { b.className = b.dataset.wmode === m ? "wmode-btn px-2 py-0.5 rounded text-[10px] font-semibold bg-[#1E3A5F] text-white cursor-pointer" : "wmode-btn px-2 py-0.5 rounded text-[10px] font-medium text-slate-600 cursor-pointer"; }); renderCharts(LAST_FILTERED, document.getElementById("dateType").value); }
@@ -475,7 +486,7 @@
       const days = [...dayMap.keys()].sort(); CHART_STATE.trendDays = days;
       const tCtx = document.getElementById("trendChart").getContext("2d");
       if (CHARTS.trend) { CHARTS.trend.data.labels = days.map(d => d.slice(8, 10) + "/" + d.slice(5, 7)); CHARTS.trend.data.datasets[0].data = days.map(d => dayMap.get(d).c); CHARTS.trend.data.datasets[1].data = days.map(d => dayMap.get(d).f); CHARTS.trend.data.datasets[2].data = days.map(d => dayMap.get(d).o); CHARTS.trend.update("none"); }
-      else CHARTS.trend = new Chart(tCtx, { data: { labels: days.map(d => d.slice(8, 10) + "/" + d.slice(5, 7)), datasets: [{ type: "bar", label: "Customs", data: days.map(d => dayMap.get(d).c), backgroundColor: "#0284c7", stack: "sp", yAxisID: "y" }, { type: "bar", label: "FBA", data: days.map(d => dayMap.get(d).f), backgroundColor: "#f59e0b", stack: "sp", yAxisID: "y" }, { type: "line", label: "Số đơn", data: days.map(d => dayMap.get(d).o), borderColor: "#1e3a5f", yAxisID: "y1" }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" }, datalabels: { display: true, color: "#fff", font: { size: 9, weight: "700" }, formatter: v => v > 0 ? fmtNum(v) : "" } } } });
+      else CHARTS.trend = new Chart(tCtx, { data: { labels: days.map(d => d.slice(8, 10) + "/" + d.slice(5, 7)), datasets: [{ type: "bar", label: "Customs", data: days.map(d => dayMap.get(d).c), backgroundColor: "#0284c7", stack: "sp", yAxisID: "y" }, { type: "bar", label: "FBA", data: days.map(d => dayMap.get(d).f), backgroundColor: "#f59e0b", stack: "sp", yAxisID: "y" }, { type: "line", label: "Số đơn", data: days.map(d => dayMap.get(d).o), borderColor: "#1e3a5f", yAxisID: "y1" }] }, options: { responsive: true, maintainAspectRatio: false, onHover: chartHoverPointer, onClick: handleTrendChartClick, plugins: { legend: { position: "bottom" }, datalabels: { display: true, color: "#fff", font: { size: 9, weight: "700" }, formatter: v => v > 0 ? fmtNum(v) : "" } } } });
       let labels = [], vals = [];
       if (WEIGHT_MODE === "source") { const m = new Map(); filtered.forEach(o => m.set(o.source || "Khác", (m.get(o.source || "Khác") || 0) + (Number(o.qty) || 0))); const s = [...m.entries()].sort((a, b) => b[1] - a[1]); labels = s.map(x => x[0]); vals = s.map(x => x[1]); }
       else { const top5 = (ANALYSIS_DATA.customer || []).slice(0, 5); labels = top5.map(c => c.customer); vals = top5.map(c => c.qty); }
@@ -511,48 +522,165 @@
     }
 
 
+
+    function chartHoverPointer(event, elements) {
+      if (event && event.native && event.native.target) {
+        event.native.target.style.cursor = elements && elements.length ? "pointer" : "default";
+      }
+    }
+
+    function handleTodayCustChartClick(event, elements, chart) {
+      const exact = chart.getElementsAtEventForMode(event, "nearest", { intersect: true }, true);
+      const hit = exact[0] || elements[0];
+      if (!hit) return;
+      const cust = CHART_STATE.todayTop8Customers[hit.index];
+      if (!cust) return;
+      const today = getLocalDateStr(0);
+      const dsIdx = exact[0] ? exact[0].datasetIndex : -1;
+      const list = DATA.orders.filter(o => {
+        if (o.delivery_date) return false;
+        if ((o.customer || "Khác") !== cust) return false;
+        const isOver = o.sla_status === "OVERDUE" || (o.due_date && o.due_date < today);
+        const isToday = !isOver && o.due_date === today;
+        if (dsIdx === 0) return isOver;
+        if (dsIdx === 1) return isToday;
+        if (dsIdx === 2) return !isOver && !isToday;
+        return true;
+      });
+      openDrilldownWithList(`📊 Tồn đơn: ${cust}`, list, "sku_customer");
+    }
+
+    function handleTodayUrgencyChartClick(event, elements) {
+      const hit = elements[0];
+      if (!hit) return;
+      const today = getLocalDateStr(0), day3 = getLocalDateStr(3);
+      const list = DATA.orders.filter(o => {
+        if (o.delivery_date) return false;
+        const isOver = o.sla_status === "OVERDUE" || (o.due_date && o.due_date < today);
+        const isToday = !isOver && o.due_date === today;
+        const isSoon = !isOver && !isToday && o.due_date && o.due_date <= day3;
+        if (hit.index === 0) return isOver;
+        if (hit.index === 1) return isToday;
+        if (hit.index === 2) return isSoon;
+        return !isOver && !isToday && !isSoon;
+      });
+      openDrilldownWithList("⏱️ Tồn chưa giao theo hạn xuất", list, "customer");
+    }
+
+    function handleTrendChartClick(event, elements, chart) {
+      const exact = chart.getElementsAtEventForMode(event, "nearest", { intersect: true }, true);
+      const hit = exact[0] || elements[0];
+      if (!hit) return;
+      const dayIso = CHART_STATE.trendDays[hit.index];
+      if (!dayIso) return;
+      const dateField = document.getElementById("dateType").value;
+      const dsIdx = exact[0] ? exact[0].datasetIndex : -1;
+      const list = LAST_FILTERED.filter(o => {
+        if (o[dateField] !== dayIso) return false;
+        if (dsIdx === 0) return o.source === "Customs";
+        if (dsIdx === 1) return o.source === "FBA";
+        return true;
+      });
+      openDrilldownWithList(`📈 Đơn ngày ${fmtDateVi(dayIso)}`, list, "customer");
+    }
+
+    function handleWeightChartClick(event, elements) {
+      const hit = elements[0];
+      if (!hit) return;
+      const label = CHART_STATE.weightLabels[hit.index];
+      if (!label) return;
+      if (WEIGHT_MODE === "source") {
+        openDrilldownWithList(`🍩 Nguồn: ${label}`, LAST_FILTERED.filter(o => (o.source || "Khác") === label), "customer");
+      } else {
+        openFilteredDrilldown("CUSTOMER", label);
+      }
+    }
+
+    function handleSlaChartClick(event, elements) {
+      const hit = elements[0];
+      if (!hit) return;
+      const keys = ["DELIVERED_ON_TIME", "IN_PROGRESS", "OVERDUE", "DELIVERED_LATE"];
+      const k = keys[hit.index];
+      if (!k) return;
+      const list = LAST_FILTERED.filter(o => k === "IN_PROGRESS"
+        ? (o.sla_status !== "DELIVERED_ON_TIME" && o.sla_status !== "OVERDUE" && o.sla_status !== "DELIVERED_LATE")
+        : o.sla_status === k);
+      openDrilldownWithList("🎯 Tiến độ SLA (Kỳ lọc)", list, "customer");
+    }
+
+    function setQcChartMode(mode) {
+      QC_CHART_MODE = mode;
+      document.querySelectorAll(".qmode-btn").forEach(b => {
+        b.className = b.dataset.qmode === mode
+          ? "qmode-btn px-2 py-1 rounded text-[10px] font-semibold bg-slate-800 text-white cursor-pointer"
+          : "qmode-btn px-2 py-1 rounded text-[10px] font-medium text-slate-600 cursor-pointer";
+      });
+      const from = document.getElementById("fromDate").value;
+      const to = document.getElementById("toDate").value;
+      const cust = document.getElementById("fCustomer").value;
+      const qcFiltered = DATA.qc.filter(x => (!from || (x.qc_date && x.qc_date >= from)) && (!to || (x.qc_date && x.qc_date <= to)) && (!cust || x.customer === cust));
+      renderQcCharts(qcFiltered);
+    }
+
     function renderQcCharts(qcFiltered) {
       if (typeof Chart === "undefined") return;
-      const validQc = (qcFiltered || []).filter(x => (Number(x.defect_qty) || 0) > 0);
-
-      const stageMap = new Map();
-      validQc.forEach(x => {
-        const k = x.stage || x.error_group || "Khác";
-        stageMap.set(k, (stageMap.get(k) || 0) + (Number(x.defect_qty) || 0));
+      const custSrcMap = new Map();
+      DATA.orders.forEach(o => {
+        const c = o.customer || "Khác";
+        if (!custSrcMap.has(c) && o.source) custSrcMap.set(c, o.source);
       });
-      const topStage = [...stageMap.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8);
-      const stLabels = topStage.map(x => x[0]);
-      const stVals = topStage.map(x => x[1]);
+
+      const validQc = (qcFiltered || [])
+        .filter(x => (Number(x.defect_qty) || 0) > 0)
+        .map(x => ({ ...x, source: custSrcMap.get(x.customer || "Khác") || "Khác" }));
+
+      const titles = {
+        stage: "📊 Top Công đoạn Lỗi QC (Theo SP lỗi)",
+        customer: "📊 Top Khách hàng Lỗi QC (Theo SP lỗi)",
+        source: "📊 Lỗi QC theo Nguồn (Customs / FBA / Khác)",
+        group: "📊 Top Nhóm lỗi QC (Theo SP lỗi)"
+      };
+      const titleEl = document.getElementById("qcPrimaryTitle");
+      if (titleEl) titleEl.textContent = titles[QC_CHART_MODE] || titles.stage;
+
+      const pMap = new Map();
+      validQc.forEach(x => {
+        let k = "Khác";
+        if (QC_CHART_MODE === "customer") k = x.customer || "Khác";
+        else if (QC_CHART_MODE === "source") k = x.source || "Khác";
+        else if (QC_CHART_MODE === "group") k = x.error_group || "Khác";
+        else k = x.stage || "Khác";
+        pMap.set(k, (pMap.get(k) || 0) + (Number(x.defect_qty) || 0));
+      });
+      const topP = [...pMap.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8);
+      const pLabels = topP.map(x => x[0]);
+      const pVals = topP.map(x => x[1]);
+      CHART_STATE.qcPrimaryLabels = pLabels;
 
       const stCtx = document.getElementById("qcStageChart")?.getContext("2d");
       if (stCtx) {
         if (CHARTS.qcStage) {
-          CHARTS.qcStage.data.labels = stLabels;
-          CHARTS.qcStage.data.datasets[0].data = stVals;
+          CHARTS.qcStage.data.labels = pLabels;
+          CHARTS.qcStage.data.datasets[0].data = pVals;
           CHARTS.qcStage.update("none");
         } else {
           CHARTS.qcStage = new Chart(stCtx, {
             type: "bar",
-            data: {
-              labels: stLabels,
-              datasets: [{ label: "SP lỗi", data: stVals, backgroundColor: "#e11d48", borderRadius: 3 }]
-            },
+            data: { labels: pLabels, datasets: [{ label: "SP lỗi", data: pVals, backgroundColor: "#e11d48", borderRadius: 3 }] },
             options: {
               indexAxis: "y",
               responsive: true,
               maintainAspectRatio: false,
               layout: { padding: { right: 24 } },
-              onClick: () => openQcDrilldown(false),
+              onHover: chartHoverPointer,
+              onClick: (ev, els) => {
+                const hit = els[0];
+                const lbl = hit ? CHART_STATE.qcPrimaryLabels[hit.index] : "";
+                openQcDrilldown(false, lbl || "");
+              },
               plugins: {
                 legend: { display: false },
-                datalabels: {
-                  display: true,
-                  anchor: "end",
-                  align: "right",
-                  color: "#0f172a",
-                  font: { size: 10, weight: "700" },
-                  formatter: v => v > 0 ? fmtNum(v) : ""
-                }
+                datalabels: { display: true, anchor: "end", align: "right", color: "#0f172a", font: { size: 10, weight: "700" }, formatter: v => v > 0 ? fmtNum(v) : "" }
               },
               scales: { x: { beginAtZero: true }, y: { ticks: { font: { size: 10, weight: "600" } } } }
             }
@@ -564,42 +692,46 @@
       validQc.forEach(x => {
         const d = x.qc_date || "";
         if (!d) return;
-        dayMap.set(d, (dayMap.get(d) || 0) + (Number(x.defect_qty) || 0));
+        if (!dayMap.has(d)) dayMap.set(d, { cus: 0, fba: 0, other: 0 });
+        const g = dayMap.get(d), q = Number(x.defect_qty) || 0;
+        if (x.source === "Customs") g.cus += q;
+        else if (x.source === "FBA") g.fba += q;
+        else g.other += q;
       });
       const days = [...dayMap.keys()].sort();
+      CHART_STATE.qcTrendDays = days;
       const dLabels = days.map(d => d.slice(8, 10) + "/" + d.slice(5, 7));
-      const dVals = days.map(d => dayMap.get(d));
 
       const trCtx = document.getElementById("qcTrendChart")?.getContext("2d");
       if (trCtx) {
         if (CHARTS.qcTrend) {
           CHARTS.qcTrend.data.labels = dLabels;
-          CHARTS.qcTrend.data.datasets[0].data = dVals;
+          CHARTS.qcTrend.data.datasets[0].data = days.map(d => dayMap.get(d).cus);
+          CHARTS.qcTrend.data.datasets[1].data = days.map(d => dayMap.get(d).fba);
+          CHARTS.qcTrend.data.datasets[2].data = days.map(d => dayMap.get(d).other);
           CHARTS.qcTrend.update("none");
         } else {
           CHARTS.qcTrend = new Chart(trCtx, {
             type: "bar",
             data: {
               labels: dLabels,
-              datasets: [{ label: "SP lỗi QC", data: dVals, backgroundColor: "#f59e0b", borderRadius: 3 }]
+              datasets: [
+                { label: "Customs", data: days.map(d => dayMap.get(d).cus), backgroundColor: "#0284c7", stack: "q" },
+                { label: "FBA", data: days.map(d => dayMap.get(d).fba), backgroundColor: "#f59e0b", stack: "q" },
+                { label: "Khác", data: days.map(d => dayMap.get(d).other), backgroundColor: "#e11d48", stack: "q" }
+              ]
             },
             options: {
               responsive: true,
               maintainAspectRatio: false,
-              layout: { padding: { top: 20 } },
+              layout: { padding: { top: 18 } },
+              onHover: chartHoverPointer,
               onClick: () => openQcDrilldown(false),
               plugins: {
-                legend: { display: false },
-                datalabels: {
-                  display: true,
-                  anchor: "end",
-                  align: "top",
-                  color: "#0f172a",
-                  font: { size: 10, weight: "700" },
-                  formatter: v => v > 0 ? fmtNum(v) : ""
-                }
+                legend: { position: "bottom" },
+                datalabels: { display: true, color: "#fff", font: { size: 9, weight: "700" }, formatter: v => v > 0 ? fmtNum(v) : "" }
               },
-              scales: { y: { beginAtZero: true }, x: { ticks: { font: { size: 10 } } } }
+              scales: { x: { stacked: true, ticks: { font: { size: 10 } } }, y: { stacked: true, beginAtZero: true } }
             }
           });
         }
