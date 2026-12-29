@@ -95,7 +95,7 @@
           <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-sky-100 text-sky-800 border border-sky-200">Khu vực cố định hôm nay</span>
         </div>
 
-        <div id="todayCards" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-1.5 sm:gap-2.5"></div>
+        <div id="todayCards" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-1.5 sm:gap-2.5"></div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4">
           <div class="lg:col-span-7 bg-white rounded-xl shadow-xs border border-slate-200/90 p-3 sm:p-4 flex flex-col">
@@ -174,12 +174,12 @@
           </div>
           <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <span id="stickyPeriodBadge" class="inline-block px-2 py-0.5 text-[10px] font-semibold rounded bg-white/15 text-sky-100 truncate max-w-[165px] sm:max-w-none">Kỳ: 7 ngày</span>
-            <button type="button" id="toggleFilterBtn" onclick="toggleFilterPanel()" class="md:hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white/15 hover:bg-white/25 text-white border border-white/20 cursor-pointer"><span>⚙️ Lọc</span><span id="toggleFilterIcon">▾</span></button>
+            <button type="button" id="toggleFilterBtn" onclick="toggleFilterPanel()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white/15 hover:bg-white/25 text-white border border-white/20 cursor-pointer"><span id="toggleFilterLabel">Thu gọn lọc</span><span id="toggleFilterIcon">▴</span></button>
           </div>
         </div>
 
         <section class="bg-white rounded-xl shadow-sm border border-indigo-200/80 overflow-hidden">
-          <div class="p-2.5 sm:p-4 space-y-2.5 sm:space-y-3.5 bg-indigo-50/35">
+          <div class="p-2 sm:p-2.5 space-y-2 bg-indigo-50/35">
             <div class="grid grid-cols-3 sm:inline-flex sm:flex-wrap gap-1 bg-slate-200/80 p-1 rounded-lg w-full lg:w-auto" id="quickButtons">
               <button data-range="today" class="qbtn px-2 sm:px-3 py-1 rounded-md text-[11px] sm:text-xs font-medium text-center text-slate-600">Hôm nay</button>
               <button data-range="yesterday" class="qbtn px-2 sm:px-3 py-1 rounded-md text-[11px] sm:text-xs font-medium text-center text-slate-600">Hôm qua</button>
@@ -188,75 +188,140 @@
               <button data-range="30d" class="qbtn px-2 sm:px-3 py-1 rounded-md text-[11px] sm:text-xs font-medium text-center text-slate-600">30 ngày</button>
               <button data-range="all" class="qbtn px-2 sm:px-3 py-1 rounded-md text-[11px] sm:text-xs font-medium text-center text-slate-600">Tất cả đã tải</button>
             </div>
-            <div id="advancedFilters" class="hidden md:grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-2 sm:gap-3 pt-2 border-t border-indigo-100">
-              <div class="col-span-2 md:col-span-1"><label class="block text-[10px] sm:text-[11px] font-semibold text-slate-600 uppercase mb-1">Loại ngày</label><select id="dateType" class="w-full bg-white border border-slate-300/80 rounded-lg px-2 py-1.5 text-xs"><option value="order_date">Ngày Order</option><option value="due_date">Ngày Hẹn Giao</option><option value="delivery_date">Ngày Giao Thực Tế</option></select></div>
-              <div><label class="block text-[10px] sm:text-[11px] font-semibold text-slate-600 uppercase mb-1">Từ ngày</label><input id="fromDate" type="date" class="w-full bg-white border border-slate-300/80 rounded-lg px-2 py-1.5 text-xs"></div>
-              <div><label class="block text-[10px] sm:text-[11px] font-semibold text-slate-600 uppercase mb-1">Đến ngày</label><input id="toDate" type="date" class="w-full bg-white border border-slate-300/80 rounded-lg px-2 py-1.5 text-xs"></div>
-              <div><label class="block text-[10px] sm:text-[11px] font-semibold text-slate-600 uppercase mb-1">Nguồn đơn</label><select id="fSource" class="w-full bg-white border border-slate-300/80 rounded-lg px-2 py-1.5 text-xs"><option value="">TẤT CẢ</option></select></div>
-              <div><label class="block text-[10px] sm:text-[11px] font-semibold text-slate-600 uppercase mb-1">Khách hàng</label><select id="fCustomer" class="w-full bg-white border border-slate-300/80 rounded-lg px-2 py-1.5 text-xs"><option value="">TẤT CẢ</option></select></div>
-              <div><label class="block text-[10px] sm:text-[11px] font-semibold text-slate-600 uppercase mb-1">Trạng thái SLA</label><select id="fSla" class="w-full bg-white border border-slate-300/80 rounded-lg px-2 py-1.5 text-xs"><option value="">TẤT CẢ</option><option value="OVERDUE">Quá hạn</option><option value="IN_PROGRESS">Chưa giao (Trong hạn)</option><option value="DELIVERED_ON_TIME">Đã giao đúng hạn</option><option value="DELIVERED_LATE">Đã giao trễ</option></select></div>
-              <div><label class="block text-[10px] sm:text-[11px] font-semibold text-slate-600 uppercase mb-1">Tìm nhanh</label><input id="fSearch" type="text" placeholder="Mã đơn, SKU, SP..." class="w-full bg-white border border-slate-300/80 rounded-lg px-2 py-1.5 text-xs"></div>
+            <div id="advancedFilters" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-9 gap-1.5 sm:gap-2 pt-2 border-t border-indigo-100">
+              <div class="col-span-1"><label class="block text-[9px] sm:text-[10px] font-semibold text-slate-600 uppercase mb-0.5 truncate">Loại ngày</label><select id="dateType" class="w-full bg-white border border-slate-300/80 rounded-md px-1.5 py-1 text-[11px]"><option value="order_date">Ngày Order</option><option value="due_date">Ngày Hẹn Giao</option><option value="delivery_date">Ngày Giao Thực Tế</option></select></div>
+              <div><label class="block text-[9px] sm:text-[10px] font-semibold text-slate-600 uppercase mb-0.5 truncate">Từ ngày</label><input id="fromDate" type="date" class="w-full bg-white border border-slate-300/80 rounded-md px-1.5 py-1 text-[11px]"></div>
+              <div><label class="block text-[9px] sm:text-[10px] font-semibold text-slate-600 uppercase mb-0.5 truncate">Đến ngày</label><input id="toDate" type="date" class="w-full bg-white border border-slate-300/80 rounded-md px-1.5 py-1 text-[11px]"></div>
+              <div><label class="block text-[9px] sm:text-[10px] font-semibold text-slate-600 uppercase mb-0.5 truncate">Nguồn đơn</label><select id="fSource" class="w-full bg-white border border-slate-300/80 rounded-md px-1.5 py-1 text-[11px]"><option value="">TẤT CẢ</option></select></div>
+              <div><label class="block text-[9px] sm:text-[10px] font-semibold text-slate-600 uppercase mb-0.5 truncate">Khách hàng</label><select id="fCustomer" class="w-full bg-white border border-slate-300/80 rounded-md px-1.5 py-1 text-[11px]"><option value="">TẤT CẢ</option></select></div>
+              <div><label class="block text-[9px] sm:text-[10px] font-semibold text-slate-600 uppercase mb-0.5 truncate">Trạng thái SLA</label><select id="fSla" class="w-full bg-white border border-slate-300/80 rounded-md px-1.5 py-1 text-[11px]"><option value="">TẤT CẢ</option><option value="OVERDUE">Quá hạn</option><option value="IN_PROGRESS">Chưa giao (Trong hạn)</option><option value="DELIVERED_ON_TIME">Đã giao đúng hạn</option><option value="DELIVERED_LATE">Đã giao trễ</option></select></div>
+              <div><label class="block text-[9px] sm:text-[10px] font-semibold text-slate-600 uppercase mb-0.5 truncate">Bộ phận phát hiện</label><select id="fStage" class="w-full bg-white border border-slate-300/80 rounded-md px-1.5 py-1 text-[11px]"><option value="">TẤT CẢ</option></select></div>
+              <div><label class="block text-[9px] sm:text-[10px] font-semibold text-slate-600 uppercase mb-0.5 truncate">Tiêu hao NVL</label><select id="fMaterialLoss" class="w-full bg-white border border-slate-300/80 rounded-md px-1.5 py-1 text-[11px]"><option value="">TẤT CẢ</option><option value="YES">Có tiêu hao NVL</option><option value="NO">Không tiêu hao NVL</option></select></div>
+              <div><label class="block text-[9px] sm:text-[10px] font-semibold text-slate-600 uppercase mb-0.5 truncate">Tìm nhanh</label><input id="fSearch" type="text" placeholder="Mã đơn, SKU, SP..." class="w-full bg-white border border-slate-300/80 rounded-md px-1.5 py-1 text-[11px]"></div>
             </div>
-            <div id="filterSummary" class="text-[11px] sm:text-xs text-slate-700 bg-white px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg border border-indigo-200/70"></div>
+            <div id="filterSummary" class="text-[10px] sm:text-[11px] text-slate-700 bg-white px-2 py-1 rounded-md border border-indigo-200/70 flex flex-wrap items-center justify-between gap-2"></div>
           </div>
         </section>
 
-        <div id="kpiGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2 sm:gap-3"></div>
+        <div id="kpiGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-2 sm:gap-3"></div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4">
-          <div class="lg:col-span-6 bg-white rounded-xl shadow-xs border border-slate-200/90 p-3 sm:p-4 flex flex-col">
-            <div class="flex items-center justify-between gap-2 mb-2.5"><h3 class="font-bold text-slate-700 text-xs uppercase tracking-wide">📈 Xu hướng Sản lượng & Đơn hàng theo ngày</h3><span class="text-[10px] text-slate-400">Chạm cột/ngày để xem</span></div>
-            <div class="relative h-56 sm:h-60 w-full flex-1"><canvas id="trendChart"></canvas></div>
-          </div>
-          <div class="lg:col-span-3 bg-white rounded-xl shadow-xs border border-slate-200/90 p-3 sm:p-4 flex flex-col">
-            <div class="flex items-center justify-between gap-1.5 mb-2.5"><h3 class="font-bold text-slate-700 text-xs uppercase tracking-wide truncate">🍩 Trọng số SP</h3><div class="inline-flex bg-slate-100 p-0.5 rounded-md border border-slate-200 shrink-0"><button type="button" data-wmode="customer" onclick="setWeightMode('customer')" class="wmode-btn px-2 py-0.5 rounded text-[10px] font-semibold bg-[#1E3A5F] text-white cursor-pointer">Khách</button><button type="button" data-wmode="source" onclick="setWeightMode('source')" class="wmode-btn px-2 py-0.5 rounded text-[10px] font-medium text-slate-600 cursor-pointer">Nguồn</button></div></div>
-            <div class="relative h-56 sm:h-60 w-full flex-1"><canvas id="weightChart"></canvas></div>
-          </div>
-          <div class="lg:col-span-3 bg-white rounded-xl shadow-xs border border-slate-200/90 p-3 sm:p-4 flex flex-col">
-            <div class="flex items-center justify-between gap-2 mb-2.5"><h3 class="font-bold text-slate-700 text-xs uppercase tracking-wide">🎯 Trọng số Tiến độ SLA</h3><span class="text-[10px] text-slate-400">Chạm để xem</span></div>
-            <div class="relative h-56 sm:h-60 w-full flex-1"><canvas id="slaChart"></canvas></div>
-          </div>
-        </div>
+        <!-- BỐ CỤC 2 CỘT: BÊN TRÁI TIẾN ĐỘ / ĐƠN HÀNG & BẢNG TOP (TO HƠN: ~66%), BÊN PHẢI CHẤT LƯỢNG QC (~34%) -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch">
 
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5 items-stretch">
-          <div class="bg-white rounded-xl shadow-xs border border-slate-200/90 overflow-hidden flex flex-col">
-            <div class="px-3 sm:px-4 py-2.5 sm:py-3 bg-slate-50 border-b border-slate-200/80 flex items-center justify-between gap-2"><h3 class="font-bold text-slate-700 text-xs uppercase tracking-wide">🏆 Top 10 Khách hàng theo Sản lượng (Kỳ lọc)</h3><span class="text-[11px] text-slate-400">Nhấn dòng để xem</span></div>
-            <div class="overflow-x-auto flex-1"><table class="w-full text-xs text-left whitespace-nowrap"><thead class="bg-slate-800 text-slate-100 uppercase text-[11px]"><tr class="h-9"><th class="px-3">#</th><th class="px-3">Khách hàng</th><th class="px-3 text-right">Số đơn</th><th class="px-3 text-right">Số SP</th><th class="px-3 text-right">Tỷ trọng</th><th class="px-3 text-right">Trễ / QH</th><th class="px-3 text-right">SLA %</th><th class="px-3 text-right">Lỗi QC</th></tr></thead><tbody id="topCustomerRows" class="divide-y divide-slate-100"></tbody></table></div>
-          </div>
-          <div class="bg-white rounded-xl shadow-xs border border-slate-200/90 overflow-hidden flex flex-col">
-            <div class="px-3 sm:px-4 py-2.5 sm:py-3 bg-slate-50 border-b border-slate-200/80 flex items-center justify-between gap-2"><h3 class="font-bold text-slate-700 text-xs uppercase tracking-wide">⚠️ Top 10 Mã SKU & Điểm nghẽn (Kỳ lọc)</h3><span class="text-[11px] text-slate-400">Nhấn dòng để xem</span></div>
-            <div class="overflow-x-auto flex-1"><table class="w-full text-xs text-left whitespace-nowrap"><thead class="bg-slate-800 text-slate-100 uppercase text-[11px]"><tr class="h-9"><th class="px-3">#</th><th class="px-3">Mã SKU / Dòng SP</th><th class="px-3">Khách chính</th><th class="px-3 text-right">Số đơn</th><th class="px-3 text-right">Tổng SP</th><th class="px-3 text-right">Trễ / QH</th><th class="px-3">Mức độ</th></tr></thead><tbody id="topProductRows" class="divide-y divide-slate-100"></tbody></table></div>
-          </div>
-        </div>
-
-        <!-- PHÂN KHU QC: BIỂU ĐỒ & CHI TIẾT LỖI QC (ĐẶT TRÊN BẢNG 3 CHẾ ĐỘ) -->
-        <section id="sec-qc" class="scroll-mt-[72px] bg-white rounded-xl shadow-xs border border-rose-200/90 p-3 sm:p-4 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 pb-2.5">
-            <div>
-              <h3 class="font-bold text-slate-800 text-xs uppercase tracking-wide">🔍 Biểu đồ & Phân tích Lỗi QC (Kỳ lọc)</h3>
-              <p class="text-[11px] text-slate-500">Hiển thị số liệu trực tiếp • Phân theo Công đoạn, Khách hàng, Nguồn (Customs/FBA) & Nhóm lỗi</p>
+          <!-- CỘT TRÁI (8/12): TIẾN ĐỘ, ĐƠN HÀNG & TOP BẢNG -->
+          <div class="xl:col-span-8 space-y-4 min-w-0">
+            <!-- Hàng biểu đồ Tiến độ & Đơn hàng -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4">
+              <div class="lg:col-span-6 bg-white rounded-xl shadow-xs border border-slate-200/90 p-3 sm:p-4 flex flex-col">
+                <div class="flex items-center justify-between gap-2 mb-2.5">
+                  <h3 class="font-bold text-slate-700 text-xs uppercase tracking-wide">📈 Xu hướng Sản lượng & Đơn hàng theo ngày</h3>
+                  <span class="text-[10px] text-slate-400">Chạm cột/ngày để xem</span>
+                </div>
+                <div class="relative h-64 sm:h-72 w-full flex-1"><canvas id="trendChart"></canvas></div>
+              </div>
+              <div class="lg:col-span-3 bg-white rounded-xl shadow-xs border border-slate-200/90 p-3 sm:p-4 flex flex-col">
+                <div class="flex items-center justify-between gap-1.5 mb-2.5">
+                  <h3 class="font-bold text-slate-700 text-xs uppercase tracking-wide truncate">🍩 Trọng số SP</h3>
+                  <div class="inline-flex bg-slate-100 p-0.5 rounded-md border border-slate-200 shrink-0">
+                    <button type="button" data-wmode="customer" onclick="setWeightMode('customer')" class="wmode-btn px-2 py-0.5 rounded text-[10px] font-semibold bg-[#1E3A5F] text-white cursor-pointer">Khách</button>
+                    <button type="button" data-wmode="source" onclick="setWeightMode('source')" class="wmode-btn px-2 py-0.5 rounded text-[10px] font-medium text-slate-600 cursor-pointer">Nguồn</button>
+                  </div>
+                </div>
+                <div class="relative h-64 sm:h-72 w-full flex-1"><canvas id="weightChart"></canvas></div>
+              </div>
+              <div class="lg:col-span-3 bg-white rounded-xl shadow-xs border border-slate-200/90 p-3 sm:p-4 flex flex-col">
+                <div class="flex items-center justify-between gap-2 mb-2.5">
+                  <h3 class="font-bold text-slate-700 text-xs uppercase tracking-wide">🎯 Tiến độ SLA</h3>
+                  <span class="text-[10px] text-slate-400">Chạm để xem</span>
+                </div>
+                <div class="relative h-64 sm:h-72 w-full flex-1"><canvas id="slaChart"></canvas></div>
+              </div>
             </div>
-            <div class="flex flex-wrap items-center gap-1.5">
-              <div class="inline-flex bg-slate-100 p-0.5 rounded-md border border-slate-200">
+
+            <!-- 2 Bảng Top 10 Khách hàng & Top 10 SKU -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4 items-stretch">
+              <div class="bg-white rounded-xl shadow-xs border border-slate-200/90 overflow-hidden flex flex-col">
+                <div class="px-3 sm:px-4 py-2.5 sm:py-3 bg-slate-50 border-b border-slate-200/80 flex items-center justify-between gap-2">
+                  <h3 class="font-bold text-slate-700 text-xs uppercase tracking-wide">🏆 Top 10 Khách hàng (Kỳ lọc)</h3>
+                  <span class="text-[11px] text-slate-400">Nhấn dòng để xem</span>
+                </div>
+                <div class="overflow-x-auto flex-1">
+                  <table class="w-full text-xs text-left whitespace-nowrap">
+                    <thead class="bg-slate-800 text-slate-100 uppercase text-[11px]">
+                      <tr class="h-9">
+                        <th class="px-2.5">#</th>
+                        <th class="px-2.5">Khách hàng</th>
+                        <th class="px-2.5 text-right">Đơn</th>
+                        <th class="px-2.5 text-right">SP</th>
+                        <th class="px-2.5 text-right">Tỷ trọng</th>
+                        <th class="px-2.5 text-right">Trễ/QH</th>
+                        <th class="px-2.5 text-right">SLA %</th>
+                        <th class="px-2.5 text-right">Lỗi QC</th>
+                      </tr>
+                    </thead>
+                    <tbody id="topCustomerRows" class="divide-y divide-slate-100"></tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="bg-white rounded-xl shadow-xs border border-slate-200/90 overflow-hidden flex flex-col">
+                <div class="px-3 sm:px-4 py-2.5 sm:py-3 bg-slate-50 border-b border-slate-200/80 flex items-center justify-between gap-2">
+                  <h3 class="font-bold text-slate-700 text-xs uppercase tracking-wide">⚠️ Top 10 Mã SKU & Điểm nghẽn</h3>
+                  <span class="text-[11px] text-slate-400">Nhấn dòng để xem</span>
+                </div>
+                <div class="overflow-x-auto flex-1">
+                  <table class="w-full text-xs text-left whitespace-nowrap">
+                    <thead class="bg-slate-800 text-slate-100 uppercase text-[11px]">
+                      <tr class="h-9">
+                        <th class="px-2.5">#</th>
+                        <th class="px-2.5">Mã SKU / Dòng SP</th>
+                        <th class="px-2.5">Khách chính</th>
+                        <th class="px-2.5 text-right">Đơn</th>
+                        <th class="px-2.5 text-right">Tổng SP</th>
+                        <th class="px-2.5 text-right">Trễ/QH</th>
+                        <th class="px-2.5">Mức độ</th>
+                      </tr>
+                    </thead>
+                    <tbody id="topProductRows" class="divide-y divide-slate-100"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- CỘT PHẢI (4/12): CHẤT LƯỢNG QC -->
+          <section id="sec-qc" class="xl:col-span-4 scroll-mt-[72px] bg-white rounded-xl shadow-xs border border-rose-200/90 p-3 sm:p-4 flex flex-col gap-3 min-w-0">
+            <div class="flex flex-col gap-2 border-b border-slate-200/80 pb-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <h3 class="font-bold text-slate-800 text-xs uppercase tracking-wide">🔍 Chất lượng & Phân tích Lỗi QC</h3>
+                  <p class="text-[11px] text-slate-500 mt-0.5">Phân theo Công đoạn, Khách hàng, Nguồn & Nhóm lỗi</p>
+                </div>
+                <button type="button" onclick="openQcDrilldown(false)" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-semibold cursor-pointer transition">Chi tiết QC</button>
+              </div>
+              <div class="inline-flex flex-wrap bg-slate-100 p-0.5 rounded-md border border-slate-200 w-fit">
                 <button type="button" data-qmode="stage" onclick="setQcChartMode('stage')" class="qmode-btn px-2 py-1 rounded text-[10px] font-semibold bg-slate-800 text-white cursor-pointer">Công đoạn</button>
                 <button type="button" data-qmode="customer" onclick="setQcChartMode('customer')" class="qmode-btn px-2 py-1 rounded text-[10px] font-medium text-slate-600 cursor-pointer">Khách hàng</button>
                 <button type="button" data-qmode="source" onclick="setQcChartMode('source')" class="qmode-btn px-2 py-1 rounded text-[10px] font-medium text-slate-600 cursor-pointer">Nguồn</button>
                 <button type="button" data-qmode="group" onclick="setQcChartMode('group')" class="qmode-btn px-2 py-1 rounded text-[10px] font-medium text-slate-600 cursor-pointer">Nhóm lỗi</button>
               </div>
-              <button type="button" onclick="openQcDrilldown(false)" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold cursor-pointer transition">Mở chi tiết QC</button>
             </div>
-          </div>
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4">
-            <div class="lg:col-span-6 border border-slate-200/80 rounded-xl p-3 flex flex-col">
-              <h4 id="qcPrimaryTitle" class="font-bold text-slate-700 text-[11px] uppercase tracking-wide mb-2">📊 Top Công đoạn Lỗi QC (Theo SP lỗi)</h4>
-              <div class="relative h-56 w-full flex-1"><canvas id="qcStageChart"></canvas></div>
+            <div class="flex-1 flex flex-col gap-3">
+              <div class="border border-slate-200/80 rounded-xl p-3 flex flex-col flex-1 min-h-[210px]">
+                <h4 id="qcPrimaryTitle" class="font-bold text-slate-700 text-[11px] uppercase tracking-wide mb-2">📊 Top Công đoạn Lỗi QC (Theo SP lỗi)</h4>
+                <div class="relative flex-1 min-h-[175px] w-full"><canvas id="qcStageChart"></canvas></div>
+              </div>
+              <div class="border border-slate-200/80 rounded-xl p-3 flex flex-col flex-1 min-h-[195px]">
+                <h4 class="font-bold text-slate-700 text-[11px] uppercase tracking-wide mb-2">📈 Xu hướng SP lỗi QC theo ngày</h4>
+                <div class="relative flex-1 min-h-[160px] w-full"><canvas id="qcTrendChart"></canvas></div>
+              </div>
+              <div class="border border-slate-200/80 rounded-xl p-3 flex flex-col flex-1 min-h-[195px]">
+                <h4 class="font-bold text-slate-700 text-[11px] uppercase tracking-wide mb-2">📉 Tỷ lệ lỗi QC theo Khách hàng (%)</h4>
+                <div class="relative flex-1 min-h-[160px] w-full"><canvas id="qcRateChart"></canvas></div>
+              </div>
             </div>
-            <div class="lg:col-span-6 border border-slate-200/80 rounded-xl p-3 flex flex-col">
-              <h4 class="font-bold text-slate-700 text-[11px] uppercase tracking-wide mb-2">📈 Xu hướng SP lỗi QC theo ngày (Nguồn / Khách)</h4>
-              <div class="relative h-56 w-full flex-1"><canvas id="qcTrendChart"></canvas></div>
-            </div>
-          </div>
-        </section>
+          </section>
+
+        </div>
 
         <div id="sec-analysis-table" class="scroll-mt-[72px] bg-white rounded-xl shadow-xs border border-slate-200/90 overflow-hidden">
           <div class="px-3 sm:px-4 py-2.5 sm:py-3 bg-slate-50 border-b border-slate-200/80 flex flex-col md:flex-row md:justify-between md:items-center gap-2.5">
@@ -312,8 +377,8 @@
     const AUTO_REFRESH_MS = 4 * 60 * 1000;
     let DATA = { orders: [], qc: [] }, LAST_FILTERED = [], ANALYSIS_DATA = { customer: [], sku_customer: [], orders: [] };
     let ANALYSIS_VIEW = "customer", WEIGHT_MODE = "customer", TODAY_CHART_UNIT = "qty", QC_CHART_MODE = "stage";
-    let CHARTS = { todayCust: null, todayUrgency: null, trend: null, weight: null, sla: null, qcStage: null, qcTrend: null };
-    let CHART_STATE = { todayTop8Customers: [], trendDays: [], trendDateField: "order_date", weightLabels: [], weightTop5Set: new Set(), qcPrimaryLabels: [], qcTrendDays: [] };
+    let CHARTS = { todayCust: null, todayUrgency: null, trend: null, weight: null, sla: null, qcStage: null, qcTrend: null, qcRate: null };
+    let CHART_STATE = { todayTop8Customers: [], trendDays: [], trendDateField: "order_date", weightLabels: [], weightTop5Set: new Set(), qcPrimaryLabels: [], qcTrendDays: [], qcRateLabels: [] };
     let currentRange = "7d", currentPage = 1, pageSize = 50, isAllLoaded = false, bgAllTimer = null, lastSyncAt = 0, isSilentRefreshing = false;
     let MODAL_LIST = [], MODAL_VIEW = "customer", MODAL_LIMIT = 100;
 
@@ -334,7 +399,16 @@
     const esc = s => String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
     const escAttr = s => String(s || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/"/g, "&quot;");
     const slaBadge = s => ({ OVERDUE:'<span class="px-2 py-0.5 rounded-md bg-rose-100 text-rose-700 font-semibold text-[11px]">Quá hạn</span>', IN_PROGRESS:'<span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-700 font-semibold text-[11px]">Chờ giao</span>', DELIVERED_LATE:'<span class="px-2 py-0.5 rounded-md bg-orange-100 text-orange-700 font-semibold text-[11px]">Giao trễ</span>', DELIVERED_ON_TIME:'<span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-700 font-semibold text-[11px]">Đúng hạn</span>' }[s] || `<span class="text-slate-500">${esc(s)}</span>`);
-    function toggleFilterPanel() { const p = document.getElementById("advancedFilters"), i = document.getElementById("toggleFilterIcon"), h = p.classList.contains("hidden"); p.classList.toggle("hidden", !h); p.classList.toggle("grid", h); i.textContent = h ? "▴" : "▾"; }
+    function toggleFilterPanel() {
+      const p = document.getElementById("advancedFilters");
+      const i = document.getElementById("toggleFilterIcon");
+      const lbl = document.getElementById("toggleFilterLabel");
+      const h = p.classList.contains("hidden");
+      p.classList.toggle("hidden", !h);
+      p.classList.toggle("grid", h);
+      if (i) i.textContent = h ? "▴" : "▾";
+      if (lbl) lbl.textContent = h ? "Thu gọn lọc" : "Mở lọc";
+    }
     function getLocalDateStr(o = 0) { const d = new Date(); d.setDate(d.getDate() + o); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
 
     function unpackPayload(raw) {
@@ -370,6 +444,7 @@
       document.getElementById("scopeHint").textContent = raw.cutoff === "ALL" ? `Đang có toàn bộ ${fmtNum(DATA.orders.length)} đơn trong năm` : `Dữ liệu từ ${cutoffText} + Toàn bộ tồn đơn (${fmtNum(DATA.orders.length)} đơn)`;
       fillSelect("fSource", [...new Set(DATA.orders.map(o => o.source).filter(Boolean))]);
       fillSelect("fCustomer", [...new Set(DATA.orders.map(o => o.customer).filter(Boolean))].sort());
+      fillSelect("fStage", [...new Set(DATA.qc.map(x => x.stage).filter(Boolean))].sort());
       renderTodaySection();
       if (preservePage) renderFiltered(true); else applyQuickRange(currentRange);
     }
@@ -459,11 +534,15 @@
       const from = todayOnly ? today : document.getElementById("fromDate").value;
       const to = todayOnly ? today : document.getElementById("toDate").value;
       const cust = todayOnly ? "" : document.getElementById("fCustomer").value;
+      const stageFilter = todayOnly ? "" : (document.getElementById("fStage")?.value || "");
+      const matFilter = todayOnly ? "" : (document.getElementById("fMaterialLoss")?.value || "");
       const qcList = DATA.qc.filter(x =>
         (Number(x.defect_qty) || 0) > 0 &&
         (!from || (x.qc_date && x.qc_date >= from)) &&
         (!to || (x.qc_date && x.qc_date <= to)) &&
-        (!cust || x.customer === cust)
+        (!cust || x.customer === cust) &&
+        (!stageFilter || x.stage === stageFilter) &&
+        (!matFilter || (matFilter === "YES" ? hasQcMaterialLoss_(x) : !hasQcMaterialLoss_(x)))
       ).sort((a, b) => (b.qc_date || "").localeCompare(a.qc_date || "") || (b.defect_qty || 0) - (a.defect_qty || 0));
 
       const totalDef = qcList.reduce((s, x) => s + (Number(x.defect_qty) || 0), 0);
@@ -628,7 +707,15 @@
       const from = document.getElementById("fromDate").value;
       const to = document.getElementById("toDate").value;
       const cust = document.getElementById("fCustomer").value;
-      const qcFiltered = DATA.qc.filter(x => (!from || (x.qc_date && x.qc_date >= from)) && (!to || (x.qc_date && x.qc_date <= to)) && (!cust || x.customer === cust));
+      const stageFilter = document.getElementById("fStage")?.value || "";
+      const matFilter = document.getElementById("fMaterialLoss")?.value || "";
+      const qcFiltered = DATA.qc.filter(x =>
+        (!from || (x.qc_date && x.qc_date >= from)) &&
+        (!to || (x.qc_date && x.qc_date <= to)) &&
+        (!cust || x.customer === cust) &&
+        (!stageFilter || x.stage === stageFilter) &&
+        (!matFilter || (matFilter === "YES" ? hasQcMaterialLoss_(x) : !hasQcMaterialLoss_(x)))
+      );
       renderQcCharts(qcFiltered);
     }
 
@@ -662,7 +749,7 @@
         else k = x.stage || "Khác";
         pMap.set(k, (pMap.get(k) || 0) + (Number(x.defect_qty) || 0));
       });
-      const topP = [...pMap.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8);
+      const topP = [...pMap.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10);
       const pLabels = topP.map(x => x[0]);
       const pVals = topP.map(x => x[1]);
       CHART_STATE.qcPrimaryLabels = pLabels;
@@ -746,6 +833,75 @@
           });
         }
       }
+
+      // 3. Tỷ lệ lỗi QC theo Khách hàng (%)
+      const custOrderQty = new Map();
+      (LAST_FILTERED || []).forEach(o => {
+        const c = o.customer || "Khác";
+        custOrderQty.set(c, (custOrderQty.get(c) || 0) + (Number(o.qty) || 0));
+      });
+      const custDefMap = new Map();
+      validQc.forEach(x => {
+        const c = x.customer || "Khác";
+        custDefMap.set(c, (custDefMap.get(c) || 0) + (Number(x.defect_qty) || 0));
+      });
+      const rateRows = [...custDefMap.entries()]
+        .map(([c, defQ]) => {
+          const ordQ = custOrderQty.get(c) || 0;
+          const pct = ordQ > 0 ? Number(((defQ / ordQ) * 100).toFixed(2)) : 0;
+          return { c, defQ, ordQ, pct };
+        })
+        .filter(r => r.pct > 0 || r.defQ > 0)
+        .sort((a, b) => b.pct - a.pct || b.defQ - a.defQ)
+        .slice(0, 7);
+
+      const rLabels = rateRows.map(r => r.c);
+      const rVals = rateRows.map(r => r.pct);
+      CHART_STATE.qcRateLabels = rLabels;
+
+      const rCtx = document.getElementById("qcRateChart")?.getContext("2d");
+      if (rCtx) {
+        if (CHARTS.qcRate) {
+          CHARTS.qcRate.data.labels = rLabels;
+          CHARTS.qcRate.data.datasets[0].data = rVals;
+          CHARTS.qcRate.update("none");
+        } else {
+          CHARTS.qcRate = new Chart(rCtx, {
+            type: "bar",
+            data: {
+              labels: rLabels,
+              datasets: [{ label: "Tỷ lệ lỗi (%)", data: rVals, backgroundColor: "#be123c", borderRadius: 3 }]
+            },
+            options: {
+              indexAxis: "y",
+              responsive: true,
+              maintainAspectRatio: false,
+              layout: { padding: { right: 34 } },
+              onHover: chartHoverPointer,
+              onClick: (ev, els) => {
+                const hit = els[0];
+                const lbl = hit ? CHART_STATE.qcRateLabels[hit.index] : "";
+                openQcDrilldown(false, lbl || "");
+              },
+              plugins: {
+                legend: { display: false },
+                datalabels: {
+                  display: true,
+                  anchor: "end",
+                  align: "right",
+                  color: "#0f172a",
+                  font: { size: 9.5, weight: "700" },
+                  formatter: v => v > 0 ? `${v}%` : ""
+                }
+              },
+              scales: {
+                x: { beginAtZero: true, ticks: { callback: v => v + "%", font: { size: 9.5 } } },
+                y: { ticks: { font: { size: 10, weight: "600" } } }
+              }
+            }
+          });
+        }
+      }
     }
 
     function renderTodaySection() {
@@ -754,6 +910,10 @@
       const backlog = DATA.orders.filter(o => !o.delivery_date), dueTodayPending = backlog.filter(o => o.due_date === today), overdueAll = backlog.filter(o => o.sla_status === "OVERDUE" || (o.due_date && o.due_date < today));
       const qcToday = DATA.qc.filter(x => x.qc_date === today), qcTodayDef = qcToday.reduce((s, x) => s + (Number(x.defect_qty) || 0), 0), qcTodayCust = new Set(qcToday.map(x => x.customer || "Khác")).size;
       const sumQty = arr => arr.reduce((s, o) => s + (Number(o.qty) || 0), 0), countCust = arr => new Set(arr.map(o => o.customer || "Khác")).size;
+      const newQtyToday = sumQty(newToday), shippedQtyToday = sumQty(shippedToday);
+      const baseTodayQty = shippedQtyToday > 0 ? shippedQtyToday : newQtyToday;
+      const baseTodayLabel = shippedQtyToday > 0 ? "SP đã xuất" : "SP mới";
+      const qcTodayRate = baseTodayQty > 0 ? ((qcTodayDef / baseTodayQty) * 100).toFixed(2) : "0.00";
       document.getElementById("todayCards").innerHTML = [
         ["⚡ Đơn mới", `${fmtNum(newToday.length)} đơn`, `${fmtNum(sumQty(newToday))} SP`, "border-t-4 border-t-sky-500 bg-white", "text-sky-700", "openDrilldown('⚡ Đơn mới hôm nay','NEW_TODAY')"],
         ["👥 Khách hôm nay", `${fmtNum(countCust(newToday))} khách`, "Phát sinh đơn", "border-t-4 border-t-teal-500 bg-white", "text-teal-700", "openDrilldown('👥 Khách hôm nay','NEW_TODAY')"],
@@ -761,7 +921,8 @@
         ["🔥 Hôm nay chưa giao", `${fmtNum(dueTodayPending.length)} đơn`, `${fmtNum(sumQty(dueTodayPending))} SP`, "border-t-4 border-t-orange-500 bg-orange-50/60", "text-orange-700", "openDrilldown('🔥 Hôm nay chưa giao','DUE_TODAY_PENDING')"],
         ["⏳ Tồn chưa giao", `${fmtNum(backlog.length)} đơn`, `${fmtNum(sumQty(backlog))} SP`, "border-t-4 border-t-amber-500 bg-amber-50/30", "text-amber-700", "openDrilldown('⏳ Tồn chưa giao','BACKLOG')"],
         ["🚨 Tồn quá hạn", `${fmtNum(overdueAll.length)} đơn`, `${fmtNum(sumQty(overdueAll))} SP`, "border-t-4 border-t-rose-500 bg-rose-50/40", "text-rose-700", "openDrilldown('🚨 Tồn quá hạn','OVERDUE')"],
-        ["🔍 Lỗi QC hôm nay", `${fmtNum(qcTodayDef)} SP`, `${fmtNum(qcToday.length)} lượt • ${fmtNum(qcTodayCust)} khách`, "border-t-4 border-t-rose-600 bg-rose-50/60", "text-rose-700", "openQcDrilldown(true)"]
+        ["🔍 Lỗi QC hôm nay", `${fmtNum(qcTodayDef)} SP`, `${fmtNum(qcToday.length)} lượt • ${fmtNum(qcTodayCust)} khách`, "border-t-4 border-t-rose-600 bg-rose-50/60", "text-rose-700", "openQcDrilldown(true)"],
+        ["📉 Tỷ lệ lỗi", `${qcTodayRate}%`, `${fmtNum(qcTodayDef)} / ${fmtNum(baseTodayQty)} ${baseTodayLabel}`, "border-t-4 border-t-rose-700 bg-rose-50/80", "text-rose-800", "openQcDrilldown(true)"]
       ].map(([t, m, s, c, tx, fn]) => `<div onclick="${fn}" class="p-2 sm:p-3 rounded-xl border border-slate-200/80 shadow-xs cursor-pointer hover:shadow-md transition ${c}"><div class="text-[10px] sm:text-xs font-semibold text-slate-600 flex justify-between"><span>${t}</span><span>↗</span></div><div class="text-base sm:text-xl font-extrabold mt-0.5 ${tx}">${m}</div><div class="text-[10px] sm:text-[11px] text-slate-500 mt-0.5">${s}</div></div>`).join("");
       renderTodayCharts();
       attachChartDrilldowns();
@@ -771,19 +932,60 @@
       document.getElementById("todayCustomerRows").innerHTML = list.map(r => `<tr><td class="px-3 py-2 font-semibold sticky left-0 bg-white">${esc(r.customer)}</td><td class="px-3 py-2 text-center">${esc(r.source)}</td><td class="px-3 py-2 text-right">${fmtNum(r.newCnt)}</td><td class="px-3 py-2 text-right">${fmtNum(r.newQty)}</td><td class="px-3 py-2 text-right">${fmtNum(r.dueCnt)}</td><td class="px-3 py-2 text-right">${fmtNum(r.dueQty)}</td><td class="px-3 py-2 text-right">${fmtNum(r.shippedCnt)}</td><td class="px-3 py-2 text-right">${fmtNum(r.shippedQty)}</td><td class="px-3 py-2 text-right font-semibold text-amber-700">${fmtNum(r.pendingCnt)}</td><td class="px-3 py-2 text-right">${fmtNum(r.pendingQty)}</td><td class="px-3 py-2 text-right font-bold ${r.overdueCnt ? "text-rose-600" : "text-slate-400"}">${fmtNum(r.overdueCnt)}</td><td class="px-3 py-2 text-right">${fmtNum(r.overdueQty)}</td><td class="px-3 py-2">${r.overdueCnt ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[11px] font-semibold">🚨 ${r.overdueCnt} QH</span>` : `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-semibold">🟢 Bình thường</span>`}</td></tr>`).join("");
     }
 
+    function hasQcMaterialLoss_(x) {
+      const qty = Number(x.defect_qty) || 0;
+      if (qty <= 0) return false;
+      const txt = `${x.stage || ""} ${x.error_group || ""} ${x.error_detail || ""}`.toLowerCase();
+      if (/(không tiêu hao|không hao|không mất|khách gửi sai|sai file|thiếu phụ kiện|thiếu chi tiết|lỗi nhập)/i.test(txt) && !/(cắt hỏng|hỏng bề mặt|trầy|nứt|vỡ|gãy|cháy|lem keo|dán lệch|in sai|sai màu|hủy)/i.test(txt)) {
+        return false;
+      }
+      return true;
+    }
+
+    function resetFilters() {
+      ["fSource", "fCustomer", "fStage", "fMaterialLoss", "fSla"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = "";
+      });
+      const s = document.getElementById("fSearch");
+      if (s) s.value = "";
+      renderFiltered(false);
+    }
+
     function renderFiltered(preservePage = false) {
       if (!preservePage) currentPage = 1;
       const today = getLocalDateStr(0), dateField = document.getElementById("dateType").value, from = document.getElementById("fromDate").value, to = document.getElementById("toDate").value, src = document.getElementById("fSource").value, cust = document.getElementById("fCustomer").value, sla = document.getElementById("fSla").value, q = document.getElementById("fSearch").value.trim().toLowerCase();
       updateStickyPeriodBadge(from, to);
       const filtered = DATA.orders.filter(o => { const d = o[dateField] || ""; if (from && (!d || d < from)) return false; if (to && (!d || d > to)) return false; if (src && o.source !== src) return false; if (cust && o.customer !== cust) return false; if (sla && o.sla_status !== sla) return false; if (q && !`${o.order_id} ${o.sku} ${o.product_name} ${o.customer}`.toLowerCase().includes(q)) return false; return true; });
       LAST_FILTERED = filtered;
-      const qcFiltered = DATA.qc.filter(x => (!from || (x.qc_date && x.qc_date >= from)) && (!to || (x.qc_date && x.qc_date <= to)) && (!cust || x.customer === cust));
+      const stageFilter = document.getElementById("fStage")?.value || "";
+      const matFilter = document.getElementById("fMaterialLoss")?.value || "";
+      const qcFiltered = DATA.qc.filter(x =>
+        (!from || (x.qc_date && x.qc_date >= from)) &&
+        (!to || (x.qc_date && x.qc_date <= to)) &&
+        (!cust || x.customer === cust) &&
+        (!stageFilter || x.stage === stageFilter) &&
+        (!matFilter || (matFilter === "YES" ? hasQcMaterialLoss_(x) : !hasQcMaterialLoss_(x)))
+      );
       renderQcCharts(qcFiltered);
-      document.getElementById("filterSummary").innerHTML = `Đang lọc theo <b>${document.getElementById("dateType").selectedOptions[0].text}</b> (${from || "Đầu kỳ"} ➔ ${to || "Hiện tại"}) • Tìm thấy: <b class="text-sky-700">${fmtNum(filtered.length)}</b> dòng.`;
+      document.getElementById("filterSummary").innerHTML = `
+        <span>Đang lọc theo <b>${document.getElementById("dateType").selectedOptions[0].text}</b> (${from || "Đầu kỳ"} ➔ ${to || "Hiện tại"}) • Tìm thấy: <b class="text-sky-700">${fmtNum(filtered.length)}</b> dòng.</span>
+        <button type="button" onclick="resetFilters()" class="text-[10px] font-semibold text-sky-700 hover:text-sky-900 underline cursor-pointer">Đặt lại lọc</button>
+      `;
       const totalQty = filtered.reduce((s, o) => s + (Number(o.qty) || 0), 0), unshipped = filtered.filter(o => !o.delivery_date).length, overdue = filtered.filter(o => o.sla_status === "OVERDUE").length, late = filtered.filter(o => o.sla_status === "DELIVERED_LATE").length;
       const slaRate = filtered.length ? Math.max(0, ((filtered.length - overdue - late) / filtered.length) * 100).toFixed(1) : "100.0";
       const qcDefects = qcFiltered.reduce((s, x) => s + (Number(x.defect_qty) || 0), 0);
-      document.getElementById("kpiGrid").innerHTML = [["Tổng đơn kỳ lọc", fmtNum(filtered.length), "text-slate-900", "ALL"], ["Tổng sản phẩm", fmtNum(totalQty), "text-sky-700", "ALL"], ["Chưa giao", fmtNum(unshipped), "text-amber-600", "UNSHIPPED"], ["Đơn quá hạn", fmtNum(overdue), "text-rose-600", "OVERDUE"], ["Tỷ lệ SLA", slaRate + "%", "text-emerald-600", ""], ["SP lỗi QC", fmtNum(qcDefects), "text-rose-600", "QC"]].map(([t, v, c, k]) => `<div ${k ? `onclick="openFilteredDrilldown('${k}')"` : ""} class="bg-white p-2.5 sm:p-3.5 rounded-xl border border-slate-200/90 shadow-xs ${k ? "cursor-pointer hover:shadow-md" : ""}"><div class="text-[10px] font-semibold text-slate-500 uppercase flex justify-between"><span>${t}</span>${k ? "<span>↗</span>" : ""}</div><div class="text-lg sm:text-2xl font-extrabold mt-0.5 ${c}">${v}</div></div>`).join("");
+      const defectRate = totalQty ? ((qcDefects / totalQty) * 100).toFixed(2) : "0.00";
+      document.getElementById("kpiGrid").className = "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-2 sm:gap-3";
+      document.getElementById("kpiGrid").innerHTML = [
+        ["Tổng đơn kỳ lọc", fmtNum(filtered.length), "text-slate-900", "ALL"],
+        ["Tổng sản phẩm", fmtNum(totalQty), "text-sky-700", "ALL"],
+        ["Chưa giao", fmtNum(unshipped), "text-amber-600", "UNSHIPPED"],
+        ["Đơn quá hạn", fmtNum(overdue), "text-rose-600", "OVERDUE"],
+        ["Tỷ lệ SLA", slaRate + "%", "text-emerald-600", ""],
+        ["SP lỗi QC", fmtNum(qcDefects), "text-rose-600", "QC"],
+        ["Tỷ lệ lỗi", defectRate + "%", "text-rose-700", "QC"]
+      ].map(([t, v, c, k]) => `<div ${k ? `onclick="openFilteredDrilldown('${k}')"` : ""} class="bg-white p-2.5 sm:p-3.5 rounded-xl border border-slate-200/90 shadow-xs ${k ? "cursor-pointer hover:shadow-md" : ""}"><div class="text-[10px] font-semibold text-slate-500 uppercase flex justify-between"><span>${t}</span>${k ? "<span>↗</span>" : ""}</div><div class="text-lg sm:text-2xl font-extrabold mt-0.5 ${c}">${v}</div></div>`).join("");
       const qcByCust = {}; qcFiltered.forEach(x => { qcByCust[x.customer || "Khác"] = (qcByCust[x.customer || "Khác"] || 0) + (Number(x.defect_qty) || 0); });
       const custMap = new Map(), skuMap = new Map(), skuCustMap = new Map();
       filtered.forEach(o => { const c = o.customer || "Khác", sku = o.sku || o.product_name || "Chưa rõ", qv = Number(o.qty) || 0, isP = !o.delivery_date, isO = isP && (o.sla_status === "OVERDUE" || (o.due_date && o.due_date < today)), isB = o.sla_status === "OVERDUE" || o.sla_status === "DELIVERED_LATE"; if (!custMap.has(c)) custMap.set(c, { customer: c, sourceSet: new Set(), orders: 0, qty: 0, pending: 0, overdue: 0, badSla: 0 }); const ci = custMap.get(c); if (o.source) ci.sourceSet.add(o.source); ci.orders++; ci.qty += qv; if (isP) ci.pending++; if (isO) ci.overdue++; if (isB) ci.badSla++; if (!skuMap.has(sku)) skuMap.set(sku, { sku, custCount: {}, orders: 0, qty: 0, badSla: 0 }); const si = skuMap.get(sku); si.orders++; si.qty += qv; if (isB) si.badSla++; si.custCount[c] = (si.custCount[c] || 0) + 1; const sck = `${c}|||${sku}`; if (!skuCustMap.has(sck)) skuCustMap.set(sck, { customer: c, sku, product_name: o.product_name || "", sourceSet: new Set(), orders: 0, qty: 0, pending: 0, overdue: 0 }); const sci = skuCustMap.get(sck); if (o.source) sci.sourceSet.add(o.source); sci.orders++; sci.qty += qv; if (isP) sci.pending++; if (isO) sci.overdue++; });
@@ -814,7 +1016,11 @@
 
     document.querySelectorAll(".qbtn").forEach(b => b.addEventListener("click", () => applyQuickRange(b.dataset.range)));
     ["fromDate", "toDate"].forEach(id => document.getElementById(id).addEventListener("input", () => { currentRange = "custom"; updateQuickButtonsUI("custom"); renderFiltered(false); }));
-    ["dateType", "fSource", "fCustomer", "fSla", "fSearch"].forEach(id => document.getElementById(id).addEventListener("input", () => renderFiltered(false)));
+    ["dateType", "fSource", "fCustomer", "fStage", "fMaterialLoss", "fSla"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) { el.addEventListener("change", () => renderFiltered(false)); el.addEventListener("input", () => renderFiltered(false)); }
+    });
+    document.getElementById("fSearch")?.addEventListener("input", () => renderFiltered(false));
     document.getElementById("todaySort").addEventListener("change", renderTodaySection);
     document.getElementById("pageSizeSelect").addEventListener("change", e => { pageSize = Number(e.target.value) || 50; currentPage = 1; renderAnalysisPage(); });
     document.getElementById("modalSearch").addEventListener("input", () => { if (window.__ACTIVE_QC_RENDER__) { window.__ACTIVE_QC_RENDER__(document.getElementById("modalSearch").value.trim().toLowerCase()); return; } MODAL_LIMIT = 100; renderModalRows(); });
