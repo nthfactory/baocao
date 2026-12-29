@@ -283,7 +283,7 @@
   <script>
     const APP_VERSION = "v4.11";
     const API_URL = "https://script.google.com/macros/s/AKfycbyF0NOK23SXv7oYp4KuePTXoNGQeZCAlZM1oUMF2b0sJTM36DcxNBqZY6jAxKgfUalm/exec";
-    const LOCAL_CACHE_KEY = "NTH_EXEC_REPORT_CACHE_V4";
+    const LOCAL_CACHE_KEY = "NTH_EXEC_REPORT_CACHE_V5";
     const AUTO_REFRESH_MS = 4 * 60 * 1000;
     let DATA = { orders: [], qc: [] }, LAST_FILTERED = [], ANALYSIS_DATA = { customer: [], sku_customer: [], orders: [] };
     let ANALYSIS_VIEW = "customer", WEIGHT_MODE = "customer", TODAY_CHART_UNIT = "qty";
@@ -315,18 +315,19 @@
     function unpackPayload(raw) {
       if (!raw || !raw.dict) return { orders: (raw?.orders || []).map(o => ({ ...o, sku: o.product_name || "", product_name: o.sku || "" })), qc: raw?.qc || [] };
       const { src, cust, prod, sla, bom } = raw.dict;
-      const qtype = raw.dict.qtype || [];
+      const stageDict = raw.dict.stage || [];
+      const egroupDict = raw.dict.egroup || [];
       return {
         orders: raw.orders.map(r => ({ source: src[r[0]] || "", customer: cust[r[1]] || "", order_id: r[2] || "", sku: prod[r[4]] || "", product_name: r[3] || "", qty: r[5] || 0, order_date: r[6] || "", due_date: r[7] || "", delivery_date: r[8] || "", sla_status: sla[r[9]] || "", bom_status: bom[r[10]] || "" })),
         qc: raw.qc.map(r => ({
           qc_date: r[0] || "",
           customer: cust[r[1]] || "",
           defect_qty: Number(r[2]) || 0,
-          ref_id: r[3] || "",
-          defect_type: qtype[r[4]] || "",
-          sku: r[5] || "",
-          note: r[6] || "",
-          image_url: r[7] || ""
+          qc_id: r[3] || "",
+          order_id: r[4] || "",
+          stage: stageDict[r[5]] || "",
+          error_group: egroupDict[r[6]] || "",
+          error_detail: r[7] || ""
         }))
       };
     }
@@ -399,25 +400,25 @@
           <th class="px-3 py-2 font-semibold">#</th>
           <th class="px-3 py-2 font-semibold">Ngày QC</th>
           <th class="px-3 py-2 font-semibold">Khách hàng</th>
-          <th class="px-3 py-2 font-semibold">Mã đơn / Lô</th>
-          <th class="px-3 py-2 font-semibold">Loại lỗi</th>
-          <th class="px-3 py-2 font-semibold">SKU / Ghi chú</th>
+          <th class="px-3 py-2 font-semibold">Mã đơn</th>
+          <th class="px-3 py-2 font-semibold">Công đoạn</th>
+          <th class="px-3 py-2 font-semibold">Nhóm lỗi</th>
+          <th class="px-3 py-2 font-semibold">Chi tiết lỗi</th>
           <th class="px-3 py-2 font-semibold text-right">Số SP lỗi</th>
-          <th class="px-3 py-2 font-semibold text-center">Ảnh</th>
         </tr>`;
 
       const renderQc = q => {
-        const m = q ? qcList.filter(x => `${x.qc_date} ${x.customer} ${x.ref_id} ${x.defect_type} ${x.sku} ${x.note}`.toLowerCase().includes(q)) : qcList;
+        const m = q ? qcList.filter(x => `${x.qc_date} ${x.customer} ${x.qc_id} ${x.order_id} ${x.stage} ${x.error_group} ${x.error_detail}`.toLowerCase().includes(q)) : qcList;
         document.getElementById("modalRows").innerHTML = m.length ? m.map((x, i) => `
           <tr class="hover:bg-rose-50/40">
             <td class="px-3 py-2 font-bold text-slate-400">${i + 1}</td>
             <td class="px-3 py-2 text-slate-700">${esc(fmtDateVi(x.qc_date) || x.qc_date)}</td>
             <td class="px-3 py-2 font-semibold text-slate-800">${esc(x.customer || "Khác")}</td>
-            <td class="px-3 py-2 font-mono text-[11px] text-slate-700">${esc(x.ref_id || "-")}</td>
-            <td class="px-3 py-2 text-rose-700 font-medium">${esc(x.defect_type || "-")}</td>
-            <td class="px-3 py-2 max-w-[260px] truncate text-slate-600" title="${esc([x.sku, x.note].filter(Boolean).join(" • "))}">${esc([x.sku, x.note].filter(Boolean).join(" • ") || "-")}</td>
+            <td class="px-3 py-2 font-mono text-[11px] text-slate-700">${esc(x.order_id || x.qc_id || "-")}</td>
+            <td class="px-3 py-2 text-slate-700">${esc(x.stage || "-")}</td>
+            <td class="px-3 py-2 text-rose-700 font-medium max-w-[220px] truncate" title="${esc(x.error_group)}">${esc(x.error_group || "-")}</td>
+            <td class="px-3 py-2 text-slate-600 max-w-[240px] truncate" title="${esc(x.error_detail)}">${esc(x.error_detail || "-")}</td>
             <td class="px-3 py-2 text-right font-bold text-rose-600">${fmtNum(x.defect_qty)}</td>
-            <td class="px-3 py-2 text-center">${x.image_url ? `<a href="${esc(x.image_url)}" target="_blank" rel="noopener" class="text-sky-600 underline font-semibold">Xem</a>` : `<span class="text-slate-300">-</span>`}</td>
           </tr>`).join("") : `<tr><td colspan="8" class="p-6 text-center text-slate-400">Không có ghi nhận lỗi QC.</td></tr>`;
         document.getElementById("modalFooter").classList.add("hidden");
       };
