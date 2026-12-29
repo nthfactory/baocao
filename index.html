@@ -24,7 +24,7 @@
 
   <!-- Sticky Top Navbar -->
   <header id="topNavbar" class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur border-b border-slate-800 text-white shadow-sm">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3 flex flex-col lg:flex-row lg:justify-between lg:items-center gap-2 sm:gap-3">
+    <div class="w-full max-w-none px-3 sm:px-6 py-2.5 sm:py-3 flex flex-col lg:flex-row lg:justify-between lg:items-center gap-2 sm:gap-3">
       <div class="flex items-center gap-2.5 sm:gap-3">
         <div class="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-lg bg-white p-1 shadow-xs flex items-center justify-center overflow-hidden">
           <img src="nthfactory.png" alt="NTH Factory" class="w-full h-full object-contain" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
@@ -46,7 +46,7 @@
     </div>
   </header>
 
-  <main class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-5 space-y-5 sm:space-y-6">
+  <main class="w-full max-w-none px-3 sm:px-6 py-4 sm:py-5 space-y-5 sm:space-y-6">
 
     <!-- ===================================================================== -->
     <!-- PHÂN KHU 1: CẢNH BÁO & TỒN ĐƠN HÔM NAY (NỀN SÁNG - CỐ ĐỊNH TIÊU ĐỀ)    -->
@@ -438,7 +438,7 @@
     const fmtNum = n => (Number(n) || 0).toLocaleString("vi-VN");
     const fmtDateVi = iso => (iso && iso.length >= 10) ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}` : "";
     const esc = s => String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
-    const escAttr = s => String(s || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/"/g, "&quot;");
+    const escAttr = s => String(s || "").replace(/\/g, "\\").replace(/'/g, "\'").replace(/"/g, "&quot;");
 
     const slaBadge = s => ({
       OVERDUE: '<span class="px-2 py-0.5 rounded-md bg-rose-100 text-rose-700 font-semibold text-[11px]">Quá hạn</span>',
@@ -465,7 +465,6 @@
     function unpackPayload(raw) {
       if (!raw || !raw.dict) {
         return {
-
           orders: (raw?.orders || []).map(o => ({ ...o, sku: o.product_name || "", product_name: o.sku || "" })),
           qc: raw?.qc || []
         };
@@ -848,7 +847,6 @@
           data: {
             labels: cLabels,
             datasets: [
-              // 3 tone màu tách bạch rõ ràng: Đỏ hồng (#e11d48) - Vàng cam (#d97706) - Xanh dương (#0284c7)
               { label: "Quá hạn", data: sOver, backgroundColor: "#e11d48", stack: "s", borderRadius: 2 },
               { label: "Hẹn hôm nay", data: sToday, backgroundColor: "#d97706", stack: "s", borderRadius: 2 },
               { label: "Tồn còn hạn", data: sOther, backgroundColor: "#0284c7", stack: "s", borderRadius: 2 }
@@ -900,7 +898,8 @@
           const sum = ctx.dataset.data.reduce((a, b) => a + b, 0) || 1;
           const pct = (val / sum) * 100;
           if (val <= 0 || pct < 5) return "";
-          return `${fmtNum(val)}\n(${pct.toFixed(0)}%)`;
+          return `${fmtNum(val)}
+(${pct.toFixed(0)}%)`;
         };
         CHARTS.todayUrgency.update("none");
       } else {
@@ -933,7 +932,8 @@
                   const sum = ctx.dataset.data.reduce((a, b) => a + b, 0) || 1;
                   const pct = (val / sum) * 100;
                   if (val <= 0 || pct < 5) return "";
-                  return `${fmtNum(val)}\n(${pct.toFixed(0)}%)`;
+                  return `${fmtNum(val)}
+(${pct.toFixed(0)}%)`;
                 }
               }
             }
@@ -1018,7 +1018,8 @@
                   const sum = c.dataset.data.reduce((a, b) => a + b, 0) || 1;
                   const pct = (val / sum) * 100;
                   if (val <= 0 || pct < 6) return "";
-                  return `${fmtNum(val)}\n(${pct.toFixed(0)}%)`;
+                  return `${fmtNum(val)}
+(${pct.toFixed(0)}%)`;
                 }
               }
             }
@@ -1150,7 +1151,8 @@
                   const sum = c.dataset.data.reduce((a, b) => a + b, 0) || 1;
                   const pct = (val / sum) * 100;
                   if (val <= 0 || pct < 5) return "";
-                  return `${fmtNum(val)}\n(${pct.toFixed(0)}%)`;
+                  return `${fmtNum(val)}
+(${pct.toFixed(0)}%)`;
                 }
               }
             }
@@ -1220,6 +1222,7 @@
       let title = "Đơn hàng kỳ lọc";
       let list = LAST_FILTERED;
       let defaultView = "customer";
+      if (type === "QC") { openQcDrilldown(); return; }
       if (type === "UNSHIPPED") {
         title = "Đơn chưa giao (Kỳ lọc)";
         list = LAST_FILTERED.filter(o => !o.delivery_date);
@@ -1242,7 +1245,57 @@
       openDrilldownWithList(title, list, defaultView);
     }
 
+    function openQcDrilldown() {
+      const from = document.getElementById("fromDate").value;
+      const to = document.getElementById("toDate").value;
+      const cust = document.getElementById("fCustomer").value;
+      const qcList = DATA.qc.filter(x =>
+        (!from || (x.qc_date && x.qc_date >= from)) &&
+        (!to || (x.qc_date && x.qc_date <= to)) &&
+        (!cust || x.customer === cust)
+      ).sort((a, b) => (b.qc_date || "").localeCompare(a.qc_date || "") || (b.defect_qty || 0) - (a.defect_qty || 0));
+
+      const totalDef = qcList.reduce((s, x) => s + (Number(x.defect_qty) || 0), 0);
+      document.getElementById("modalTitle").textContent = "🔍 Chi tiết SP lỗi QC (Kỳ lọc)";
+      document.getElementById("modalSub").textContent = `${fmtNum(qcList.length)} dòng ghi nhận • Tổng ${fmtNum(totalDef)} SP lỗi`;
+      document.getElementById("modalSearch").value = "";
+      document.getElementById("modalModeTabs").classList.add("hidden");
+
+      const headEl = document.getElementById("modalHead");
+      const bodyEl = document.getElementById("modalRows");
+      const footerEl = document.getElementById("modalFooter");
+
+      headEl.innerHTML = `
+        <tr>
+          <th class="px-3 py-2 font-semibold">#</th>
+          <th class="px-3 py-2 font-semibold">Ngày QC</th>
+          <th class="px-3 py-2 font-semibold">Khách hàng</th>
+          <th class="px-3 py-2 font-semibold text-right">Số SP lỗi</th>
+        </tr>`;
+
+      const renderQcRows = (q) => {
+        const matched = q ? qcList.filter(x => `${x.qc_date} ${x.customer}`.toLowerCase().includes(q)) : qcList;
+        bodyEl.innerHTML = matched.length ? matched.map((x, idx) => `
+          <tr class="hover:bg-rose-50/40">
+            <td class="px-3 py-2 font-bold text-slate-400">${idx + 1}</td>
+            <td class="px-3 py-2 text-slate-700">${esc(fmtDateVi(x.qc_date) || x.qc_date)}</td>
+            <td class="px-3 py-2 font-semibold text-slate-800">${esc(x.customer || "Khác")}</td>
+            <td class="px-3 py-2 text-right font-bold text-rose-600">${fmtNum(x.defect_qty)}</td>
+          </tr>`).join("") : `<tr><td colspan="4" class="p-6 text-center text-slate-400">Không có ghi nhận lỗi QC trong kỳ lọc.</td></tr>`;
+        footerEl.classList.add("hidden");
+      };
+
+      window.__ACTIVE_QC_RENDER__ = renderQcRows;
+      renderQcRows("");
+
+      const modal = document.getElementById("detailModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
     function closeDrilldown() {
+      window.__ACTIVE_QC_RENDER__ = null;
+      document.getElementById("modalModeTabs").classList.remove("hidden");
       const modal = document.getElementById("detailModal");
       modal.classList.add("hidden");
       modal.classList.remove("flex");
@@ -1706,7 +1759,7 @@
         ["Chưa giao", fmtNum(unshipped), "text-amber-600", "UNSHIPPED"],
         ["Đơn quá hạn", fmtNum(overdue), "text-rose-600", "OVERDUE"],
         ["Tỷ lệ SLA", slaRate + "%", "text-emerald-600", ""],
-        ["SP lỗi QC", fmtNum(qcDefects), "text-rose-600", ""]
+        ["SP lỗi QC", fmtNum(qcDefects), "text-rose-600", "QC"]
       ].map(([t, v, c, k]) => `
         <div ${k ? `onclick="openFilteredDrilldown('${k}')"` : ""} class="bg-white p-2.5 sm:p-3.5 rounded-xl border border-slate-200/90 shadow-xs ${k ? "cursor-pointer hover:shadow-md transition" : ""}">
           <div class="text-[10px] sm:text-[11px] font-semibold text-slate-500 uppercase tracking-wide flex justify-between items-center">
@@ -1841,6 +1894,10 @@
       renderAnalysisPage();
     });
     document.getElementById("modalSearch").addEventListener("input", () => {
+      if (window.__ACTIVE_QC_RENDER__) {
+        window.__ACTIVE_QC_RENDER__(document.getElementById("modalSearch").value.trim().toLowerCase());
+        return;
+      }
       MODAL_LIMIT = 100;
       renderModalRows();
     });
