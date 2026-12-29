@@ -80,7 +80,7 @@
       </div>
     </aside>
 
-    <main class="flex-1 min-w-0 w-full max-w-none px-3 sm:px-6 py-4 sm:py-5 space-y-5 sm:space-y-6">
+    <main class="flex-1 min-w-0 w-full max-w-none px-3 sm:px-6 py-4 sm:py-5 pb-20 lg:pb-6 space-y-5 sm:space-y-6">
 
       <!-- PHÂN KHU 1: CẢNH BÁO & TỒN ĐƠN HÔM NAY -->
       <section id="sec-today" class="scroll-mt-[72px] relative space-y-2.5 sm:space-y-3.5">
@@ -538,5 +538,26 @@
     document.addEventListener("visibilitychange", () => { if (!document.hidden && lastSyncAt && (Date.now() - lastSyncAt >= AUTO_REFRESH_MS)) silentAutoRefresh(); });
     startProgressiveLoad(false);
   </script>
+
+  <!-- Mobile Bottom Quick Nav (Hub style) -->
+  <nav id="mobileBottomNav" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-slate-900/95 backdrop-blur border-t border-slate-800 text-slate-200 px-1.5 py-1.5 grid grid-cols-4 gap-1 shadow-lg">
+    <a href="#sec-today" class="flex flex-col items-center justify-center py-1 rounded-lg text-[10px] font-semibold text-sky-300 bg-sky-600/20">
+      <span>🚨</span>
+      <span class="truncate">Hôm nay</span>
+    </a>
+    <a href="#sec-period" class="flex flex-col items-center justify-center py-1 rounded-lg text-[10px] font-medium hover:bg-slate-800">
+      <span>🎛️</span>
+      <span class="truncate">Theo kỳ</span>
+    </a>
+    <a href="#sec-analysis-table" class="flex flex-col items-center justify-center py-1 rounded-lg text-[10px] font-medium hover:bg-slate-800">
+      <span>📋</span>
+      <span class="truncate">3 chế độ</span>
+    </a>
+    <button type="button" onclick="openQcDrilldown(false)" class="flex flex-col items-center justify-center py-1 rounded-lg text-[10px] font-medium text-rose-300 hover:bg-rose-950/60 cursor-pointer">
+      <span>🔍</span>
+      <span class="truncate">Lỗi QC</span>
+    </button>
+  </nav>
+
 </body>
 </html>
