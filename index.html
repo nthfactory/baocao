@@ -375,9 +375,8 @@
     }
 
     async function fetchApiJson_(days) {
-      const res = await fetch(`${API_URL}?days=${days}&_t=${Date.now()}`, { cache: "no-store" });
-      const txt = await res.text();
-      return JSON.parse(txt);
+      const res = await fetch(`${API_URL}?days=${days}`);
+      return await res.json();
     }
 
     async function startProgressiveLoad(force = false) {
